@@ -1,0 +1,222 @@
+{
+ "n_images": 3845,
+ "search_variants": 880,
+ "candidate_pairs": 45329,
+ "thresholds": {
+  "L1": {
+   "threshold": 0.9251726269721985,
+   "n_negatives": 11544,
+   "negatives_at_or_above": 12,
+   "negative_max": 0.9520769715309143,
+   "negative_median": 0.6384329199790955
+  },
+  "L2": {
+   "threshold": 0.9317989349365234,
+   "n_negatives": 11544,
+   "negatives_at_or_above": 12,
+   "negative_max": 0.9520769715309143,
+   "negative_median": 0.6572508811950684
+  },
+  "L3": {
+   "threshold": 0.9648607969284058,
+   "n_negatives": 11544,
+   "negatives_at_or_above": 12,
+   "negative_max": 0.9845412373542786,
+   "negative_median": 0.8123583197593689
+  },
+  "L4": {
+   "threshold": 0.9744462966918945,
+   "n_negatives": 11544,
+   "negatives_at_or_above": 12,
+   "negative_max": 0.9845412373542786,
+   "negative_median": 0.8372385501861572
+  }
+ },
+ "recall": [
+  {
+   "true_level": "L0",
+   "n": 1000,
+   "shortlist_recall": 1.0,
+   "found_any_level": 1.0,
+   "found_by_L0": 1.0,
+   "found_by_L1": 1.0,
+   "found_by_L2": 1.0,
+   "found_by_L3": 1.0,
+   "found_by_L4": 1.0
+  },
+  {
+   "true_level": "L1",
+   "n": 1000,
+   "shortlist_recall": 0.975,
+   "found_any_level": 1.0,
+   "found_by_L0": 0.0,
+   "found_by_L1": 1.0,
+   "found_by_L2": 1.0,
+   "found_by_L3": 1.0,
+   "found_by_L4": 1.0
+  },
+  {
+   "true_level": "L2",
+   "n": 1000,
+   "shortlist_recall": 0.981,
+   "found_any_level": 1.0,
+   "found_by_L0": 0.0,
+   "found_by_L1": 0.009,
+   "found_by_L2": 1.0,
+   "found_by_L3": 1.0,
+   "found_by_L4": 1.0
+  },
+  {
+   "true_level": "L3",
+   "n": 1000,
+   "shortlist_recall": 0.908,
+   "found_any_level": 0.483,
+   "found_by_L0": 0.0,
+   "found_by_L1": 0.0,
+   "found_by_L2": 0.0,
+   "found_by_L3": 0.363,
+   "found_by_L4": 0.483
+  },
+  {
+   "true_level": "L4",
+   "n": 1000,
+   "shortlist_recall": 0.634,
+   "found_any_level": 0.225,
+   "found_by_L0": 0.0,
+   "found_by_L1": 0.001,
+   "found_by_L2": 0.002,
+   "found_by_L3": 0.15,
+   "found_by_L4": 0.225
+  }
+ ],
+ "confusion": {
+  "L0": {
+   "L0": 1000,
+   "L1": 0,
+   "L2": 0,
+   "L3": 0,
+   "L4": 0
+  },
+  "L1": {
+   "L0": 0,
+   "L1": 1000,
+   "L2": 9,
+   "L3": 0,
+   "L4": 1
+  },
+  "L2": {
+   "L0": 0,
+   "L1": 0,
+   "L2": 991,
+   "L3": 0,
+   "L4": 1
+  },
+  "L3": {
+   "L0": 0,
+   "L1": 0,
+   "L2": 0,
+   "L3": 363,
+   "L4": 148
+  },
+  "L4": {
+   "L0": 0,
+   "L1": 0,
+   "L2": 0,
+   "L3": 120,
+   "L4": 75
+  },
+  "none": {
+   "L0": 0,
+   "L1": 0,
+   "L2": 0,
+   "L3": 517,
+   "L4": 775
+  }
+ },
+ "contamination": {
+  "test": {
+   "n": 813,
+   "contaminated_up_to_L0": 0,
+   "contaminated_up_to_L1": 30,
+   "contaminated_up_to_L2": 83,
+   "contaminated_up_to_L3": 86,
+   "contaminated_up_to_L4": 88,
+   "by_level": {
+    "none": 725,
+    "L2": 53,
+    "L1": 30,
+    "L3": 3,
+    "L4": 2
+   },
+   "by_source_up_to_L4": {
+    "br35h": 65,
+    "figshare": 13,
+    "sartaj": 10
+   }
+  },
+  "val": {
+   "n": 422,
+   "contaminated_up_to_L0": 0,
+   "contaminated_up_to_L1": 15,
+   "contaminated_up_to_L2": 37,
+   "contaminated_up_to_L3": 41,
+   "contaminated_up_to_L4": 42,
+   "by_level": {
+    "none": 380,
+    "L2": 22,
+    "L1": 15,
+    "L3": 4,
+    "L4": 1
+   },
+   "by_source_up_to_L4": {
+    "br35h": 34,
+    "sartaj": 7,
+    "figshare": 1
+   }
+  },
+  "train": {
+   "n": 2610,
+   "contaminated_up_to_L0": 0,
+   "contaminated_up_to_L1": 41,
+   "contaminated_up_to_L2": 196,
+   "contaminated_up_to_L3": 202,
+   "contaminated_up_to_L4": 209,
+   "by_level": {
+    "none": 2401,
+    "L2": 155,
+    "L1": 41,
+    "L4": 7,
+    "L3": 6
+   },
+   "by_source_up_to_L4": {
+    "br35h": 161,
+    "sartaj": 34,
+    "figshare": 14
+   }
+  }
+ },
+ "agreement_with_v1": {
+  "v1_flagged": 66,
+  "v1_flagged_found_up_to_L2": 66,
+  "v1_flagged_found_up_to_L4": 66,
+  "new_up_to_L4_not_in_v1": 22
+ },
+ "runtime_s": {
+  "features": 463.8245587348938,
+  "shortlist": 1.6351726055145264,
+  "L0": 0.37572288513183594,
+  "L1": 2.126544713973999,
+  "L2": 8.072361707687378,
+  "L3": 3389.7922732830048,
+  "L4": 3374.724442958832
+ },
+ "comparisons": {
+  "L0": 8845,
+  "L1": 7395090,
+  "L2": 7395090,
+  "L3": 50329,
+  "L4": 50329
+ },
+ "backbone": "resnet18",
+ "n_pos_per_level": 1000
+}
