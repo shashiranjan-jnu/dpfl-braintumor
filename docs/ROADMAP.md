@@ -521,9 +521,9 @@ k_max = 32 and the equivalence margin 0.05 approved on 23 Nov 2026; noise for ev
 
 ### Step 7.1 Per-patient accounting, E2.2 (Week 13, CPU, notebook 22)
 
-- [ ] (notebook 22 generated, D69) Per-patient ε of record-level training at ε 1, 3, 8 for every patient size k, median and worst case, with PLD and RDP
-- [ ] Compare with (ε, δ) group privacy and Rényi group privacy; report the tightening ratio
-- [ ] Validation: k = 1 reproduces the Opacus budgets, ε increases with k, both implementations agree
+- [x] (notebook 22 ran, D71) Per-patient ε of record-level training at ε 1, 3, 8 for every patient size k, median and worst case, with PLD and RDP
+- [x] Compare with (ε, δ) group privacy and Rényi group privacy; report the tightening ratio
+- [x] Validation: k = 1 reproduces the Opacus budgets, ε increases with k, both implementations agree
 
 ### Step 7.2 Augmentation-invariant screening, E1.1 to E1.5 (Week 13, CPU, notebook 23, needs brain-mri-curated-v1)
 
