@@ -1,0 +1,15 @@
+# Part B of D75: completes the Step 7.4 learning-rate check (D73, D74) for the three arms D73 had excluded, slice cap
+# m 4 and m 8 and record level at per-patient epsilon 32 (sigma from configs/sigma_v2.csv), on the k_max = 32 training
+# set. Seed 0 only (selection). Same rule: lowest best validation loss (scripts/select_lr.py); arms whose pick differs
+# from 0.02 are rerun at seeds 1 to 5 by the follow-up grid written in the same notebook.
+name: week15_slicecap_lr_b
+fixed:
+  fl: {mode: central}
+  data: {train_drop: data_manifest/kmax32_dropped_train.csv}
+  train: {seed: 0}
+presets:
+  - {dp: {enabled: true, noise_multiplier: 18.45426335997478, slice_cap: 4}}
+  - {dp: {enabled: true, noise_multiplier: 20.77697217534425, slice_cap: 8}}
+  - {dp: {enabled: true, noise_multiplier: 20.81333014117753}}
+axes:
+  optim.lr: [0.02, 0.003, 0.001]

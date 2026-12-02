@@ -499,6 +499,30 @@ def _write(name: str, cells: list) -> str:
     return path
 
 
+SELECT = r'''
+# Learning-rate selection by the rule fixed in advance (lowest best validation loss, scripts/select_lr.py, D30, D73,
+# D75). Writes the follow-up grids (seeds 1 to 5 at the selected lr) and the selection tables, then pushes them.
+for g in SELECT_GRIDS:
+    print(run([sys.executable, "scripts/select_lr.py", "--grid", f"configs/grids/{g}.yaml",
+               "--runs", f"{RES}/results/runs", "--seeds", "1", "2", "3", "4", "5",
+               "--out", f"{RES}/configs/grids/{g}_seeds.yaml",
+               "--table", f"{RES}/results/tables/{g}_selection.csv"], cwd=CODE)[-3000:])
+print("push grids", push_run(RES, "configs/grids", f"Follow-up grids from lr selection ({CODE_REF})"))
+print("push tables", push_run(RES, "results/tables", f"Learning-rate selection tables ({CODE_REF})"))
+'''
+
+
+def build_select(name: str, ref: str, grids: list[str], select: list[str], title: str) -> str:
+    nb = build(name, ref, grids, title)
+    d = json.load(open(nb))
+    d["cells"].append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+                       "source": (f"SELECT_GRIDS = {json.dumps(select)}\n" + SELECT.strip("\n"))})
+    d["cells"][0]["source"] += ("\n\nThe last cell applies the learning-rate rule to " + ", ".join(select)
+                                + " and pushes the follow-up grids `<grid>_seeds.yaml`.")
+    json.dump(d, open(nb, "w"), indent=1)
+    return nb
+
+
 def build(name: str, ref: str, grids: list[str], title: str) -> str:
     def code(s):
         return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
@@ -521,13 +545,16 @@ if __name__ == "__main__":
     ap.add_argument("--ref", required=True)
     ap.add_argument("--grids", nargs="+", required=True)
     ap.add_argument("--title", default="grid run")
-    ap.add_argument("--kind", choices=["grid", "audit", "lira", "recover", "ncc", "figures", "review", "accounting"], default="grid")
+    ap.add_argument("--select", nargs="*", default=[], help="grids to run lr selection on (kind grid_select)")
+    ap.add_argument("--kind", choices=["grid_select", "grid", "audit", "lira", "recover", "ncc", "figures", "review", "accounting"], default="grid")
     ap.add_argument("--xai-grids", nargs="*", default=[])
     ap.add_argument("--needs", default="the earlier launchers", help="launcher outputs to attach (audit)")
     a = ap.parse_args()
     for g in a.grids + a.xai_grids:
         assert os.path.exists(os.path.join(ROOT, "configs", "grids", f"{g}.yaml")), g
-    if a.kind == "accounting":
+    if a.kind == "grid_select":
+        print(build_select(a.name, a.ref, a.grids, a.select, a.title))
+    elif a.kind == "accounting":
         print(build_accounting(a.name, a.ref, a.title))
     elif a.kind == "review":
         print(build_review(a.name, a.ref, a.title))
