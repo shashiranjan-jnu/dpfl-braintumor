@@ -34,6 +34,7 @@ slice_cap_mechanism:       # mechanism A, chosen 2026-10-29 (D68)
   m_values: [1, 2, 4, 8]
   record_level_arm: true   # m >= k_max, record-level DP-SGD calibrated to the same per-patient target
   per_patient_targets: [8, 16, 32]   # calibrated in configs/sigma_v2.csv; Step 7.4 runs the reduced grid of D70
+  step_7_4_lr_check: configs/grids/week15_slicecap_lr.yaml   # D73: seed 0, lr 0.02/0.003/0.001, lowest best validation loss
   step_7_4_grid: configs/grids/week14_slicecap.yaml   # reduced (D70): central, all arms at 32, m 1 at 16, patient arms at 16 and 32, no-DP reference
   k_max: 32               # approved 2026-11-23; largest patient size admitted to training, see the note below
   k_max_note: >-

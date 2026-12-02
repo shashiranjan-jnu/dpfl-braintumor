@@ -1,0 +1,19 @@
+# Step 7.4 learning-rate sensitivity check (D73). Seed 0 only (selection seed, never reported). The five arms of
+# week14_slicecap that add noise (slice cap m 1 at per-patient epsilon 32 and 16, m 2 at 32, patient sampling at 16
+# and 32) are run at lr 0.02, 0.003 and 0.001. Rule fixed before any run: for each arm, scripts/select_lr.py picks
+# the lr with the lowest best validation loss (as in D30); an arm whose pick differs from 0.02 is rerun at seeds 1 to 5
+# with that lr, and both results are reported. Arms m 4, m 8 and record level are not rerun: at sigma 18 to 21 every
+# lr would give per-step noise far above the signal (D72), and they stay as reported.
+name: week15_slicecap_lr
+fixed:
+  fl: {mode: central}
+  data: {train_drop: data_manifest/kmax32_dropped_train.csv}
+  train: {seed: 0}
+presets:
+  - {dp: {enabled: true, target_epsilon: 16.0, unit: unit}}
+  - {dp: {enabled: true, target_epsilon: 32.0, unit: unit}}
+  - {dp: {enabled: true, noise_multiplier: 6.260376441364063, slice_cap: 1}}
+  - {dp: {enabled: true, noise_multiplier: 11.733324952404235, slice_cap: 2}}
+  - {dp: {enabled: true, noise_multiplier: 10.51245359069439, slice_cap: 1}}
+axes:
+  optim.lr: [0.02, 0.003, 0.001]
