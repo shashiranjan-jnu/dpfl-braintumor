@@ -527,6 +527,8 @@ k_max = 32 and the equivalence margin 0.05 approved on 23 Nov 2026; noise for ev
 
 ### Step 7.2 Augmentation-invariant screening, E1.1 to E1.5 (Week 13, CPU, notebook 23, needs brain-mri-curated-v1)
 
+Code written 2 Dec 2026 (D76): src/screen/screen.py, scripts/screen_v2.py, scripts/screen_rescore.py; notebook 23 generated.
+
 - [ ] L0 exact, L1 preprocessing, L2 dihedral group, L3 translation, small rotation, scale and crop, L4 photometric
 - [ ] Thresholds per level from synthetic transformed copies (positives) and different-patient pairs (negatives) at 0.1% false-match rate
 - [ ] Recall per level on injected copies, level-assignment confusion matrix, runtime per level

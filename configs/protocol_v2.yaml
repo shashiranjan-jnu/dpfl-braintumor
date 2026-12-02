@@ -1,7 +1,7 @@
 # Phase 7 protocol (Step 7.0, D67, D68, D69, D70).
 # Once approved, the status line changes to "frozen", the file is hashed into docs/decisions.md, and no value below
 # changes after the first Phase 7 run. Every new grid reads its settings from here.
-status: frozen for Steps 7.1 to 7.5 (2026-11-23, D70); canary_audit to be amended before Step 7.6
+status: frozen for Steps 7.1 to 7.5 (2026-11-23, D70); screening matchers and L1 family added before any Step 7.2 run (2026-12-02, D76); canary_audit to be amended before Step 7.6
 date: 2026-10-29
 
 fixed_from_v1:            # unchanged from the submitted study, so new and old results are comparable
@@ -54,10 +54,20 @@ slice_cap_mechanism:       # mechanism A, chosen 2026-10-29 (D68)
 
 screening:                 # Step 7.2
   levels: [L0, L1, L2, L3, L4]
-  L3_ranges: {translation: 0.10, rotation_deg: 10, rotation_step_deg: 2, scale: [0.9, 1.1], crop_min: 0.8}
-  L4_ranges: {gamma: [0.7, 1.5], histogram_equalisation: true, clahe: true}
+  # Transformation families of the synthetic copies (nested: each level includes the ones below it, D76).
+  L1_ranges: {resample_side: [96, 256], contrast: [0.85, 1.15], brightness: [-15, 15], noise_sd: 4, jpeg_quality: [60, 95]}
+  L2: "L1 and a non-identity element of the dihedral group D4 (rotations by 90 degrees, reflections)"
+  L3_ranges: {translation: 0.10, rotation_deg: 10, rotation_step_deg: 2, scale: [0.9, 1.1], crop_min: 0.8, crop_prob: 0.5}
+  L4_ranges: {gamma: [0.7, 1.5], histogram_equalisation: true, clahe: true}   # one of the three, equal probability
+  # Matchers (D76). L0 SHA-1 of the 128 x 128 array; L1 NCC at 64 x 64; L2 max over D4; L3 masked NCC maximised
+  # over D4 x rotation x zoom x shift; L4 = max(L3, L3 on rank-normalised images).
+  L3_search: {rotation_deg: 10, rotation_step_deg: 2, zoom: [0.9, 1.375], zoom_step: 1.05, max_shift_px: 16}
+  L4_matcher: {blur: 1.0, background: 0.05}
+  shortlist: {backbone: resnet18, k_other: 10, k_same: 5, k_neg: 5}   # D4-averaged ImageNet features, cosine
+  hard_negatives: "each Figshare image's k_neg most similar Figshare images of another patient (shortlist features)"
   target_false_match_rate: 0.001
   synthetic_positives_per_level: 1000
+  positives_seed: 2026
   wording: "screened clean at level l with measured recall"
 
 units:                     # Step 7.3
