@@ -542,6 +542,11 @@ k_max = 32 and the equivalence margin 0.05 approved on 23 Nov 2026; noise for ev
 
 Reduced by the authors on 23 Nov 2026 (D70): 45 central runs, about 5 GPU hours, configs/grids/week14_slicecap.yaml; notebook 25 generated at f82a45b.
 
+- [x] Notebook 25 ran, 45 runs (D72); results held back because high-noise arms were limited by lr 0.02
+- [x] Notebook 26, learning-rate check at seed 0 (D73, D74): lr 0.003 picked for four of five arms
+- [ ] Notebook 27 (D75, code 3f8a0ad, about 7.5 GPU hours): A seeds 1 to 5 at the picked lr (20 new runs), B lr check for m 4, m 8 and record level (9 runs), C lr check for the ten v1 central configurations (40 runs), then selection for B and C
+- [ ] Notebook 28: seeds 1 to 5 for the B and C configurations whose pick differs from 0.02
+
 
 - [ ] Central and FedAvg natural; m in {2, 4, 8} and record-level calibrated to per-patient ε in {8, 16, 32}; m = 1 reuses the existing patient-level runs where the budget matches; 5 seeds, seed 0 for learning-rate selection; about 120 runs
 - [ ] **Gate D.** Choose m* as the most accurate cap at per-patient ε 16 on validation data
