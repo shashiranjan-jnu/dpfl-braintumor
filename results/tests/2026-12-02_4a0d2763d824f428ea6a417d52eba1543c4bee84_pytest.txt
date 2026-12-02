@@ -1,0 +1,41 @@
+date 2026-12-02
+code 4a0d2763d824f428ea6a417d52eba1543c4bee84 4a0d2763d824f428ea6a417d52eba1543c4bee84
+torch 2.11.0+cu130
+returncode 1
+
+......................................................................F. [100%]
+=================================== FAILURES ===================================
+________________________ test_old_run_ids_are_unchanged ________________________
+
+    def test_old_run_ids_are_unchanged():
+        """Optional Phase 7 keys are absent from base.yaml, so every frozen run keeps its id."""
+        runs = os.path.join(ROOT, "results", "runs")
+        some = sorted(d for d in os.listdir(runs) if os.path.isfile(os.path.join(runs, d, "config.yaml")))[:20] \
+            if os.path.isdir(runs) else []
+        if not some:
+            pytest.skip("no stored runs")
+        for rid in some:
+            cfg = yaml.safe_load(open(os.path.join(runs, rid, "config.yaml")))
+            assert run_id(cfg) == rid                                     # stored configs are already resolved
+>           assert "slice_cap" not in cfg["dp"] and "train_drop" not in cfg["data"]
+E           AssertionError: assert ('slice_cap' not in {'accountant': 'rdp', 'clip_norm': 1.0, 'delta': 1e-05, 'enabled': True, ...} and 'train_drop' not in {'hflip': True, 'scenario': 'natural3', 'train_drop': 'data_manifest/kmax32_dropped_train.csv', 'version': 'curated-v1'})
+
+tests/test_slice_cap.py:62: AssertionError
+=============================== warnings summary ===============================
+tests/test_audit.py::test_audit_parts_on_trained_checkpoint
+tests/test_audit.py::test_audit_parts_on_trained_checkpoint
+  /usr/local/lib/python3.13/dist-packages/sklearn/linear_model/_logistic.py:451: DeprecationWarning: scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are deprecated and will be removed in SciPy 1.18.0.
+    opt_res = optimize.minimize(
+
+tests/test_patient_accounting.py::test_overflow_case_falls_back_to_rdp
+  /usr/local/lib/python3.13/dist-packages/dp_accounting/pld/pld_pmf.py:140: RuntimeWarning: overflow encountered in scalar divide
+    (mass_upper - delta) / mass_lower) >= loss):
+
+tests/test_patient_accounting.py::test_overflow_case_falls_back_to_rdp
+  /usr/local/lib/python3.13/dist-packages/dp_accounting/pld/pld_pmf.py:154: RuntimeWarning: overflow encountered in scalar divide
+    return math.log((mass_upper - delta) / mass_lower)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_slice_cap.py::test_old_run_ids_are_unchanged - AssertionErr...
+1 failed, 71 passed, 4 warnings in 201.87s (0:03:21)
