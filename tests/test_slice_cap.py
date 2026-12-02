@@ -50,14 +50,21 @@ def test_cap_choice_is_uniform_within_unit():
 
 
 def test_old_run_ids_are_unchanged():
-    """Optional Phase 7 keys are absent from base.yaml, so every frozen run keeps its id."""
-    runs = os.path.join(ROOT, "results", "runs")
-    some = sorted(d for d in os.listdir(runs) if os.path.isfile(os.path.join(runs, d, "config.yaml")))[:20] \
-        if os.path.isdir(runs) else []
-    if not some:
-        pytest.skip("no stored runs")
-    for rid in some:
-        cfg = yaml.safe_load(open(os.path.join(runs, rid, "config.yaml")))
+    """Optional Phase 7 keys are absent from base.yaml, so every run frozen in v1 keeps its id.
+
+    The v1 runs are the ones listed in results/FROZEN_MANIFEST.json (Phase 7 runs, which do use the new keys, are
+    added to results/runs later and must not be confused with them)."""
+    import json as _json
+    man = os.path.join(ROOT, "results", "FROZEN_MANIFEST.json")
+    if not os.path.exists(man):
+        pytest.skip("no frozen manifest")
+    m = _json.load(open(man))
+    v1 = sorted({rid for g in m["grids"].values() for rid in g.get("run_ids", [])})
+    have = [r for r in v1 if os.path.isfile(os.path.join(ROOT, "results", "runs", r, "config.yaml"))]
+    if not have:
+        pytest.skip("no stored v1 runs")
+    for rid in have:
+        cfg = yaml.safe_load(open(os.path.join(ROOT, "results", "runs", rid, "config.yaml")))
         assert run_id(cfg) == rid                                     # stored configs are already resolved
         assert "slice_cap" not in cfg["dp"] and "train_drop" not in cfg["data"]
     assert "slice_cap" not in resolve(_cfg())["dp"] and "train_drop" not in resolve(_cfg())["data"]
