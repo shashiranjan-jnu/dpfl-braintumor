@@ -1,0 +1,49 @@
+date 2026-12-03
+code ff7c3979be5f0afcedaa12171708f6871a4574d8 ff7c3979be5f0afcedaa12171708f6871a4574d8
+torch 2.11.0+cpu
+returncode 0
+
+........................................................................ [ 86%]
+...........                                                              [100%]
+=============================== warnings summary ===============================
+tests/test_audit.py::test_audit_parts_on_trained_checkpoint
+tests/test_audit.py::test_audit_parts_on_trained_checkpoint
+  /usr/local/lib/python3.13/dist-packages/sklearn/linear_model/_logistic.py:451: DeprecationWarning: scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are deprecated and will be removed in SciPy 1.18.0.
+    opt_res = optimize.minimize(
+
+tests/test_patient_accounting.py::test_overflow_case_falls_back_to_rdp
+  /usr/local/lib/python3.13/dist-packages/dp_accounting/pld/pld_pmf.py:140: RuntimeWarning: overflow encountered in scalar divide
+    (mass_upper - delta) / mass_lower) >= loss):
+
+tests/test_patient_accounting.py::test_overflow_case_falls_back_to_rdp
+  /usr/local/lib/python3.13/dist-packages/dp_accounting/pld/pld_pmf.py:154: RuntimeWarning: overflow encountered in scalar divide
+    return math.log((mass_upper - delta) / mass_lower)
+
+tests/test_screen.py::test_pipeline_end_to_end
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+tests/test_screen.py::test_pipeline_end_to_end
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+tests/test_screen.py::test_pipeline_end_to_end
+  /usr/local/lib/python3.13/dist-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+83 passed, 18 warnings in 306.82s (0:05:06)
