@@ -55,6 +55,9 @@ def main(argv=None):
     ap.add_argument("--splits", default=os.path.join(ROOT, "data_manifest", "splits_v1.csv"))
     ap.add_argument("--protocol", default=os.path.join(ROOT, "configs", "protocol_v2.yaml"))
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "screen", "recal"))
+    ap.add_argument("--null", default=None,
+                    help="per-image null from scripts/screen_null.py; thresholds then control the per-image "
+                         "false-match rate (D80) instead of the per-pair rate (D78)")
     a = ap.parse_args(argv)
     fmr = yaml.safe_load(open(a.protocol))["screening"]["target_false_match_rate"]
     sp = pd.read_csv(a.splits, dtype={"patient_id": str})
@@ -65,8 +68,17 @@ def main(argv=None):
     hn = pr[pr.hard_negative & pr.kind.str.contains("neg") & ~pr.exact]
     same = st[hn.i.values] == st[hn.j.values]
     t_old, t_new = thresholds(hn, fmr), thresholds(hn[~same], fmr)
+    t_pair = dict(t_new)
+    null_info = {}
+    if a.null:
+        nl = pd.read_csv(a.null)
+        t_new = thresholds(nl, fmr)
+        null_info = {"calibration": "per image", "n_null_images": int(len(nl)), "thresholds_pairwise": t_pair,
+                     "thresholds_per_image_1pct": thresholds(nl, 0.01),
+                     "pairwise_thresholds_per_image_rate": {lv: float((nl[lv.lower()] >= t_pair[lv]).mean())
+                                                            for lv in LEVELS[1:]}}
     neg_info = {"n_hard_negatives": int(len(hn)), "n_same_stem": int(same.sum()), "thresholds_v23": t_old,
-                "thresholds_recal": t_new,
+                "thresholds_recal": t_new, **null_info,
                 "match_rate_at_recal": {nm: {lv: float((h[lv.lower()] >= t_new[lv]).mean()) for lv in LEVELS[1:]}
                                         for nm, h in (("same_stem", hn[same]), ("different_stem", hn[~same]))}}
 
@@ -115,8 +127,14 @@ def main(argv=None):
                                                      > 1).sum()),
                       "stems_crossing_splits": int((cross > 1).sum())}}
     json.dump(summ, open(os.path.join(a.out, "summary.json"), "w"), indent=1, default=float)
-    md = ["| Level | Threshold (notebook 23) | Threshold (recalibrated) |", "|---|---|---|"]
-    md += [f"| {lv} | {t_old[lv]:.4f} | {t_new[lv]:.4f} |" for lv in LEVELS[1:]]
+    md = ["| Level | Threshold (notebook 23) | Per pair, stems removed | Used |", "|---|---|---|---|"]
+    md += [f"| {lv} | {t_old[lv]:.4f} | {t_pair[lv]:.4f} | {t_new[lv]:.4f} |" for lv in LEVELS[1:]]
+    if a.null:
+        md += ["", f"Used = per-image false-match rate {fmr:g} on {null_info['n_null_images']} Figshare images "
+                   "(scripts/screen_null.py). Per-image rate of the per-pair thresholds: "
+               + ", ".join(f"{k} {v:.4f}" for k, v in null_info["pairwise_thresholds_per_image_rate"].items())
+               + ". Per-image 1% thresholds: "
+               + ", ".join(f"{k} {v:.4f}" for k, v in null_info["thresholds_per_image_1pct"].items()) + "."]
     md += ["", f"Hard negatives {len(hn)}, of which {int(same.sum())} share a stem and are removed.", "",
            "| True level | Shortlist recall | Found (notebook 23) | Found (recalibrated) |", "|---|---|---|---|"]
     md += [f"| {r.true_level} | {r.shortlist_recall:.3f} | {r.found_v23:.3f} | {r.found_recal:.3f} |"

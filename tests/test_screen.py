@@ -142,6 +142,16 @@ def test_pipeline_end_to_end(tmp_path, imgs):
     from scripts.units_v2 import main as units
     recal(["--screen", str(out), "--splits", str(d / "splits_v1.csv"), "--out", str(out / "recal")])
     assert (out / "recal" / "excluded_test.txt").read_text().count("sartaj:32.jpg") == 1
+    from scripts.screen_null import main as null                     # per-image calibration (D80)
+    nl = null(["--data-dir", str(d), "--screen", str(out), "--out", str(out / "null.csv"), "--backbone", "pixels"])
+    assert len(nl) == 37 and nl[["l1", "l2", "l3", "l4"]].notna().all().all()
+    assert (nl.l1 <= nl.l2 + 1e-5).all()
+    st_ = sp.set_index("image_id").patient_id.astype(str)
+    assert (st_[nl.image_id].values != st_[nl.l2_match].values).all()  # candidates are other patients only
+    rn = recal(["--screen", str(out), "--splits", str(d / "splits_v1.csv"), "--out", str(out / "recal_img"),
+                "--null", str(out / "null.csv")])
+    assert rn["calibration"] == "per image"
+    assert abs(rn["thresholds_recal"]["L2"] - float(np.quantile(nl.l2, 0.999, method="higher"))) < 1e-5
     u = units(["--splits", str(d / "splits_v1.csv"), "--screen", str(out / "recal"),
                "--pairs", str(out / "pairs.csv.gz"), "--out", str(tmp_path / "units"), "--no-accounting"])
     un = pd.read_csv(tmp_path / "units" / "units.csv").set_index("image_id")
