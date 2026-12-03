@@ -136,6 +136,24 @@ def test_pipeline_end_to_end(tmp_path, imgs):
     t = json.load(open(out / "thresholds.json"))
     assert set(t) == {"L1", "L2", "L3", "L4"}
 
+    # Step 7.3 on the same output: recalibration, graph units, pictures (D79)
+    from scripts.screen_recalibrate import main as recal
+    from scripts.screen_montage import main as pictures
+    from scripts.units_v2 import main as units
+    recal(["--screen", str(out), "--splits", str(d / "splits_v1.csv"), "--out", str(out / "recal")])
+    assert (out / "recal" / "excluded_test.txt").read_text().count("sartaj:32.jpg") == 1
+    u = units(["--splits", str(d / "splits_v1.csv"), "--screen", str(out / "recal"),
+               "--pairs", str(out / "pairs.csv.gz"), "--out", str(tmp_path / "units"), "--no-accounting"])
+    un = pd.read_csv(tmp_path / "units" / "units.csv").set_index("image_id")
+    assert un.unit_graph["sartaj:24.jpg"] == un.unit_graph["figshare:0.mat"]        # the copy joins its source
+    assert un.graph_crosses_splits["sartaj:24.jpg"] and not un.graph_crosses_splits["figshare:20.mat"]
+    assert u["units"][0]["name"] == "v1" and u["units"][0]["crossing_components"] == 0
+    e = pd.read_csv(tmp_path / "units" / "edges.csv")
+    assert not e[e.used].figshare_cross_patient.any()
+    pictures(["--data-dir", str(d), "--screen", str(out / "recal"), "--pairs", str(out / "pairs.csv.gz"),
+              "--out", str(tmp_path / "pics")])
+    assert (tmp_path / "pics" / "new_matches.csv").exists()
+
 
 def test_rescore_matches_the_v1_clean_set(tmp_path):
     """With the v1 contaminated images marked at L2 and nothing else, clean_L2 reproduces the v1 clean scores."""
@@ -181,3 +199,20 @@ def test_recalibration_reproduces_notebook_23_and_removes_stem_pairs(tmp_path):
     assert s["n_hard_negatives"] == 11544 and s["n_same_stem"] == 495
     con = pd.read_csv(tmp_path / "contamination.csv")
     assert (con.level_v23 != "none").sum() <= (con.level != "none").sum()     # lower thresholds only add matches
+
+
+def test_unit_attack_reproduces_v1_patient_auc(tmp_path):
+    """On stored logits: the v1 Figshare unit attack equals online_patient_auc of week07_lira, run by run."""
+    from scripts.mia_units import main
+    lira = os.path.join(ROOT, "results", "tables", "week07_lira_per_run.csv")
+    if not (os.path.exists(lira) and os.path.exists(os.path.join(ROOT, "results", "audit"))):
+        pytest.skip("no stored LiRA results")
+    sp = pd.read_csv(os.path.join(ROOT, "data_manifest", "splits_v1.csv"))
+    pd.DataFrame({"image_id": sp.image_id, "unit_graph": sp.unit, "unit_stem": sp.unit}).to_csv(
+        tmp_path / "u.csv", index=False)
+    main(["--units", str(tmp_path / "u.csv"), "--out", str(tmp_path / "m")])
+    new = pd.read_csv(tmp_path / "m_per_run.csv").set_index("run_id")
+    old = pd.read_csv(lira).set_index("run_id")
+    common = new.index.intersection(old.index)
+    assert len(common) >= 25
+    assert np.allclose(new.loc[common, "v1_figshare_online_auc"], old.loc[common, "online_patient_auc"], atol=1e-9)

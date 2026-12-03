@@ -95,6 +95,11 @@ def main(argv=None):
     con["stem"] = np.where(fig, st, "")
     con["stem_crosses_splits"] = fig & pd.Series(st).isin(cross[cross > 1].index).values
     con.to_csv(os.path.join(a.out, "contamination.csv"), index=False, float_format="%.5f")
+    te = con.split == "test"                                         # exclusion lists for scripts/mia_matched.py
+    open(os.path.join(a.out, "excluded_test.txt"), "w").write(
+        "\n".join(con.image_id[te & (con.level != "none")]) + "\n")
+    open(os.path.join(a.out, "excluded_test_stem.txt"), "w").write(
+        "\n".join(con.image_id[te & ((con.level != "none") | con.stem_crosses_splits)]) + "\n")
 
     prof = {}
     for s_ in ("test", "val", "train"):

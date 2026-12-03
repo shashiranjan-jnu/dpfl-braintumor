@@ -537,6 +537,8 @@ Notebook 23 ran on 3 Dec 2026 (156 min CPU). Recalibrated without same-stem nega
 
 ### Step 7.3 Units and screened audit, E2.1, E3.1, E3.2 (Week 14, CPU, notebook 24)
 
+Decided 3 Dec 2026 (D79): recorded ids primary, stems as sensitivity; Gate C option (a), v1 splits kept. Code: units_v2.py, mia_units.py, screen_montage.py; notebook 24 generated.
+
 - [ ] Units as connected components of matches up to L4 plus Figshare identifiers; size distribution against the current 634 units
 - [ ] **Gate C.** If a component crosses splits, its test images are treated as contaminated and dropped from evaluation; the v1 splits are kept so no baseline is retrained. Only if this removes more than 5% of test images are splits rebuilt (then about 60 extra GPU hours, and the plan is reviewed)
 - [ ] Re-score LiRA from stored logits with screened and composition-matched non-members, and the patient attack on graph units
