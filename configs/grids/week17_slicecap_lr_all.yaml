@@ -1,0 +1,23 @@
+# D77. The Step 7.4 learning-rate check on the same candidate set as the central check of D75 part C: lr 0.02, 0.01,
+# 0.003 and 0.001 for all eight arms of week14_slicecap that add noise (patient sampling at per-patient epsilon 16 and
+# 32; slice cap m 1 at 32 and 16, m 2, m 4, m 8 and record level at 32). Part C picked 0.01 for patient-level DP at
+# epsilon 16, 32 and 64, a value the D73 and D75 B grids did not contain. The 24 runs at 0.02, 0.003 and 0.001 are the
+# seed-0 runs of week15_slicecap_lr and week15_slicecap_lr_b (same run ids), so only the 8 runs at 0.01 are new. Same
+# rule (scripts/select_lr.py, lowest best validation loss at seed 0); the follow-up grid replaces
+# week15_slicecap_lr_b_seeds, whose 15 runs were never started.
+name: week17_slicecap_lr_all
+fixed:
+  fl: {mode: central}
+  data: {train_drop: data_manifest/kmax32_dropped_train.csv}
+  train: {seed: 0}
+presets:
+  - {dp: {enabled: true, target_epsilon: 16.0, unit: unit}}
+  - {dp: {enabled: true, target_epsilon: 32.0, unit: unit}}
+  - {dp: {enabled: true, noise_multiplier: 6.260376441364063, slice_cap: 1}}
+  - {dp: {enabled: true, noise_multiplier: 11.733324952404235, slice_cap: 2}}
+  - {dp: {enabled: true, noise_multiplier: 10.51245359069439, slice_cap: 1}}
+  - {dp: {enabled: true, noise_multiplier: 18.45426335997478, slice_cap: 4}}
+  - {dp: {enabled: true, noise_multiplier: 20.77697217534425, slice_cap: 8}}
+  - {dp: {enabled: true, noise_multiplier: 20.81333014117753}}
+axes:
+  optim.lr: [0.02, 0.01, 0.003, 0.001]

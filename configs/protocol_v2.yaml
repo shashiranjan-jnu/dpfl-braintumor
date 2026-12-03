@@ -37,6 +37,7 @@ slice_cap_mechanism:       # mechanism A, chosen 2026-10-29 (D68)
   step_7_4_lr_check: configs/grids/week15_slicecap_lr.yaml   # D73: seed 0, lr 0.02/0.003/0.001, lowest best validation loss
   step_7_4_lr_followup: configs/grids/week15_slicecap_lr_seeds.yaml   # D75 A: seeds 1-5 at the D74 picks
   step_7_4_lr_check_b: configs/grids/week15_slicecap_lr_b.yaml        # D75 B: m 4, m 8, record at eps_p 32, seed 0, lr 0.02/0.003/0.001
+  step_7_4_lr_all: configs/grids/week17_slicecap_lr_all.yaml          # D77: all eight noisy arms, lr 0.02/0.01/0.003/0.001, seed 0
   central_lr_check: configs/grids/week16_central_lr.yaml              # D75 C: ten v1 central configurations, seed 0, lr 0.02/0.01/0.003/0.001
   step_7_4_grid: configs/grids/week14_slicecap.yaml   # reduced (D70): central, all arms at 32, m 1 at 16, patient arms at 16 and 32, no-DP reference
   k_max: 32               # approved 2026-11-23; largest patient size admitted to training, see the note below
