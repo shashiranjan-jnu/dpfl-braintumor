@@ -41,6 +41,8 @@ def main(argv=None):
     sets = {"all": set(con.image_id), "v1_clean": set(con.image_id) - v1}
     for k, lv in enumerate(LEVELS):
         sets[f"clean_{lv}"] = set(con.image_id[~con.level.isin(LEVELS[:k + 1])])
+    if "stem_crosses_splits" in con:                               # recalibrated file (D78): stem sensitivity
+        sets["clean_L4_and_stem"] = sets["clean_L4"] - set(con.image_id[con.stem_crosses_splits.astype(bool)])
     runs = pd.read_csv(os.path.join(a.results, "tables", "week07_ncc_sensitivity_per_run.csv"))
     runs = runs[runs["cfg.train.seed"] >= 1]
     recs = []
@@ -76,7 +78,8 @@ def main(argv=None):
                      " | ".join(f"{r[c]:.3f} ({r[c + '_lo']:.3f} to {r[c + '_hi']:.3f})" for c in cols) + " |")
     md = "\n".join(lines) + ("\n\nBalanced accuracy on the clean test sets, seed means with 95% t-intervals; the "
                              "number of test images of each set is in brackets. clean_Lk keeps the test images "
-                             "with no match up to level Lk with an image of another split (Step 7.2).\n")
+                             "with no match up to level Lk with an image of another split (Step 7.2); "
+                             "clean_L4_and_stem also drops Figshare images whose id stem crosses splits (D78).\n")
     open(a.out + ".md", "w").write(md)
     print(md)
 

@@ -528,11 +528,12 @@ k_max = 32 and the equivalence margin 0.05 approved on 23 Nov 2026; noise for ev
 ### Step 7.2 Augmentation-invariant screening, E1.1 to E1.5 (Week 13, CPU, notebook 23, needs brain-mri-curated-v1)
 
 Code written 2 Dec 2026 (D76): src/screen/screen.py, scripts/screen_v2.py, scripts/screen_rescore.py; notebook 23 generated.
+Notebook 23 ran on 3 Dec 2026 (156 min CPU). Recalibrated without same-stem negatives (D78, scripts/screen_recalibrate.py); the official recalibrated tables come from notebook 24.
 
-- [ ] L0 exact, L1 preprocessing, L2 dihedral group, L3 translation, small rotation, scale and crop, L4 photometric
-- [ ] Thresholds per level from synthetic transformed copies (positives) and different-patient pairs (negatives) at 0.1% false-match rate
-- [ ] Recall per level on injected copies, level-assignment confusion matrix, runtime per level
-- [ ] Contamination profile of the real test and validation sets; re-score every stored model on each screened-clean subset (stored predictions, no training)
+- [x] L0 exact, L1 preprocessing, L2 dihedral group, L3 translation, small rotation, scale and crop, L4 photometric
+- [x] Thresholds per level from synthetic transformed copies (positives) and different-patient pairs (negatives) at 0.1% false-match rate
+- [x] Recall per level on injected copies, level-assignment confusion matrix, runtime per level
+- [x] Contamination profile of the real test and validation sets; re-score every stored model on each screened-clean subset (stored predictions, no training)
 
 ### Step 7.3 Units and screened audit, E2.1, E3.1, E3.2 (Week 14, CPU, notebook 24)
 

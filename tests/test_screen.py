@@ -167,3 +167,17 @@ def test_resnet_features_are_d4_invariant(imgs, monkeypatch):
     f = screen.features(x, "resnet18", batch=2)
     assert f.shape == (3, 512) and np.allclose(np.linalg.norm(f, axis=1), 1, atol=1e-5)
     assert f[0] @ f[1] > 0.9999 and f[0] @ f[2] < f[0] @ f[1]
+
+
+def test_recalibration_reproduces_notebook_23_and_removes_stem_pairs(tmp_path):
+    """On the stored notebook 23 output: the old thresholds are reproduced, and only stem pairs are removed."""
+    from scripts.screen_recalibrate import main
+    if not os.path.exists(os.path.join(ROOT, "results", "screen", "pairs.csv.gz")):
+        pytest.skip("no notebook 23 output")
+    s = main(["--out", str(tmp_path)])
+    old = json.load(open(os.path.join(ROOT, "results", "screen", "thresholds.json")))
+    assert all(abs(s["thresholds_v23"][lv] - old[lv]["threshold"]) < 1e-5 for lv in old)   # pairs.csv.gz keeps 5 decimals
+    assert all(s["thresholds_recal"][lv] <= s["thresholds_v23"][lv] for lv in old)
+    assert s["n_hard_negatives"] == 11544 and s["n_same_stem"] == 495
+    con = pd.read_csv(tmp_path / "contamination.csv")
+    assert (con.level_v23 != "none").sum() <= (con.level != "none").sum()     # lower thresholds only add matches
