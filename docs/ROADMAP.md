@@ -552,8 +552,8 @@ Reduced by the authors on 23 Nov 2026 (D70): 45 central runs, about 5 GPU hours,
 - [x] Notebook 25 ran, 45 runs (D72); results held back because high-noise arms were limited by lr 0.02
 - [x] Notebook 26, learning-rate check at seed 0 (D73, D74): lr 0.003 picked for four of five arms
 - [x] Notebook 27 (D75, D77): A, B and C ran, 69 runs, 8.4 hours; part C moved most central picks to lr 0.01 or 0.003
-- [ ] Notebook 28 (D77, code f5783eb, about 7 to 8 GPU hours): 8 new Step 7.4 runs at lr 0.01, 45 central reruns at seeds 1 to 5, selection over four learning rates for Step 7.4
-- [ ] Notebook 29: Step 7.4 reruns at seeds 1 to 5 where the four-candidate pick needs them (at most 40 runs)
+- [x] Notebook 28 (D83): tuned central configurations at seeds 1 to 5; patient epsilon 32 matches record epsilon 8
+- [ ] Notebook 29 (D83): 30 Step 7.4 reruns at the four-candidate picks, stem accounting and tuned summary tables
 
 
 - [ ] Central and FedAvg natural; m in {2, 4, 8} and record-level calibrated to per-patient ε in {8, 16, 32}; m = 1 reuses the existing patient-level runs where the budget matches; 5 seeds, seed 0 for learning-rate selection; about 120 runs

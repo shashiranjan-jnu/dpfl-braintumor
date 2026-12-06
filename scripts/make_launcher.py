@@ -643,13 +643,31 @@ print("push tables", push_run(RES, "results/tables", f"Learning-rate selection t
 '''
 
 
-def build_select(name: str, ref: str, grids: list[str], select: list[str], title: str) -> str:
+POST = r'''
+# CPU scripts after the runs (tables only, pushed to results/tables). Each entry is the script and its arguments;
+# {RES} and {CODE} are filled in here.
+for cmd in POST_CMDS:
+    args = [a.format(RES=RES, CODE=CODE) for a in cmd.split()]
+    print("=====", args[0])
+    print(run([sys.executable] + args, cwd=CODE)[-6000:])
+print("push tables", push_run(RES, "results/tables", f"Post-run tables ({CODE_REF})"))
+'''
+
+
+def build_select(name: str, ref: str, grids: list[str], select: list[str], title: str,
+                 post: list[str] | None = None) -> str:
     nb = build(name, ref, grids, title)
     d = json.load(open(nb))
-    d["cells"].append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
-                       "source": (f"SELECT_GRIDS = {json.dumps(select)}\n" + SELECT.strip("\n"))})
-    d["cells"][0]["source"] += ("\n\nThe last cell applies the learning-rate rule to " + ", ".join(select)
-                                + " and pushes the follow-up grids `<grid>_seeds.yaml`.")
+    if select:
+        d["cells"].append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+                           "source": (f"SELECT_GRIDS = {json.dumps(select)}\n" + SELECT.strip("\n"))})
+        d["cells"][0]["source"] += ("\n\nA later cell applies the learning-rate rule to " + ", ".join(select)
+                                    + " and pushes the follow-up grids `<grid>_seeds.yaml`.")
+    if post:
+        d["cells"].append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+                           "source": (f"POST_CMDS = {json.dumps(post)}\n" + POST.strip("\n"))})
+        d["cells"][0]["source"] += ("\n\nThe last cell runs on CPU after the runs: " + "; ".join(
+            c.split()[0] for c in post) + ".")
     json.dump(d, open(nb, "w"), indent=1)
     return nb
 
@@ -677,6 +695,7 @@ if __name__ == "__main__":
     ap.add_argument("--grids", nargs="+", required=True)
     ap.add_argument("--title", default="grid run")
     ap.add_argument("--select", nargs="*", default=[], help="grids to run lr selection on (kind grid_select)")
+    ap.add_argument("--post", nargs="*", default=[], help="CPU commands after the runs (kind grid_select)")
     ap.add_argument("--kind", choices=["grid_select", "grid", "audit", "lira", "recover", "ncc", "figures", "review", "accounting", "screen", "units", "units_null"], default="grid")
     ap.add_argument("--xai-grids", nargs="*", default=[])
     ap.add_argument("--needs", default="the earlier launchers", help="launcher outputs to attach (audit)")
@@ -684,7 +703,7 @@ if __name__ == "__main__":
     for g in a.grids + a.xai_grids:
         assert os.path.exists(os.path.join(ROOT, "configs", "grids", f"{g}.yaml")), g
     if a.kind == "grid_select":
-        print(build_select(a.name, a.ref, a.grids, a.select, a.title))
+        print(build_select(a.name, a.ref, a.grids, a.select, a.title, a.post))
     elif a.kind == "units_null":
         print(build_units_null(a.name, a.ref, a.title))
     elif a.kind == "units":

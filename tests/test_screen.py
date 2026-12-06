@@ -226,3 +226,16 @@ def test_unit_attack_reproduces_v1_patient_auc(tmp_path):
     common = new.index.intersection(old.index)
     assert len(common) >= 25
     assert np.allclose(new.loc[common, "v1_figshare_online_auc"], old.loc[common, "online_patient_auc"], atol=1e-9)
+
+
+def test_tuned_summary_reproduces_v1_clean_means(tmp_path):
+    """The v1 runs at lr 0.02 give the v1 clean-set means of week07_ncc_sensitivity (D83)."""
+    from scripts.tuned_summary import main
+    if not os.path.exists(os.path.join(ROOT, "results", "screen", "recal_img", "contamination.csv")):
+        pytest.skip("no screening output")
+    s = main(["--out", str(tmp_path / "t")])
+    v1 = s[s.which == "v1 lr 0.02"].set_index("arm")
+    old = pd.read_csv(os.path.join(ROOT, "results", "tables", "week07_ncc_sensitivity_per_run.csv"))
+    old = old[(old["cfg.train.seed"] >= 1) & (old["cfg.fl.mode"] == "central") & old["cfg.dp.unit"].isna()
+              & (old["cfg.dp.target_epsilon"] == 8.0) & (old["cfg.data.scenario"] == "natural3")]
+    assert abs(v1.loc["record level, eps 8", "v1_clean"] - old["clean.bal_acc"].mean()) < 1e-9
