@@ -559,7 +559,7 @@ Reduced by the authors on 23 Nov 2026 (D70): 45 central runs, about 5 GPU hours,
 - [ ] Central and FedAvg natural; m in {2, 4, 8} and record-level calibrated to per-patient ε in {8, 16, 32}; m = 1 reuses the existing patient-level runs where the budget matches; 5 seeds, seed 0 for learning-rate selection; about 120 runs
 - [ ] **Gate D.** Choose m* as the most accurate cap at per-patient ε 16 on validation data
 
-### Step 7.5 Unit-aware client scaling, E2.4 (Week 15, about 7 GPU hours, notebook 26)
+### Step 7.5 Unit-aware client scaling, E2.4 — CUT (6 Dec 2026, D84)
 
 - [ ] K in {3, 5, 10, 15}, Dirichlet over units, per-patient ε 16, units preserved against split (composed ε), weights U_j / U
 - [ ] Learning-rate rule η proportional to 1 / s_agg fitted at K = 3, against learning rates tuned per K, with the composed ε of each tuning reported
