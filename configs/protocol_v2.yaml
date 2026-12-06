@@ -78,14 +78,22 @@ units:                     # Step 7.3
   screen_edges_join_figshare_patients: false   # D79, avoids chaining (D15)
   screen_edges_join_different_labels: false
 
-canary_audit:              # Step 7.6
+canary_audit:              # Step 7.6, amended 2026-12-06 before any run (D85): synthetic canary patients
   n_canaries: 100
-  inclusion_probability: 0.5
-  draw: "seeded draw (seed 2026) from Figshare training units, written to configs/canaries_v2.txt before any run"
-  configs: [no_dp, record_eps8, patient_eps16, weight_noise_0.003]
+  slices_per_canary: 4
+  canary_kind: "synthetic textured ellipses, random label, seed 2026 (src/data/data.py canary_images)"
+  inclusion_probability: 0.5            # drawn per training seed, independent per canary patient
+  configs: [central_no_dp, central_record_eps8, central_patient_eps16, fedavg_natural3_weight_noise_0.003]
+  units: person                         # D81
   targets_per_config: 5
+  guesses_per_side: 10                  # top 10 "in", bottom 10 "out" per run; 5 and 20 as a sensitivity
+  bound: "one-run audit, Binomial domination, pooled over the runs of a configuration, delta neglected"
   confidence: 0.95
   wording: '"consistent with" the accounted epsilon, never "validates"'
+lira_v2:                    # Step 7.6 (D85)
+  targets: configs/grids/week19_patient16_targets.yaml   # central patient epsilon 16, person units, lr 0.01
+  shadows: configs/grids/week19_patient16_shadows.yaml   # 16 shadows
+  slice_cap_m_star: "chosen after notebook 29 (best primary-set accuracy among the slice-cap arms at per-patient epsilon 32)"
 
 explanations:              # Step 7.7
   matching_methods: [early_stopping, data_fraction]

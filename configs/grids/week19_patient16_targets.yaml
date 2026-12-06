@@ -1,0 +1,21 @@
+name: week19_patient16_targets
+note: 'Step 7.6 LiRA targets (D85): central patient-level DP at epsilon 16 with person
+  units (D81), lr 0.01 (D83), seeds 1 to 5.'
+presets:
+- fl:
+    mode: central
+  data:
+    units: person
+  dp:
+    enabled: true
+    target_epsilon: 16.0
+    unit: unit
+  optim:
+    lr: 0.01
+axes:
+  train.seed:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5

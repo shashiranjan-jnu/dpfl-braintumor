@@ -190,3 +190,97 @@ def write_synthetic(out_dir: str, **kw) -> str:
     np.savez_compressed(os.path.join(out_dir, "brain_mri_curated_v1.npz"), **arch)
     sp.to_csv(os.path.join(out_dir, "splits_v1.csv"), index=False)
     return out_dir
+
+
+# ---------- Phase 7: person units (D81) and synthetic canary patients (Step 7.6, D85) ----------
+
+STEM = r"^(MR\d+)[A-Z]$"
+
+
+def person_units(splits: pd.DataFrame) -> np.ndarray:
+    """Connected components of v1 units and Figshare id stems (D81), as dense ids in first-seen order.
+
+    D18 merged some recorded ids into one v1 unit, and an id stem (an id without its trailing letter) may hold
+    several v1 units; a person is a component of both groupings. Rows without a patient id keep their v1 unit."""
+    unit = splits.unit.values
+    stem = splits.patient_id.fillna("").astype(str).str.replace(STEM, r"\1", regex=True).values
+    parent = {}
+
+    def find(a):
+        while parent.setdefault(a, a) != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for u, s in zip(unit, stem):
+        if s:
+            ra, rb = find(("u", u)), find(("s", s))
+            if ra != rb:
+                parent[max(ra, rb)] = min(ra, rb)
+    roots = [find(("u", u)) for u in unit]
+    return pd.factorize(pd.Series([str(r) for r in roots]))[0]
+
+
+def with_units(data: "Curated", units: np.ndarray) -> "Curated":
+    """A shallow copy of data whose splits carry other units (the tensors are shared, not copied)."""
+    sp = data.splits.copy()
+    sp["unit_v1"] = sp.unit.values
+    sp["unit"] = np.asarray(units)
+    return Curated(x=data.x, y=data.y, masks=data.masks, splits=sp, mean=data.mean, std=data.std)
+
+
+def canary_images(n: int, k: int, seed: int, size: int = 128) -> tuple[np.ndarray, np.ndarray]:
+    """n synthetic canary patients of k slices each, uint8 (n * k, size, size), and a random label per patient.
+
+    Each patient is a textured ellipse with its own shape, position and texture; its slices share them and
+    differ by a small smooth perturbation, as neighbouring slices do. Labels are uniform over the four classes
+    and unrelated to the image, so a model can only fit a canary by memorising it."""
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[:size, :size]
+    imgs, labels = [], rng.integers(0, len(CLASSES), n)
+    for _ in range(n):
+        a, b = rng.uniform(0.25, 0.42, 2) * size
+        cx, cy = rng.uniform(0.42, 0.58, 2) * size
+        base = gaussian_filter(rng.normal(size=(size, size)), rng.uniform(1.5, 4.0))
+        for j in range(k):
+            f = base + 0.15 * base.std() * gaussian_filter(rng.normal(size=(size, size)), 3.0)
+            f = (f - f.min()) / (f.max() - f.min())
+            m = ((xx - cx - j) / a) ** 2 + ((yy - cy) / (b * (1 - 0.02 * j))) ** 2 < 1
+            imgs.append((m * (25 + 220 * f)).astype(np.uint8))
+    return np.stack(imgs), labels
+
+
+def add_canaries(data: "Curated", clients: list[np.ndarray], spec: dict, include_seed: int
+                 ) -> tuple["Curated", list[np.ndarray], pd.DataFrame]:
+    """Append the canary patients of spec to data and the included ones to the clients' training sets.
+
+    spec: n patients, k slices, seed (images, labels and client of each canary), p inclusion probability.
+    Inclusion is drawn independently per patient from include_seed (the training seed), so each target run has
+    its own draw while the canaries stay the same. Canary rows have split 'canary', so validation, test and
+    the reported metrics never see them; each canary patient is one new unit."""
+    n, k, p = int(spec["n"]), int(spec["k"]), float(spec.get("p", 0.5))
+    imgs, lab = canary_images(n, k, int(spec["seed"]))
+    owner = np.random.default_rng(int(spec["seed"]) + 1).integers(0, len(clients), n)
+    inc = np.random.default_rng(1_000_033 + int(include_seed)).random(n) < p
+    x = torch.from_numpy((imgs.astype(np.float32) / 255.0 - data.mean) / data.std).unsqueeze(1).to(data.x.device)
+    yv = torch.from_numpy(np.repeat(lab, k).astype(np.int64)).to(data.y.device)
+    n0 = len(data.splits)
+    base_unit = int(np.max(data.splits.unit.values)) + 1
+    rows = pd.DataFrame({"image_id": [f"canary:{c}:{j}" for c in range(n) for j in range(k)],
+                         "source": "canary", "label": [CLASSES[lab[c]] for c in range(n) for _ in range(k)],
+                         "label_id": np.repeat(lab, k), "patient_id": "", "unit": base_unit + np.repeat(np.arange(n), k),
+                         "split": "canary"})
+    sp = pd.concat([data.splits, rows], ignore_index=True)
+    if "unit_v1" in data.splits:
+        sp.loc[n0:, "unit_v1"] = sp.loc[n0:, "unit"].values
+    new = Curated(x=torch.cat([data.x, x]), y=torch.cat([data.y, yv]),
+                  masks=np.concatenate([data.masks, np.zeros((n * k,) + data.masks.shape[1:], data.masks.dtype)]),
+                  splits=sp, mean=data.mean, std=data.std)
+    rows_of = n0 + np.arange(n * k).reshape(n, k)
+    out = [np.concatenate([c] + [rows_of[i] for i in np.flatnonzero(inc & (owner == j))]).astype(np.int64)
+           for j, c in enumerate(clients)]
+    table = pd.DataFrame({"canary": np.repeat(np.arange(n), k), "slice": np.tile(np.arange(k), n),
+                          "row": rows_of.ravel(), "label_id": np.repeat(lab, k), "client": np.repeat(owner, k),
+                          "included": np.repeat(inc, k)})
+    return new, out, table

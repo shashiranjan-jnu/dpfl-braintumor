@@ -1,0 +1,46 @@
+name: week19_canary
+note: 'Step 7.6 one-run canary audit (D85): 100 synthetic canary patients of 4 slices,
+  inclusion probability 1/2 drawn per training seed, person units (D81). Learning
+  rates: central no DP 0.02 (v1), central record epsilon 8 and patient epsilon 16
+  0.01 (D83), FedAvg natural3 weight noise 0.003 0.01 (v1). Scored by scripts/canary_audit.py.'
+fixed:
+  data:
+    units: person
+    canaries:
+      n: 100
+      k: 4
+      seed: 2026
+      p: 0.5
+presets:
+- fl:
+    mode: central
+  optim:
+    lr: 0.02
+- fl:
+    mode: central
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.01
+- fl:
+    mode: central
+  dp:
+    enabled: true
+    target_epsilon: 16.0
+    unit: unit
+  optim:
+    lr: 0.01
+- data:
+    scenario: natural3
+  fl:
+    weight_noise: 0.003
+  optim:
+    lr: 0.01
+axes:
+  train.seed:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5

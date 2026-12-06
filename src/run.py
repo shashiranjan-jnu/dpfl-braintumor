@@ -28,7 +28,7 @@ import pandas as pd
 import torch
 import yaml
 
-from src.data.data import load_curated
+from src.data.data import add_canaries, load_curated, person_units, with_units
 from src.fl.federated import Cfg, train
 from src.privacy import dp as dpm
 
@@ -117,10 +117,18 @@ def main(cfg_in: dict, data_dir: str, out_root: str, data=None, device=None, for
         data = load_curated(data_dir, device)
 
     mode = cfg["fl"]["mode"]
+    # Phase 7 person units (D81, D85): data.units "person" makes each component of v1 units and Figshare id
+    # stems one unit, for unit-level sampling, slice caps, shadow membership and per-patient accounting.
+    # Optional key, absent from base.yaml, so earlier run_ids are unchanged.
+    units_kind = cfg["data"].get("units")
+    if units_kind is not None:
+        if units_kind != "person":
+            raise ValueError(f"data.units must be person, got {units_kind}")
+        data = with_units(data, person_units(data.splits))
     shadow = cfg["data"].get("shadow")       # optional key, absent from base.yaml (D45)
     if shadow is not None:
-        if mode == "local" or cfg["dp"].get("unit", "record") == "unit":
-            raise ValueError("shadow models support central and federated record-level runs only")
+        if mode == "local" or (cfg["dp"].get("unit", "record") == "unit" and mode != "central"):
+            raise ValueError("shadow models support central runs and federated record-level runs only")
         clients = data.shadow_clients("central" if mode == "central" else cfg["data"]["scenario"],
                                       int(shadow["seed"]), float(shadow.get("frac", 0.5)))
     elif mode == "central":
@@ -138,8 +146,15 @@ def main(cfg_in: dict, data_dir: str, out_root: str, data=None, device=None, for
         dropped = set(pd.read_csv(path).image_id)
         ids = data.splits.image_id.values
         clients = [k[~np.isin(ids[k], list(dropped))] for k in clients]
+
+    # Step 7.6 canaries (D85): synthetic canary patients, each included with probability p, drawn per training
+    # seed. Optional key, absent from base.yaml.
+    canary_spec = cfg["data"].get("canaries")
+    canary_table = None
+    if canary_spec is not None:
         if shadow is not None:
-            raise ValueError("train_drop is not defined for shadow models")
+            raise ValueError("canaries are not defined for shadow models")
+        data, clients, canary_table = add_canaries(data, clients, canary_spec, int(cfg["train"]["seed"]))
 
     # Unit-level DP (D33). The key is optional and absent from base.yaml, so the
     # run_id of every record-level run stays unchanged.
@@ -228,6 +243,24 @@ def main(cfg_in: dict, data_dir: str, out_root: str, data=None, device=None, for
     pred.insert(0, "image_id", data.splits.image_id.values[ti])
     pred.to_csv(os.path.join(rdir, "predictions.csv"), index=False)
     torch.save(res["model_state_best"], os.path.join(rdir, "model_best.pt"))
+
+    if canary_table is not None:
+        from src.models.models import build_model
+        model = build_model(c.model, 4, False, c.width).to(data.x.device)
+        model.load_state_dict({k: v.to(data.x.device) for k, v in res["model_state_best"].items()})
+        model.eval()
+        with torch.no_grad():
+            rows = torch.as_tensor(np.array(canary_table.row.values), device=data.x.device)
+            z = torch.cat([model(data.x[rows[s:s + 256]]).float() for s in range(0, len(rows), 256)]).cpu().numpy()
+        lab = canary_table.label_id.values
+        zs = z - z.max(1, keepdims=True)
+        logp = zs - np.log(np.exp(zs).sum(1, keepdims=True))
+        canary_table = canary_table.assign(**{f"z{j}": z[:, j].round(5) for j in range(z.shape[1])},
+                                           loss=(-logp[np.arange(len(lab)), lab]).round(6))
+        canary_table.drop(columns="row").to_csv(os.path.join(rdir, "canaries.csv"), index=False)
+        extra["canaries"] = {"n": int(canary_table.canary.nunique()),
+                             "included": int(canary_table.groupby("canary").included.first().sum()),
+                             "k": int(canary_spec["k"])}
 
     metrics = {"run_id": rid, "best_round": res["best_round"], "diverged": res["diverged"],
                "train_acc_best": res["train_acc_best"],

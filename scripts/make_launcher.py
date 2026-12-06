@@ -645,9 +645,9 @@ print("push tables", push_run(RES, "results/tables", f"Learning-rate selection t
 
 POST = r'''
 # CPU scripts after the runs (tables only, pushed to results/tables). Each entry is the script and its arguments;
-# {RES} and {CODE} are filled in here.
+# {RES}, {CODE} and {DATA} are filled in here.
 for cmd in POST_CMDS:
-    args = [a.format(RES=RES, CODE=CODE) for a in cmd.split()]
+    args = [a.format(RES=RES, CODE=CODE, DATA=DATA) for a in cmd.split()]
     print("=====", args[0])
     print(run([sys.executable] + args, cwd=CODE)[-6000:])
 print("push tables", push_run(RES, "results/tables", f"Post-run tables ({CODE_REF})"))
