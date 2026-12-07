@@ -221,7 +221,7 @@ def local_update(model, gparams, x, y, idx, cfg: Cfg, gen, c_glob=None, c_loc=No
     return new, dc, stats
 
 
-def train(data, clients: list[np.ndarray], cfg: Cfg, log=print, client_units=None) -> dict:
+def train(data, clients: list[np.ndarray], cfg: Cfg, log=print, client_units=None, round_hook=None) -> dict:
     """Runs federated training and returns history, best/last test reports, predictions.
 
     With cfg.slice_cap, each client's rows carry their unit id (positions into the client's index array are mapped
@@ -277,6 +277,8 @@ def train(data, clients: list[np.ndarray], cfg: Cfg, log=print, client_units=Non
             for k in c_glob:
                 c_glob[k] += sum(cw[j] * dcs[j][k] for j in range(len(clients)))
         _load(model, gparams)
+        if round_hook is not None:                   # Step 7.7: explanation records of this release (D87)
+            round_hook(model, t + 1)
         pv = predict(model, xv, cfg.eval_batch)
         rep = classification_report(pv, yv)
         row = {"round": t + 1, "val_loss": rep["nll"], "val_acc": rep["accuracy"],

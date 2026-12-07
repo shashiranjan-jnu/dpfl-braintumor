@@ -1,0 +1,17 @@
+name: week20_xai_es
+note: 'Step 7.7 (D87) early-stopping controls: central no DP (lr 0.02) with per-round
+  explanation records and test outputs, seeds 1 to 3.'
+presets:
+- fl:
+    mode: central
+  optim:
+    lr: 0.02
+  train:
+    xai:
+      last: 10
+      per_round: true
+axes:
+  train.seed:
+  - 1
+  - 2
+  - 3

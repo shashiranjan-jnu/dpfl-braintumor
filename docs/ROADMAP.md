@@ -575,6 +575,8 @@ Notebooks 29 and 30 ran (D86): Step 7.4 complete, m* = 2; canary and patient eps
 
 ### Step 7.7 Explanations and joint analysis, E4.1 to E4.4 (Weeks 16 to 17, about 6 GPU hours, notebook 28)
 
+Design fixed and code written 7 Dec 2026 (D87); notebook 32 (61 runs, about 8 GPU hours) generated.
+
 - [ ] Accuracy-matched non-private controls by (a) early stopping, from per-round checkpoints of 3 non-private runs, and (b) training-data fraction (about 24 runs), for record ε 1, 3, 8, patient ε 16, 32, 64, m*, and FedAvg ε 8
 - [ ] Explanation metrics on screened-clean tumour images; paired bootstrap over patients against matched controls; TOST with the margin fixed in Step 7.0
 - [ ] Checkpoint-averaged Grad-CAM over the last 1, 5 and 10 rounds (free post-processing because every global model is a DP release)

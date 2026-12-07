@@ -1,0 +1,52 @@
+name: week20_xai_frac
+note: 'Step 7.7 (D87) data-fraction controls: central no DP (lr 0.02) on a seeded
+  fraction of the training persons (data.units person), 6 fractions x 3 seeds; the
+  fraction seed equals the training seed.'
+fixed:
+  fl:
+    mode: central
+  optim:
+    lr: 0.02
+  data:
+    units: person
+  train:
+    xai:
+      last: 10
+presets:
+- data:
+    train_fraction:
+      frac: 0.03
+- data:
+    train_fraction:
+      frac: 0.06
+- data:
+    train_fraction:
+      frac: 0.12
+- data:
+    train_fraction:
+      frac: 0.25
+- data:
+    train_fraction:
+      frac: 0.5
+- data:
+    train_fraction:
+      frac: 0.75
+axes:
+  train.seed:
+  - 1
+  - 2
+  - 3
+rules:
+  train.seed:
+    1:
+      data:
+        train_fraction:
+          seed: 1
+    2:
+      data:
+        train_fraction:
+          seed: 2
+    3:
+      data:
+        train_fraction:
+          seed: 3

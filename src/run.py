@@ -147,6 +147,19 @@ def main(cfg_in: dict, data_dir: str, out_root: str, data=None, device=None, for
         ids = data.splits.image_id.values
         clients = [k[~np.isin(ids[k], list(dropped))] for k in clients]
 
+    # Step 7.7 data-fraction controls (D87): data.train_fraction {frac, seed} keeps a seeded fraction of each
+    # client's training units (whole persons when data.units is person). Optional key, absent from base.yaml.
+    frac_spec = cfg["data"].get("train_fraction")
+    if frac_spec is not None:
+        rng = np.random.default_rng(1_000_037 + int(frac_spec["seed"]))
+        kept = []
+        for k in clients:
+            us = np.unique(data.splits.unit.values[k])
+            n_keep = max(1, int(round(float(frac_spec["frac"]) * len(us))))
+            keep_u = rng.choice(us, n_keep, replace=False)
+            kept.append(k[np.isin(data.splits.unit.values[k], keep_u)])
+        clients = kept
+
     # Step 7.6 canaries (D85): synthetic canary patients, each included with probability p, drawn per training
     # seed. Optional key, absent from base.yaml.
     canary_spec = cfg["data"].get("canaries")
@@ -231,8 +244,14 @@ def main(cfg_in: dict, data_dir: str, out_root: str, data=None, device=None, for
     log(f"run {rid} mode {mode} algo {c.algorithm} clients {env['client_sizes']} "
         f"steps/client {steps} sigma {sigma:.4f} eps {eps:.3f} unit {unit} m_max {m_max}")
 
+    xai_spec = cfg["train"].get("xai")       # Step 7.7 (D87), optional key absent from base.yaml
+    hook = None
+    if xai_spec is not None:
+        from src.xai.rounds import RoundXAI
+        hook = RoundXAI(data, per_round=bool(xai_spec.get("per_round", False)), last=int(xai_spec.get("last", 10)),
+                        rounds=int(cfg["fl"]["rounds"]))
     t0 = time.time()
-    res = train(data, clients, c, log, client_units=client_units)
+    res = train(data, clients, c, log, client_units=client_units, round_hook=hook)
     env["train_seconds"] = round(time.time() - t0, 1)
     json.dump(clean(env), open(os.path.join(rdir, "env.json"), "w"), indent=2)
 
@@ -243,6 +262,12 @@ def main(cfg_in: dict, data_dir: str, out_root: str, data=None, device=None, for
     pred.insert(0, "image_id", data.splits.image_id.values[ti])
     pred.to_csv(os.path.join(rdir, "predictions.csv"), index=False)
     torch.save(res["model_state_best"], os.path.join(rdir, "model_best.pt"))
+
+    if hook is not None:
+        from src.models.models import build_model
+        bm = build_model(c.model, 4, False, c.width).to(data.x.device)
+        bm.load_state_dict({k: v.to(data.x.device) for k, v in res["model_state_best"].items()})
+        np.savez_compressed(os.path.join(rdir, "xai_v2.npz"), **hook.finish(bm))
 
     if canary_table is not None:
         from src.models.models import build_model

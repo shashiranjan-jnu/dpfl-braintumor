@@ -1,0 +1,92 @@
+name: week20_xai_dp
+note: 'Step 7.7 (D87): the DP arms of the explanation comparison retrained with explanation
+  records (train.xai: Grad-CAM of the last 10 releases and of the selected model).
+  Learning rates as selected in D74, D83 and D86; FedAvg natural3 epsilon 8 as in
+  v1 (lr 0.01). Units as in the runs they reproduce (v1 units).'
+presets:
+- fl:
+    mode: central
+  train:
+    xai: &id001
+      last: 10
+  dp:
+    enabled: true
+    target_epsilon: 1.0
+  optim:
+    lr: 0.003
+- fl:
+    mode: central
+  train:
+    xai: *id001
+  dp:
+    enabled: true
+    target_epsilon: 3.0
+  optim:
+    lr: 0.01
+- fl:
+    mode: central
+  train:
+    xai: *id001
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.01
+- fl:
+    mode: central
+  train:
+    xai: *id001
+  dp:
+    enabled: true
+    target_epsilon: 16.0
+    unit: unit
+  optim:
+    lr: 0.01
+- fl:
+    mode: central
+  train:
+    xai: *id001
+  dp:
+    enabled: true
+    target_epsilon: 32.0
+    unit: unit
+  optim:
+    lr: 0.01
+- fl:
+    mode: central
+  train:
+    xai: *id001
+  dp:
+    enabled: true
+    target_epsilon: 64.0
+    unit: unit
+  optim:
+    lr: 0.01
+- fl:
+    mode: central
+  train:
+    xai: *id001
+  data:
+    train_drop: data_manifest/kmax32_dropped_train.csv
+  dp:
+    enabled: true
+    noise_multiplier: 11.733324952404235
+    slice_cap: 2
+  optim:
+    lr: 0.003
+- data:
+    scenario: natural3
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.01
+  train:
+    xai: *id001
+axes:
+  train.seed:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
