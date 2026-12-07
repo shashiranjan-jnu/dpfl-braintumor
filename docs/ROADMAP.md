@@ -567,6 +567,7 @@ Reduced by the authors on 23 Nov 2026 (D70): 45 central runs, about 5 GPU hours,
 ### Step 7.6 Patient-level and canary audits, E3.3, E3.4 (Week 16, about 8 GPU hours, notebook 27)
 
 Design amended 6 Dec 2026 (D85): synthetic canary patients, person units; code written, notebook 30 generated. m* audit after notebook 29.
+Notebooks 29 and 30 ran (D86): Step 7.4 complete, m* = 2; canary and patient epsilon 16 audits done. Notebook 31: m* = 2 LiRA.
 
 - [ ] 16 shadows and 5 targets for patient-level ε 16 and for m* (42 runs)
 - [ ] One-run audit with the 100 canary patients, each included with probability 1/2: no DP, record ε 8, patient ε 16, weight noise s = 0.003, 5 targets each (20 runs); 95% empirical lower bound on ε

@@ -73,7 +73,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--grid", default=os.path.join(ROOT, "configs", "grids", "week19_canary.yaml"))
     ap.add_argument("--runs", default=os.path.join(ROOT, "results", "runs"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "results", "tables", "week19_canary"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "results", "tables", "week19_canary_audit"))
     a = ap.parse_args(argv)
     recs = []
     for c in expand(yaml.safe_load(open(a.grid))):

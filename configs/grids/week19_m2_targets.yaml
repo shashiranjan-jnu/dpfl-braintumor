@@ -1,0 +1,22 @@
+name: week19_m2_targets
+note: 'Step 7.6 LiRA targets for slice cap m* = 2 at per-patient epsilon 32 (D86):
+  the stored runs of week17_slicecap_lr_all_seeds (k_max 32 data, v1 units, lr 0.003),
+  seeds 1 to 5.'
+presets:
+- data:
+    train_drop: data_manifest/kmax32_dropped_train.csv
+  dp:
+    enabled: true
+    noise_multiplier: 11.733324952404235
+    slice_cap: 2
+  fl:
+    mode: central
+  optim:
+    lr: 0.003
+axes:
+  train.seed:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
