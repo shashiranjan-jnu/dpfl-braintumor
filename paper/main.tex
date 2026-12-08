@@ -726,36 +726,39 @@ $p=0.211$) and $+0.047$ (Holm $p=0.040$). The patient-level noise is divided by 
 images in Eq.~(\ref{eq:unitdp}), a factor of $2610/634=4.117$ more noise in each averaged update at the same $\sigma$,
 and patient-level DP remained clearly less accurate at small budgets (0.648 at $\varepsilon=8$ and 0.473 at
 $\varepsilon=3$). Federated patient-level DP at $\varepsilon=8$, which was not retuned, reached 0.387 on the natural
-partition, and 0.271 on the Dirichlet partition over units on the clean set (Supplementary Table S3).
+partition and 0.274 on the Dirichlet partition over units.
 
-Table~\ref{tab:class} shows where the cost fell in the earlier analysis, on the clean set with the rate of 0.02. At
-record-level $\varepsilon=8$, central meningioma sensitivity fell from 0.861 to 0.520 and no-tumour sensitivity from
-0.913 to 0.700, whereas glioma (0.880 to 0.915) and pituitary sensitivity (0.976 to 0.979) did not decline. The share
-of tumour images classified as no tumour stayed between 0.010 and 0.042 in every setting of Table~\ref{tab:class}, so
-the private models mostly confused tumour types.
+Table~\ref{tab:class} shows where the cost fell. At record-level $\varepsilon=8$, central meningioma sensitivity
+fell from 0.860 to 0.544 and no-tumour sensitivity from 0.911 to 0.679, whereas glioma (0.776 to 0.821) and pituitary
+sensitivity (0.976 to 0.984) did not decline. The share of tumour images classified as no tumour stayed between 0.013
+and 0.038 without DP, under record-level DP and for FedAvg, so these private models mostly confused tumour types.
+Patient-level DP missed more tumours, with shares of 0.057 at $\varepsilon=32$ and 0.068 at $\varepsilon=16$, and its
+pituitary sensitivity fell to 0.900 and 0.831.
 
 \begin{table}[htbp]
-\caption{Sensitivity per class on the 747 clean test images, mean over five seeds, at the earlier learning rate of 0.02.
-[CHECK: replace with the primary set and the selected rates.]}\label{tab:class}
+\caption{Sensitivity per class on the 602 primary test images, mean over five seeds. Central DP rows use the learning
+rate selected per configuration.}\label{tab:class}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
 \toprule
 Training & Setting & Glioma & Meningioma & No tumour & Pituitary & Missed\\
 \midrule
-Central & No DP & 0.880 & 0.861 & 0.913 & 0.976 & 0.016\\
- & Clip only & 0.883 & 0.711 & 0.800 & 0.986 & 0.025\\
- & $\varepsilon=8$ & 0.915 & 0.520 & 0.700 & 0.979 & 0.025\\
- & $\varepsilon=3$ & 0.922 & 0.178 & 0.587 & 0.905 & 0.042\\
- & $\varepsilon=1$ & 0.836 & 0.086 & 0.117 & 0.263 & 0.033\\
- & Patient, $\varepsilon=64$ & 0.787 & 0.711 & 0.873 & 0.911 & 0.038\\[2pt]
-FedAvg & No DP & 0.893 & 0.802 & 0.687 & 0.981 & 0.010\\
- & $\varepsilon=8$ & 0.903 & 0.588 & 0.587 & 0.984 & 0.024\\
- & Weight noise\textsuperscript{a} & 0.892 & 0.803 & 0.530 & 0.977 & 0.011\\
+Central & No DP & 0.776 & 0.860 & 0.911 & 0.976 & 0.019\\
+ & Clip only & 0.805 & 0.624 & 0.721 & 0.984 & 0.031\\
+ & $\varepsilon=8$ & 0.821 & 0.544 & 0.679 & 0.984 & 0.033\\
+ & $\varepsilon=3$ & 0.828 & 0.412 & 0.689 & 0.981 & 0.036\\
+ & $\varepsilon=1$ & 0.865 & 0.117 & 0.514 & 0.988 & 0.038\\
+ & Patient, $\varepsilon=32$ & 0.713 & 0.658 & 0.896 & 0.900 & 0.057\\
+ & Patient, $\varepsilon=16$ & 0.652 & 0.602 & 0.889 & 0.831 & 0.068\\[2pt]
+FedAvg & No DP & 0.796 & 0.801 & 0.675 & 0.981 & 0.013\\
+ & $\varepsilon=8$ & 0.820 & 0.590 & 0.575 & 0.984 & 0.030\\
+ & Weight noise\textsuperscript{a} & 0.803 & 0.803 & 0.536 & 0.977 & 0.014\\
 \bottomrule
 \end{tabular*}
-\par\smallskip{\scriptsize Clean test images: 291 glioma, 188 meningioma, 60 no tumour, 208 pituitary. FedAvg on the
-natural partition. Missed, share of tumour images predicted as no tumour. \textsuperscript{a}Unclipped noise, $s=0.003$. Intervals in
-Supplementary Table S21.}
+\par\smallskip{\scriptsize Primary test images: 151 glioma, 187 meningioma, 56 no tumour, 208 pituitary. Central rows
+without a unit use image-level DP, and FedAvg uses the natural partition. Missed, share of tumour images predicted as no
+tumour. \textsuperscript{a}Unclipped noise, $s=0.003$. Intervals in Supplementary Table S21 [CHECK: regenerate the
+supplement from week23\_primary\_class].}
 \end{table}
 
 \subsection{Patient sampling against slice caps}
@@ -822,26 +825,25 @@ every guarantee by a similar factor and does not reverse the comparison between 
 federated record-level $\varepsilon=8$ to 11.98 (Supplementary Table S7).
 
 \subsection{Client count under DP}
-The client-count and drift-correction analyses used the stored models of the earlier analysis and are reported on the
-747-image clean set. Fig.~\ref{fig:clients} shows that, with the same 2610 images split across more clients, accuracy
-fell under DP but not without it. At $\varepsilon=3$ the slope was $-0.096$ per unit of $\ln K$ ($p<0.001$), from
-0.677 with three clients to 0.525 with 15. At $\varepsilon=8$ the slope was $-0.156$ ($p<0.001$) with learning rate
-0.01, from 0.779 to 0.525, and $-0.016$ ($p=0.380$) with the rate of 0.003 selected for 10 clients (dashed in
-Fig.~\ref{fig:clients}), whereas without DP the slope was $+0.013$ ($p=0.079$).
+Fig.~\ref{fig:clients} shows that, with the same 2610 images split across more clients, accuracy fell under DP but not
+without it. At $\varepsilon=3$ the slope was $-0.088$ per unit of $\ln K$ ($p<0.001$), from 0.652 with three clients to
+0.515 with 15. At $\varepsilon=8$ the slope was $-0.146$ ($p<0.001$) with learning rate 0.01, from 0.754 to 0.515, and
+$-0.014$ ($p=0.377$) with the rate of 0.003 selected for 10 clients (dashed in Fig.~\ref{fig:clients}), whereas
+without DP the slope was $+0.009$ ($p=0.136$).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\linewidth]{Figure4.pdf}
-\caption{Accuracy on the 747-image clean set against aggregated noise $s_{\mathrm{agg}}$ for $K=3$ to 15 clients.
-Means of five seeds with 95\% CIs.}
+\caption{Balanced accuracy on the primary test set against aggregated noise $s_{\mathrm{agg}}$ for $K=3$ to 15 clients
+on Dirichlet partitions with $\alpha=0.5$. Means of five seeds with 95\% CIs. Dashed line, learning rate 0.003.}
 \label{fig:clients}
 \end{figure}
 
-FedAvg on the Dirichlet partition with $\alpha=0.5$ and $K=10$ reached 0.870 without DP and 0.669, 0.590 and 0.331 at
-$\varepsilon$ of 8, 3 and 1 on the clean set. The decline follows the aggregated noise of Eq.~(\ref{eq:aggnoise}), which grows with $\sqrt{K}$ at fixed $N$. Label
+FedAvg on the Dirichlet partition with $\alpha=0.5$ and $K=10$ reached 0.856 without DP and 0.647, 0.578 and 0.329 at
+$\varepsilon$ of 8, 3 and 1, with the rate of 0.003 under DP. The decline follows the aggregated noise of Eq.~(\ref{eq:aggnoise}), which grows with $\sqrt{K}$ at fixed $N$. Label
 skew mattered less, since at $K=10$ and $\varepsilon=3$ the Dirichlet partitions with $\alpha$ of 0.1, 0.5 and 5.0 and
-the uniform partition reached 0.589, 0.590, 0.583 and 0.593. The three-client natural partition kept the highest
-federated accuracy at $\varepsilon=1$ (0.525 on the clean set).
+the uniform partition reached 0.578, 0.578, 0.572 and 0.581. The three-client natural partition kept the highest
+federated accuracy at $\varepsilon=1$ (0.513).
 
 \subsection{Drift correction}
 Neither FedProx nor SCAFFOLD recovered the utility lost to DP. FedProx with $\mu$ of 0.01 or 0.1 changed the seed-0
@@ -849,8 +851,10 @@ validation loss of FedAvg by at most 0.0098 in all 15 configurations, and $\mu=1
 $+0.038$. A weight of $\mu=10$ raised the loss in every configuration without DP and at $\varepsilon=8$
 (Supplementary Table S10).
 
-Size-weighted SCAFFOLD did not differ from FedAvg in any configuration after Holm correction, with the smallest adjusted
-$p=0.064$. With the uniform server average of the original algorithm, SCAFFOLD collapsed on unequal clients, reaching
+Size-weighted SCAFFOLD differed from FedAvg after Holm correction in one of 15 configurations. On the natural partition
+without DP it reached 0.849 against 0.813 ($+0.035$, Holm $p=0.007$), and every other adjusted $p$ was at least 0.148,
+including the private configurations. On the full test set of the earlier analysis no configuration differed, with the
+smallest adjusted $p=0.064$. With the uniform server average of the original algorithm, SCAFFOLD collapsed on unequal clients, reaching
 0.590 against 0.825 for size-weighted SCAFFOLD on the natural partition at $\varepsilon=8$ (full test set,
 Supplementary Table S11).
 
@@ -860,7 +864,8 @@ training patients above chance. At a 1\% FPR it found 11.4\% of training images 
 composition-matched non-members, and summed over slices it separated the 107 training persons from the 34 test persons
 with AUC 0.824. In Table~\ref{tab:lira}, the TPR columns give the true-positive rate at 1\% FPR for all non-members,
 for non-members reweighted to the members' source and class mix, and for both groups restricted to Figshare. TPR at
-0.1\% FPR was 0.033 without DP and 0.003 to 0.006 under DP on the clean set [CHECK: recompute on the primary set]. The
+0.1\% FPR was 0.033 without DP and 0.002 to 0.006 under DP, but with 602 non-members the smallest non-zero FPR is
+$1/602=0.0017$, so these values are interpolated below the resolution of the test set. The
 weight-noise row adds unclipped Gaussian noise with $s=0.003$ to client weights and carries no formal guarantee, and
 the diverged row uses the published $s=0.5$, at which training diverged.
 
@@ -882,13 +887,13 @@ $\varepsilon=1$ & 0.513 & 0.487 & 0.013 & 0.006 & 0.011 & 0.458\\
  &  & {\scriptsize (0.471, 0.503)} & {\scriptsize (0.005, 0.021)} & {\scriptsize ($-$0.001, 0.013)} & {\scriptsize (0.003, 0.019)} & {\scriptsize (0.397, 0.519)}\\[2pt]
 Weight noise & 0.780 & 0.603 & 0.047 & 0.047 & 0.055 & 0.761\\
  &  & {\scriptsize (0.579, 0.626)} & {\scriptsize (0.036, 0.057)} & {\scriptsize (0.039, 0.055)} & {\scriptsize (0.049, 0.061)} & {\scriptsize (0.711, 0.812)}\\[2pt]
-Diverged & 0.254\textsuperscript{b} & 0.504 & 0.035 & 0.028 & 0.038 & 0.531\\
+Diverged & 0.255 & 0.504 & 0.035 & 0.028 & 0.038 & 0.531\\
  &  & {\scriptsize (0.446, 0.562)} & {\scriptsize (0.027, 0.043)} & {\scriptsize (0.012, 0.045)} & {\scriptsize (0.037, 0.038)} & {\scriptsize (0.496, 0.565)}\\[2pt]
 
 \bottomrule
 \end{tabular*}
 \par\smallskip{\scriptsize Bal.\ acc., balanced accuracy on the primary set. TPR at 1\% FPR. Patient AUC compares 107
-training and 34 test persons, with identifier stems as patients. \textsuperscript{b}On the 747-image clean set.}
+training and 34 test persons, with identifier stems as patients.}
 \end{table}
 
 Under DP the pooled TPR at 1\% FPR was 0.013 to 0.024, and at $\varepsilon=8$ and 3 it exceeded the nominal 0.010
@@ -906,16 +911,17 @@ signal at $\varepsilon=3$ cannot be excluded.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{Figure5.pdf}
-\caption{LiRA ROC curves at image (a) and patient (b) level on the 747-image clean set. Shading marks FPR below the
-test-set resolution. [CHECK: redraw on the primary set.]}
+\caption{LiRA ROC curves against FedAvg on the natural partition at image (a) and patient (b) level, with the 602
+primary test images and 34 test persons as non-members and identifier stems as patients. Mean of five targets. Shading
+marks FPR below the resolution of the non-member set.}
 \label{fig:lira}
 \end{figure}
 
 The weight-noise comparator behaved differently, and at the published value $s=0.5$ training diverged in all 21
 runs (five targets and 16 shadows) of this reproduction. At $s=0.003$ accuracy was 0.780, above FedAvg at
 $\varepsilon=8$ (0.742), yet the attack found 4.7\% of training images at 1\% FPR (4.7\% matched) and separated
-training persons with AUC 0.761. The loss-threshold attack was weak even without DP, with pooled AUC from 0.521 to
-0.550 on the clean set, and its within-stratum AUC under DP ranged from 0.458 to 0.507 (Supplementary Table S15).
+training persons with AUC 0.761. The loss-threshold attack, which was not re-scored, was weak even without DP on the clean set, with
+pooled AUC from 0.521 to 0.550, and its within-stratum AUC under DP ranged from 0.458 to 0.507 (Supplementary Table S15).
 
 The attacks added in this revision gave the same picture for the new mechanisms. Against central patient-level DP at
 $\varepsilon=16$ with person units, the patient AUC was 0.492 ($p=0.62$ against 0.5). At image level the AUC was
@@ -947,7 +953,8 @@ earlier accuracy, for example 0.757 at record-level $\varepsilon=8$ and 0.790 at
 Consistency across seeds was lower under DP in all 16 comparisons, by 0.058 to 0.282 (Holm $p<0.001$ in all), with
 values of 0.316 to 0.577 under DP. Top-15\% IoU was lower in 15 of the 16 comparisons and significantly lower in 12,
 with the largest decrease at patient-level $\varepsilon=16$ ($-0.028$ against early stopping). Absolute IoU was small,
-at most 0.065 under DP, because the masks cover 1.76\% of the image.
+at most 0.065 under DP, because the masks cover a small part of the image (on average 0.0135 to 0.0194 of its area
+among correctly classified images).
 
 \begin{figure}[htbp]
 \centering
@@ -969,30 +976,33 @@ balanced accuracy 0.790, IoU 0.052 and consistency 0.388, and it dominated the s
 0.366). Within a budget of 16 only patient-level $\varepsilon=16$ qualified, and no configuration had a per-patient
 $\varepsilon$ of 8 or less.
 
-The earlier analysis of all configurations, on the clean set with correctly classified images, gave the same direction.
-Grad-CAM localisation against expert masks declined as $\varepsilon$ decreased. For central models, the pointing-game
-hit rate fell from 0.197 without DP to 0.156 at $\varepsilon=8$ and 0.089 at $\varepsilon=1$, and the top-15\% IoU fell
-from 0.087 to 0.032. On the same images, the share of Grad-CAM mass inside the mask was 0.0323 against a mask area of
-0.0177 without DP, 1.82 times the share of a uniform map, and 0.0267 against 0.0201 at $\varepsilon=1$, 1.33 times.
+The earlier analysis of all configurations at the rate of 0.02, on correctly classified Figshare test images of the
+primary set, gave the same direction. Grad-CAM localisation against expert masks declined as $\varepsilon$ decreased.
+For central models, the pointing-game hit rate fell from 0.171 without DP to 0.128 at $\varepsilon=8$ and 0.083 at
+$\varepsilon=1$, and the top-15\% IoU fell from 0.075 to 0.028. On the same images, the share of Grad-CAM mass inside
+the mask was 0.0285 against a mask area of 0.0159 without DP, $0.0285/0.0159=1.79$ times the share of a uniform map,
+and 0.0236 against 0.0179 at $\varepsilon=1$, $0.0236/0.0179=1.32$ times.
 Localisation therefore stayed above chance but far from precise.
 
-Fig.~\ref{fig:xai}a shows that consistency across seeds fell from 0.700 without DP to 0.663 with clipping alone and to
-0.485, 0.309 and 0.235 at $\varepsilon$ of 8, 3 and 1, at the earlier rate of 0.02. Patient-level models stayed between
-0.218 and 0.291 up to $\varepsilon=32$ and reached 0.368 at $\varepsilon=64$. Some of these models classify near chance,
+Fig.~\ref{fig:xai}a shows that consistency across seeds fell from 0.689 without DP to 0.642 with clipping alone and to
+0.454, 0.278 and 0.236 at $\varepsilon$ of 8, 3 and 1. Patient-level models stayed between 0.212 and 0.292 up to
+$\varepsilon=32$ and reached 0.364 at $\varepsilon=64$. Some of these models classify near chance,
 such as patient-level $\varepsilon=3$ at 0.251, and their consistency describes maps of a model that has learned little.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{Figure8.pdf}
-\caption{Grad-CAM consistency across seeds against $\varepsilon$ for central models at the learning rate of 0.02, five
-seeds with 95\% CIs (a), and against accuracy, one point per model (b), on the 747-image clean set.}
+\caption{Grad-CAM consistency across seeds on the primary Figshare test images, against $\varepsilon$ for central
+models at the learning rate of 0.02 with 95\% CIs over five seeds (a), and against primary-set balanced accuracy, one
+point per model (b).}
 \label{fig:xai}
 \end{figure}
 
-Across 31 configurations, with one point per configuration mean, consistency correlated with clean balanced accuracy
-at $r=0.838$ and top-15\% IoU at $r=0.903$. With accuracy in the regression, $\sigma$ added no explanatory power for
-consistency ($p=0.389$) or IoU ($p=0.747$). Per model the correlations were $r=0.798$ over 115 models
-(Fig.~\ref{fig:xai}b) and $r=0.839$ over 111, with $p=0.153$ and 0.834 for $\sigma$ (Supplementary Table S19). The
+Across 31 configurations, with one point per configuration mean, consistency correlated with balanced accuracy at
+$r=0.829$ and top-15\% IoU at $r=0.904$. With accuracy in the regression, $\sigma$ added no explanatory power for
+consistency ($p=0.381$) or IoU ($p=0.313$). Per model the correlations were $r=0.789$ over 115 models
+(Fig.~\ref{fig:xai}b) and $r=0.831$ over 111, with $p=0.158$ and 0.334 for $\sigma$ (Supplementary Table S19
+[CHECK: regenerate from week23\_primary\_xai\_mediation]). The
 matched comparison above refines this result, since at equal accuracy DP still lowered consistency.
 Fig.~\ref{fig:examples} illustrates the pattern on one image per tumour class, chosen by a rule fixed beforehand as
 the image with mask area closest to the class median among those the non-private model classifies correctly.
@@ -1008,7 +1018,7 @@ IG failed the randomisation test, since maps from a fully re-initialised network
 0.712 with the trained maps. Grad-CAM depended far more on the learned weights, with correlations from $-0.047$ to
 0.388, so its numbers are the ones interpreted here. No absolute pass threshold exists for the test, and the
 comparison between methods is what it supports. Grad-CAM placed 0.174 to 0.181 of its mass on the outer brain rim, below the rim's area share of 0.308
-to 0.351, which indicates no skull-border artefact (Supplementary Table S18).
+to 0.351 on the clean set, which indicates no skull-border artefact (Supplementary Table S18).
 
 \subsection{Source controls}
 The source collection was linearly decodable from penultimate features in every setting. Among tumour images, a probe
