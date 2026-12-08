@@ -60,7 +60,7 @@ def sha(path: str) -> str:
 
 def build(version: str = "v1") -> dict:
     grids = {}
-    groups = dict(REPORTED_GRIDS, **PHASE7_GRIDS) if version == "v2" else REPORTED_GRIDS
+    groups = dict(REPORTED_GRIDS, **PHASE7_GRIDS) if version.startswith("v2") else REPORTED_GRIDS
     for group, names in groups.items():
         for g in names:
             if not os.path.exists(os.path.join(ROOT, "configs", "grids", f"{g}.yaml")):
@@ -69,7 +69,7 @@ def build(version: str = "v1") -> dict:
             done = [r for r in ids if os.path.exists(os.path.join(ROOT, "results", "runs", r, "metrics.json"))]
             grids[g] = {"group": group, "n_runs": len(ids), "n_finished": len(done), "run_ids": ids}
     files = {}
-    for pat in FROZEN_GLOBS + (PHASE7_GLOBS if version == "v2" else []):
+    for pat in FROZEN_GLOBS + (PHASE7_GLOBS if version.startswith("v2") else []):
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
             if os.path.isfile(p):
                 files[os.path.relpath(p, ROOT)] = sha(p)
@@ -83,10 +83,11 @@ def build(version: str = "v1") -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--version", choices=["v1", "v2"], default="v1",
-                    help="v1 keeps FROZEN_MANIFEST.json; v2 writes FROZEN_MANIFEST_v2.json with the Phase 7 grids")
+    ap.add_argument("--version", choices=["v1", "v2", "v2.1"], default="v1",
+                    help="v1 keeps FROZEN_MANIFEST.json; v2 writes FROZEN_MANIFEST_v2.json with the Phase 7 grids; v2.1 adds the "
+                         "Phase 7 figures and the selection epsilon table (D91) in FROZEN_MANIFEST_v2.1.json")
     a = ap.parse_args()
-    suffix = "" if a.version == "v1" else "_v2"
+    suffix = "" if a.version == "v1" else f"_{a.version}"
     path = os.path.join(ROOT, "results", f"FROZEN_MANIFEST{suffix}.json")
     if a.check:
         m = json.load(open(path))
@@ -100,7 +101,7 @@ def main():
     json.dump(m, open(path, "w"), indent=1)
     lines = ["# Results freeze manifest", "",
              f"Built from commit {m['frozen_from_commit'][:10]}. Test set: {m['test_set']}. "
-             f"Verify with `python scripts/freeze.py --check{'' if a.version == 'v1' else ' --version v2'}`.", "",
+             f"Verify with `python scripts/freeze.py --check{'' if a.version == 'v1' else f' --version {a.version}'}`.", "",
              "| Group | Grid | Runs | Finished |", "|---|---|---|---|"]
     for g, v in m["grids"].items():
         lines.append(f"| {v['group']} | {g} | {v['n_runs']} | {v['n_finished']} |")

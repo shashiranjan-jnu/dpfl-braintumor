@@ -587,8 +587,21 @@ Notebook 32 ran (D89): Step 7.7 complete.
 ### Step 7.8 Freeze and decision (Week 17, about 1 GPU hour)
 
 - [x] Holm correction within the primary families (m, K, DP against matched controls)
-- [~] Tables regenerated and manifest v2 frozen (D90); figures, release v2.0-results and Zenodo version after the scope decision
-- [ ] Results review with the supervisor: choose contributions, title and journal, then rewrite
+- [x] Tables regenerated and manifest v2 frozen (D90)
+- [x] Target journal Intelligent Oncology, title 6 of the findings document (centralised and federated), selection epsilon reported (D91)
+
+## Phase 8 Manuscript for Intelligent Oncology (from 8 Dec 2026, CPU only)
+
+The v1 manuscript in paper/ is revised in place; every new number comes from manifest v2 or v2.1.
+
+- [~] Step 8.1 Phase 7 figures and selection epsilon (D91): scripts/phase7_figures.py, scripts/selection_epsilon.py, notebook 34 (CPU) freezes manifest v2.1
+- [ ] Step 8.2 Rewrite Material and methods (screening, stem identity, lr selection and its epsilon, slice cap, canary audit, matched explanation controls)
+- [ ] Step 8.3 Rewrite Results on the 602-image primary set, then Discussion with the withdrawn v1 claim and the limitations
+- [ ] Step 8.4 Introduction, contributions, Conclusions, abstract, keywords and title, written last
+- [ ] Step 8.5 Supplement: sensitivity sets (747, 741), lr selection tables, screening calibration, full LiRA tables
+- [ ] Step 8.6 References verified (Vangala et al., Li and Oluwadare, Steinke et al.), Intelligent Oncology papers for scope
+- [ ] Step 8.7 Package: highlights, graphical abstract, cover letter, declarations, data availability with the Zenodo DOI (release v2.0-results by the authors)
+- [ ] Step 8.8 Checks: compile, number consistency, critical review, then the supervisor meeting
 
 | Step | Notebook | Runs | Quota hours | Week |
 | --- | --- | --- | --- | --- |
