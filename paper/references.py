@@ -3,7 +3,8 @@
 Titles, authors, volumes and pages were checked on 12 Oct 2026 against PubMed (entries with a PMID), the arXiv
 abstract page, Crossref (IEEE entries) or the publisher page. Entries added on 21 Oct 2026
 (ahmed2026, adnan2022, ziller2021, tayebi2024, pati2024 and the three datasets) were checked against PubMed,
-Crossref or DataCite the same day. build.py orders the list by first citation.
+Crossref or DataCite the same day. build.py orders the list by first citation. padfield2012 and steinke2023 were added on 8 Dec 2026 and
+checked against the NeurIPS 2023 proceedings page and the IEEE TIP record (volume, issue, pages, DOI).
 LaTeX markup is allowed. Journal abbreviations follow the NLM catalogue.
 """
 REFS = {
@@ -36,6 +37,10 @@ REFS = {
     "qazi2026": "Qazi EUH, Al-Ghanem WK, Faheem MH, Ullah H. Federated learning framework for privacy-preserving "
                 "explainable AI-driven clinical decision-making. \\textit{IEEE J Biomed Health Inform}. Published "
                 "online 2026. doi:10.1109/JBHI.2026.3679499",
+    "padfield2012": "Padfield D. Masked object registration in the Fourier domain. \\textit{IEEE Trans Image Process}. "
+                    "2012;21(5):2706-2718. doi:10.1109/TIP.2011.2181402",
+    "steinke2023": "Steinke T, Nasr M, Jagielski M. Privacy auditing with one (1) training run. In: \\textit{Advances in "
+                   "Neural Information Processing Systems 36 (NeurIPS 2023)}. 2023. arXiv:2305.08846",
     "abadi2016": "Abadi M, Chu A, Goodfellow I, et al. Deep learning with differential privacy. In: \\textit{Proceedings "
                  "of the 2016 ACM SIGSAC Conference on Computer and Communications Security}. ACM; 2016:308-318. "
                  "doi:10.1145/2976749.2978318",
