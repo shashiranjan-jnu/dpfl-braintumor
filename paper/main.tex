@@ -246,12 +246,13 @@ single run.
 Fig.~\ref{fig:framework} shows the four stages of the study. Curation builds a deduplicated benchmark with patient
 units and a screened primary test set, private training produces central and federated models at three privacy
 units, and the audits measure leakage and explanation quality on the released models.
-[CHECK: Fig.~1 shows the v1 pipeline and needs the screening step, the slice cap and the canary audit added.]
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{Figure1.pdf}
-\caption{Evaluation framework. (a) Curation. (b) Private federated training. (c) Leakage audit. (d) Explanation audit.}
+\caption{Evaluation framework. (a) Curation and screening for copies and shared patients. (b) Private training with
+image-level, patient-level or slice-capped DP-SGD and learning-rate selection. (c) Leakage audit by LiRA and a one-run
+canary audit. (d) Explanation audit against expert masks and accuracy-matched controls.}
 \label{fig:framework}
 \end{figure}
 

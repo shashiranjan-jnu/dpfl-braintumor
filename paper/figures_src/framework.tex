@@ -1,4 +1,4 @@
-% Fig. 1, evaluation framework. Compiled by paper/build.py to Figure1.pdf and Figure1.png (600 dpi).
+% Fig. 1, evaluation framework (revised, D101). Compiled by paper/build.py to Figure1.pdf and Figure1.png (600 dpi).
 \documentclass[border=2pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
@@ -12,41 +12,50 @@
 \begin{document}
 \begin{tikzpicture}[
   font=\footnotesize, text=ink, >={Stealth[length=2.2mm]},
-  box/.style={draw=ink!70, rounded corners=2pt, align=center, inner sep=3pt, text width=3.05cm, minimum height=1.12cm},
+  box/.style={draw=ink!70, rounded corners=2pt, align=center, inner sep=3pt, text width=3.35cm, minimum height=1.35cm},
   stage/.style={font=\footnotesize\bfseries, anchor=south},
   arr/.style={->, draw=ink!80, line width=0.6pt}]
-% stage 1 data
+% stage 1 curation and screening
 \node[box, fill=dataC] (src) {Figshare, SARTAJ, Br35H\\10,189 files, 7828 labelled};
-\node[box, fill=dataC, below=0.28cm of src] (dedup) {Perceptual-hash deduplication\\and patient units (Alg.~1)};
-\node[box, fill=dataC, below=0.28cm of dedup] (ncc) {Mirror-aware NCC check\\747 clean test images};
-\node[stage] at ($(src.north)+(0,0.08)$) {(a) Curation};
-% stage 2 training
-\node[box, fill=trainC, right=0.55cm of src] (cl) {Client $j$, local DP-SGD\\image or patient clipping};
+\node[box, fill=dataC, below=0.28cm of src] (dedup) {Perceptual-hash\\deduplication, units\\and splits (Alg.~1)};
+\node[box, fill=dataC, below=0.28cm of dedup] (screen) {Five-level copy screen,\\identifier stems as patients};
+\node[box, fill=dataC, below=0.28cm of screen] (test) {602 primary test images\\(747 and 741 as\\sensitivity sets)};
+\node[stage] at ($(src.north)+(0,0.08)$) {(a) Curation and screening};
+% stage 2 private training
+\node[box, fill=trainC, right=0.55cm of src] (cl) {Client DP-SGD per image,\\per patient or slice cap $m$};
 \node[box, fill=trainC, below=0.28cm of cl] (agg) {Server, size-weighted\\FedAvg (Alg.~2)};
-\node[box, fill=trainC, below=0.28cm of agg] (model) {Released model\\5 seeds per setting};
+\node[box, fill=trainC, below=0.28cm of agg] (lr) {Learning rate chosen\\among 4 candidates\\at seed 0};
+\node[box, fill=trainC, below=0.28cm of lr] (model) {Released models, seeds 1--5,\\stated, five-run and\\per-patient $\varepsilon$};
 \node[stage] at ($(cl.north)+(0,0.08)$) {(b) Private training};
-% stage 3 audit
+% stage 3 leakage audit
 \node[box, fill=auditC, right=0.75cm of cl] (sh) {16 shadow models per\\target configuration};
-\node[box, fill=auditC, below=0.28cm of sh] (lira) {Online LiRA (Alg.~3),\\matched non-members};
-\node[box, fill=auditC, below=0.28cm of lira] (mia) {Score released model,\\image and patient\\TPR at low FPR};
+\node[box, fill=auditC, below=0.28cm of sh] (lira) {Online LiRA (Alg.~3),\\image and patient level,\\matched non-members};
+\node[box, fill=auditC, below=0.28cm of lira] (canary) {One-run canary audit,\\100 synthetic patients};
+\node[box, fill=auditC, below=0.28cm of canary] (bound) {TPR at low FPR and\\lower bound on $\varepsilon$};
 \node[stage] at ($(sh.north)+(0,0.08)$) {(c) Leakage audit};
-% stage 4 explanations
+% stage 4 explanation audit
 \node[box, fill=xaiC, right=0.55cm of sh] (cam) {Grad-CAM, Grad-CAM++,\\Integrated Gradients};
 \node[box, fill=xaiC, below=0.28cm of cam] (loc) {Localisation against\\expert tumour masks};
-\node[box, fill=xaiC, below=0.28cm of loc] (cons) {Cross-seed consistency\\and sanity checks};
+\node[box, fill=xaiC, below=0.28cm of loc] (match) {Accuracy-matched\\non-private controls\\(Alg.~4)};
+\node[box, fill=xaiC, below=0.28cm of match] (cons) {Consistency, IoU and\\Pareto set per budget};
 \node[stage] at ($(cam.north)+(0,0.08)$) {(d) Explanation audit};
 % arrows
 \draw[arr] (src) -- (dedup);
-\draw[arr] (dedup) -- (ncc);
+\draw[arr] (dedup) -- (screen);
+\draw[arr] (screen) -- (test);
 \draw[arr] (cl) -- node[right, font=\scriptsize]{noisy update} (agg);
-\draw[arr] (agg) -- (model);
+\draw[arr] (agg) -- (lr);
+\draw[arr] (lr) -- (model);
 \draw[arr, dashed] (agg.east) -- ++(0.2,0) |- node[pos=0.25, right, font=\scriptsize]{global} (cl.east);
 \draw[arr] (sh) -- (lira);
-\draw[arr] (lira) -- (mia);
+\draw[arr] (lira) -- (canary);
+\draw[arr] (canary) -- (bound);
 \draw[arr] (cam) -- (loc);
-\draw[arr] (loc) -- (cons);
+\draw[arr] (loc) -- (match);
+\draw[arr] (match) -- (cons);
 \draw[arr] (dedup.east) -- ++(0.27,0) |- node[pos=0.25, left, font=\scriptsize]{splits} (cl.west);
-\draw[arr] (model.east) -- (mia.west);
+\draw[arr] (test.east) -- ++(0.27,0) |- (model.west);
+\draw[arr] (model.east) -- (bound.west);
 \draw[arr] (model.south) -- ++(0,-0.3) -| ($(cam.east)+(0.25,0)$) -- (cam.east);
 \end{tikzpicture}
 \end{document}
