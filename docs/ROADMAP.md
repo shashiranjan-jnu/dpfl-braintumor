@@ -577,15 +577,16 @@ Notebook 31 ran (D88): m* = 2 LiRA, no leakage at low FPR. Step 7.6 complete.
 ### Step 7.7 Explanations and joint analysis, E4.1 to E4.4 (Weeks 16 to 17, about 6 GPU hours, notebook 28)
 
 Design fixed and code written 7 Dec 2026 (D87); notebook 32 (61 runs, about 8 GPU hours) generated.
+Notebook 32 ran (D89): Step 7.7 complete.
 
-- [ ] Accuracy-matched non-private controls by (a) early stopping, from per-round checkpoints of 3 non-private runs, and (b) training-data fraction (about 24 runs), for record ε 1, 3, 8, patient ε 16, 32, 64, m*, and FedAvg ε 8
-- [ ] Explanation metrics on screened-clean tumour images; paired bootstrap over patients against matched controls; TOST with the margin fixed in Step 7.0
-- [ ] Checkpoint-averaged Grad-CAM over the last 1, 5 and 10 rounds (free post-processing because every global model is a DP release)
-- [ ] Pareto set over per-patient ε, audited leakage, balanced accuracy, consistency and IoU at budgets 8, 16 and 32
+- [x] Accuracy-matched non-private controls by (a) early stopping, from per-round checkpoints of 3 non-private runs, and (b) training-data fraction (about 24 runs), for record ε 1, 3, 8, patient ε 16, 32, 64, m*, and FedAvg ε 8
+- [x] Explanation metrics on screened-clean tumour images; paired bootstrap over patients against matched controls; TOST with the margin fixed in Step 7.0
+- [x] Checkpoint-averaged Grad-CAM over the last 1, 5 and 10 rounds (free post-processing because every global model is a DP release)
+- [x] Pareto set over per-patient ε, audited leakage, balanced accuracy, consistency and IoU at budgets 8, 16 and 32
 
 ### Step 7.8 Freeze and decision (Week 17, about 1 GPU hour)
 
-- [ ] Holm correction within the primary families (m, K, DP against matched controls)
+- [x] Holm correction within the primary families (m, K, DP against matched controls)
 - [ ] Regenerate every new table and figure on Kaggle, freeze manifest v2, GitHub release v2.0-results, new Zenodo version
 - [ ] Results review with the supervisor: choose contributions, title and journal, then rewrite
 

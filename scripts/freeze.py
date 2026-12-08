@@ -32,6 +32,19 @@ REPORTED_GRIDS = {
     "LiRA shadows": ["week07_lira_shadows", "week07_wn_shadows"],
     "learning-rate selection (seed 0)": ["week03_select_fed", "week04_select_udir", "week04_select_unit"],
 }
+# Phase 7 (v2, D89): the grids the rewritten paper reports, in addition to the v1 grids above.
+PHASE7_GRIDS = {
+    "7.4 slice cap and patient sampling, k_max 32 (seed 0 lr check and seeds 1 to 5)": [
+        "week14_slicecap", "week15_slicecap_lr", "week15_slicecap_lr_b", "week15_slicecap_lr_seeds",
+        "week17_slicecap_lr_all", "week17_slicecap_lr_all_seeds"],
+    "central configurations at the selected learning rate (D75, D83)": ["week16_central_lr", "week16_central_lr_seeds"],
+    "7.6 audits": ["week19_canary", "week19_patient16_targets", "week19_patient16_shadows", "week19_m2_targets",
+                   "week19_m2_shadows"],
+    "7.7 explanations": ["week20_xai_dp", "week20_xai_es", "week20_xai_frac"],
+}
+PHASE7_GLOBS = ["results/screen/*.csv", "results/screen/*.json", "results/screen/*.md", "results/screen/*.png",
+                "results/screen/*.gz", "results/screen/recal_img/*", "results/units_img/*", "configs/protocol_v2.yaml",
+                "configs/sigma_v2.csv", "data_manifest/kmax32_dropped_train.csv"]
 FROZEN_GLOBS = ["results/tables/*", "figures/*.png", "figures/*.pdf", "figures/CAPTIONS.md",
                 "figures/figure_data/*", "results/ncc/*", "results/audit/_baselines/*",
                 "data_manifest/splits_v1.csv", "data_manifest/duplicates.csv", "data_manifest/hashes.csv"]
@@ -45,9 +58,10 @@ def sha(path: str) -> str:
     return h.hexdigest()
 
 
-def build() -> dict:
+def build(version: str = "v1") -> dict:
     grids = {}
-    for group, names in REPORTED_GRIDS.items():
+    groups = dict(REPORTED_GRIDS, **PHASE7_GRIDS) if version == "v2" else REPORTED_GRIDS
+    for group, names in groups.items():
         for g in names:
             if not os.path.exists(os.path.join(ROOT, "configs", "grids", f"{g}.yaml")):
                 continue
@@ -55,20 +69,25 @@ def build() -> dict:
             done = [r for r in ids if os.path.exists(os.path.join(ROOT, "results", "runs", r, "metrics.json"))]
             grids[g] = {"group": group, "n_runs": len(ids), "n_finished": len(done), "run_ids": ids}
     files = {}
-    for pat in FROZEN_GLOBS:
+    for pat in FROZEN_GLOBS + (PHASE7_GLOBS if version == "v2" else []):
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
             if os.path.isfile(p):
                 files[os.path.relpath(p, ROOT)] = sha(p)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return {"frozen_from_commit": commit, "test_set": "clean, 747 images (D51); full 813 in the supplement",
-            "grids": grids, "files": files}
+    test = ("clean, 747 images (D51); full 813 in the supplement" if version == "v1" else
+            "primary, 602 images (no screened match up to L4 at per-image thresholds and no Figshare id stem crossing "
+            "splits, D81, D82); v1 clean set (747) and clean_L4 (741) as sensitivities")
+    return {"version": version, "frozen_from_commit": commit, "test_set": test, "grids": grids, "files": files}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--version", choices=["v1", "v2"], default="v1",
+                    help="v1 keeps FROZEN_MANIFEST.json; v2 writes FROZEN_MANIFEST_v2.json with the Phase 7 grids")
     a = ap.parse_args()
-    path = os.path.join(ROOT, "results", "FROZEN_MANIFEST.json")
+    suffix = "" if a.version == "v1" else "_v2"
+    path = os.path.join(ROOT, "results", f"FROZEN_MANIFEST{suffix}.json")
     if a.check:
         m = json.load(open(path))
         bad = [f for f, h in m["files"].items() if not os.path.exists(os.path.join(ROOT, f))
@@ -77,11 +96,11 @@ def main():
         for f in bad:
             print("  changed:", f)
         sys.exit(1 if bad else 0)
-    m = build()
+    m = build(a.version)
     json.dump(m, open(path, "w"), indent=1)
     lines = ["# Results freeze manifest", "",
              f"Built from commit {m['frozen_from_commit'][:10]}. Test set: {m['test_set']}. "
-             "Verify with `python scripts/freeze.py --check`.", "",
+             f"Verify with `python scripts/freeze.py --check{'' if a.version == 'v1' else ' --version v2'}`.", "",
              "| Group | Grid | Runs | Finished |", "|---|---|---|---|"]
     for g, v in m["grids"].items():
         lines.append(f"| {v['group']} | {g} | {v['n_runs']} | {v['n_finished']} |")
@@ -89,7 +108,7 @@ def main():
     fin = sum(v["n_finished"] for v in m["grids"].values())
     lines += ["", f"Total {tot} runs, {fin} finished. {len(m['files'])} files hashed (tables, figures, figure data, "
               "NCC results, probe baselines, split and duplicate manifests)."]
-    open(os.path.join(ROOT, "results", "FROZEN_MANIFEST.md"), "w").write("\n".join(lines) + "\n")
+    open(os.path.join(ROOT, "results", f"FROZEN_MANIFEST{suffix}.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
