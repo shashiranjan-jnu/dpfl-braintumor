@@ -597,7 +597,7 @@ The v1 manuscript in paper/ is revised in place; every new number comes from man
 - [x] Step 8.1 Phase 7 figures and selection epsilon (D91, D92): scripts/phase7_figures.py, scripts/selection_epsilon.py, notebook 34 (CPU) freezes manifest v2.1
 - [~] Step 8.2 Rewrite Material and methods (draft applied, D93) (screening, stem identity, lr selection and its epsilon, slice cap, canary audit, matched explanation controls)
 - [x] Step 8.3 Results on the 602-image primary set (D94 to D96) and Discussion with the withdrawn v1 claim and the limitations (D97)
-- [ ] Step 8.4 Introduction, contributions, Conclusions, abstract, keywords and title, written last
+- [x] Step 8.4 Introduction, contributions, Conclusions, abstract, keywords, highlights and title (D98)
 - [ ] Step 8.5 Supplement: sensitivity sets (747, 741), lr selection tables, screening calibration, full LiRA tables
 - [ ] Step 8.6 References verified (Vangala et al., Li and Oluwadare, Steinke et al.), Intelligent Oncology papers for scope
 - [ ] Step 8.7 Package: highlights, graphical abstract, cover letter, declarations, data availability with the Zenodo DOI (release v2.0-results by the authors)

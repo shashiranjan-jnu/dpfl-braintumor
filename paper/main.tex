@@ -27,8 +27,8 @@
 
 \begin{frontmatter}
 
-\title{Patient-level differential privacy, membership leakage and explanation fidelity in federated brain tumour MRI
-classification}
+\title{Patient-level differential privacy in centralised and federated brain tumour MRI classification on a
+deduplicated benchmark}
 
 \author[aff1]{Shashi Ranjan}
 \ead{shashi17_scs@jnu.ac.in}
@@ -42,29 +42,29 @@ classification}
             country={India}}
 
 \begin{abstract}
-\noindent\textbf{Background.} Federated brain tumour classifiers for magnetic resonance imaging (MRI) on public
-collections report accuracies of 94\% and above. These collections overlap, and privacy claims rarely state
-the budget or protected unit.
+\noindent\textbf{Background.} Brain tumour classifiers for magnetic resonance imaging (MRI) trained on public
+collections report accuracies of 94\% and above, but the collections leak near-copies of test images into training,
+and privacy claims rarely state the budget or the protected unit.
 
-\noindent\textbf{Purpose.} The study measures what accounted differential privacy (DP) costs and protects per
-image and patient, and how it alters explanations.
+\noindent\textbf{Purpose.} To measure what differential privacy (DP) costs and protects per image and per patient,
+and how it alters explanations.
 
-\noindent\textbf{Methods.} Figshare, SARTAJ and Br35H were deduplicated into 3845 images with
-patient-disjoint splits, and a mirror-aware check removed 66 contaminated test images. A pretrained ResNet-18 was
-trained centrally and with federated averaging (FedAvg) under record- and patient-level DP stochastic gradient descent
-(R\'enyi accounting, $\delta=10^{-5}$, five seeds). A likelihood-ratio attack (LiRA, 16 shadow models) with
-source- and class-matched non-members audited leakage, and gradient-weighted class activation mapping (Grad-CAM) was scored against expert masks.
+\noindent\textbf{Methods.} Figshare, SARTAJ and Br35H were deduplicated into 3845 images, and screening for copies and
+shared patients left 602 test images. A pretrained ResNet-18 was trained
+centrally and with federated averaging under DP stochastic gradient descent per image, per whole patient or with
+per-patient slice caps (five seeds, learning rate selected per setting). Likelihood-ratio and
+canary attacks audited leakage, and gradient-weighted class activation mapping (Grad-CAM) was compared with
+accuracy-matched non-private models.
 
-\noindent\textbf{Results.} Clean-set central balanced accuracy fell from 0.908 without DP to 0.778
-at record-level $\varepsilon=8$, and patient-level DP needed $\varepsilon=64$ to reach 0.820. Against non-private
-FedAvg, LiRA found 11.1\% of training images at a 1\% false-positive rate and separated training from test patients
-with an area under the curve (AUC) of 0.805, whereas under record-level DP it found 1.0\% to 1.5\%, not significantly
-above chance. Higher-utility unclipped weight noise still exposed patients (AUC 0.745). Grad-CAM consistency across
-seeds fell from 0.700 to 0.235, tracking accuracy ($r=0.838$).
+\noindent\textbf{Results.} Central balanced accuracy fell from 0.881 without DP to 0.757 at record-level
+$\varepsilon=8$, which gives the median patient a per-patient $\varepsilon$ of 250.70. Patient-level DP at
+$\varepsilon=32$ reached 0.792, and slice caps at the same per-patient $\varepsilon$ lost 0.125 to 0.210. Without DP,
+attacks found 11.4\% of training images at a 1\% false-positive rate and bounded $\varepsilon$ below by 2.32, whereas no composition-matched attack on DP models exceeded chance. At equal accuracy, DP lowered
+Grad-CAM consistency across seeds by 0.058 to 0.282.
 
-\noindent\textbf{Conclusions.} Record-level DP at $\varepsilon=8$ removed measurable membership leakage from
-audited federated models at a balanced-accuracy cost of 0.076 (0.130 centrally), whereas per-patient guarantees cost
-far more. Costs in real consortia remain untested, since clients were simulated.
+\noindent\textbf{Conclusions.} For slice-based MRI, sampling whole patients gives a per-patient guarantee at the
+accuracy of record-level DP. Budgets remain large, learning-rate tuning multiplies them by 2.41 to 3.29, and patient identity
+was reconstructed from public data.
 \end{abstract}
 
 \begin{graphicalabstract}
@@ -72,16 +72,16 @@ far more. Costs in real consortia remain untested, since clients were simulated.
 \end{graphicalabstract}
 
 \begin{highlights}
-\item Mirrored near-duplicates contaminated 66 of 813 test images of a public MRI benchmark
-\item Federated DP at $\varepsilon=8$ held matched LiRA at chance for 0.076 balanced-accuracy cost
-\item Patient-level DP needed $\varepsilon=64$ to exceed the accuracy of record-level $\varepsilon=8$
-\item Unclipped weight noise with higher utility still exposed training patients
-\item Grad-CAM quality under DP followed accuracy, not the noise level
+\item Copy screening removed 211 leaked test images from a public brain MRI benchmark
+\item Patient-level DP at $\varepsilon=32$ matched the accuracy of record-level $\varepsilon=8$
+\item Slice caps lost 0.125 to 0.210 balanced accuracy against patient sampling
+\item Audits exposed non-private models but found no matched leakage under DP
+\item At equal accuracy, DP lowered the consistency of Grad-CAM explanations
 \end{highlights}
 
 \begin{keyword}
-Federated learning \sep R\'enyi differential privacy \sep Membership inference attack \sep Gradient-weighted class
-activation mapping \sep Neuro-oncology \sep Dataset contamination
+Membership inference attack \sep Privacy auditing \sep Dataset contamination \sep Gradient-weighted class activation
+mapping \sep Neuro-oncology \sep Federated averaging
 \end{keyword}
 
 \end{frontmatter}
@@ -108,18 +108,20 @@ example's gradient and adds calibrated Gaussian noise.\cite{abadi2016} Slice-bas
 since one Figshare patient contributes a median of 13 slices and a guarantee per image covers that patient only
 through group privacy.
 
-Two further problems weaken the published evidence for private federated brain tumour classifiers. The public
-four-class collections assembled from Figshare, SARTAJ and Br35H overlap, so test images can have near-copies in
-training.\cite{vangala2026} The privacy budget and the protected unit are also often not reported in a
-form that can be checked. One recent federated brain tumour study leaves the values of $\varepsilon$ and $\delta$
+Two further problems weaken the published evidence for private brain tumour classifiers. The public four-class
+collections assembled from Figshare, SARTAJ and Br35H overlap, so test images can have near-copies, and slices of the
+same patient, in training.\cite{vangala2026} The privacy budget and the protected unit are also often not reported in
+a form that can be checked. One recent federated brain tumour study leaves the values of $\varepsilon$ and $\delta$
 blank in its published text,\cite{lakshmi2026} and a multi-disease study that includes brain tumour MRI reports the
 noise multiplier and clipping norm of DP-SGD without $\varepsilon$, $\delta$ or the sampling rate.\cite{qazi2026} A
 third study states an $\varepsilon$ that its unclipped mechanism cannot support.\cite{gupta2026}
 
-The present paper therefore measures, on a deduplicated benchmark with expert tumour masks, what record-level and
-patient-level DP cost in accuracy, whether measured leakage follows the formal guarantee, and how explanations
-change under privacy. The study uses only public data, simulated federated clients and post-hoc audits, and it
-reports every result on a test set cleaned of mirrored duplicates.
+The present paper therefore measures, on a deduplicated benchmark with expert tumour masks, what DP per image and per
+patient costs in accuracy, what each guarantee means for a real patient, whether measured leakage follows the formal
+guarantee, and how explanations change under privacy at equal accuracy. Every result is reported on a test set
+screened for altered copies and for patients shared with training, and every private configuration uses a learning
+rate selected for it, with the privacy cost of that selection stated. The study uses only public data, simulated
+federated clients and post-hoc audits.
 
 \subsection{Related work}
 Federated learning for brain tumours began with multi-institutional segmentation, where models trained without
@@ -136,51 +138,58 @@ al.\ studied differentially private federated learning on histopathology with va
 providers,\cite{adnan2022} and Tayebi Arasteh et al.\ found that private training lowered accuracy mainly for
 difficult diagnoses.\cite{tayebi2024} Ziller et al.\ showed that large budgets can already block reconstruction
 attacks.\cite{ziller2024} These studies apply DP-SGD per image, so they do not measure the cost of protecting a whole
-patient, who in slice-based MRI contributes many images.
+patient, who in slice-based MRI contributes many images. Protecting every record of one participant is established as
+user-level DP in federated language modelling,\cite{mcmahan2018} but its cost against per-image DP and against
+cheaper per-patient caps has not been measured for slice-based medical images.
 
 Membership inference measures privacy empirically, and the likelihood-ratio attack (LiRA) compares a target model's
 confidence on an example with that of shadow models trained with and without it.\cite{carlini2022} Knolle et al.\
 reported that patients with several similar records can face near-perfect attack success even when aggregate success
 looks random.\cite{knolle2026} The closest federated brain tumour study adds Gaussian noise with standard deviation
 0.5 to client weights without clipping, so its stated $\varepsilon$ of about 3.4 cannot be derived from the
-mechanism.\cite{gupta2026} A mechanism without a valid accounting can be assessed only by an empirical attack, and
-the patient-level risk shown by Knolle et al.\ is likely to be large in slice-based MRI, where one patient contributes
-many images.
+mechanism.\cite{gupta2026} A mechanism without a valid accounting can be assessed only by an empirical attack. One-run
+canary audits give a lower bound on $\varepsilon$ from a single training run,\cite{steinke2023} so an accounted
+guarantee can be checked at low cost. The present study attacks images and patients, matches non-members to members in
+composition, and adds a canary audit with synthetic patients.
 
 Private training also changes explanations, as Saifullah et al.\ and Manna and Sett reported that DP alters
 attributions across many datasets and methods,\cite{saifullah2024,manna2024} and Adebayo et al.\ showed that some saliency methods
-ignore the learned weights.\cite{adebayo2018} Neither DP study evaluated brain MRI, so the effect of privacy on how well
-explanations localise brain tumours against expert masks remains unmeasured.
+ignore the learned weights.\cite{adebayo2018} Neither DP study evaluated brain MRI or compared private models with non-private models of the same
+accuracy, so it remains open whether privacy changes explanations beyond its accuracy cost. The present study scores
+explanations against expert tumour masks and against accuracy-matched controls.
 
 For benchmark contamination, Vangala et al.\ found with cross-correlation and file hashes that 28.8\% of a
 widely used Kaggle test split has a near-twin in training,\cite{vangala2026} and the source collections differ in
 class composition.\cite{chengdata,sartajdata,br35hdata} Duplicate checks that compare images only in their stored
-orientation, including perceptual hashing, do not match a copy flipped left to right.
+orientation, including perceptual hashing, do not match a copy flipped left to right, and Figshare identifiers that
+differ only in a trailing letter may denote one patient [CITATION NEEDED: Li and Oluwadare, arXiv:2611.28161, not yet
+verified]. The present study screens for flipped, rotated, shifted and contrast-altered copies and treats such
+identifiers as one patient.
 
-Taken together, the accuracy cost and the empirical leakage of record-level and patient-level DP for federated brain
-tumour MRI on contamination-checked data, together with their effect on explanation fidelity, have not been measured
-side by side.
+Taken together, no study found in this review has measured, for brain tumour MRI on data screened for copies and
+shared patients, the accuracy of record-level DP, patient-level DP and per-patient slice caps at tuned learning rates
+and matched per-patient guarantees, together with their audited leakage and their effect on explanations at equal
+accuracy.
 
 \subsection{Contributions}
 The study combines established methods, and its five contributions lie in how these are adapted, combined and
-controlled for federated brain tumour MRI.
+controlled for brain tumour MRI.
 \begin{enumerate}
-\item \textbf{A contamination-checked benchmark.} Three public collections are merged by perceptual-hash
-deduplication, split by patient or by groups of near-identical images, and screened by a normalised cross-correlation
-check in both orientations that defines the clean test set used for every evaluation in the main text.
-\item \textbf{Patient-level DP-SGD for federated training.} Each client samples patients instead of images and clips
-each patient's mean gradient. R\'enyi accounting, composition over the clients that hold one patient and size-weighted
-aggregation then allow record-level and patient-level guarantees to be compared at the same budget.
-\item \textbf{An analysis of client count under DP.} The aggregated noise scale of client-side DP-SGD is derived as a
-function of the number of clients and tested by splitting fixed data across three to 15 clients. FedProx and a
-SCAFFOLD variant with size-weighted control variates and a momentum-aware normaliser serve as drift corrections.
-\item \textbf{A composition-matched membership audit.} Online LiRA with 16 shadow models per setting is run at the
-image and the patient level, with non-members reweighted to the members' source and class mix. Diverged models give an
-empirical reference, and the unclipped weight-noise mechanism of prior work is reproduced for comparison.
-\item \textbf{An explanation-fidelity protocol under privacy.} Grad-CAM, Grad-CAM++ and Integrated Gradients are
-scored against expert tumour masks and checked by a randomisation test and a skull-border analysis. Cross-seed
-consistency and a configuration-level regression test whether noise affects explanations beyond its effect on
-accuracy.
+\item \textbf{A screened, patient-aware evaluation set.} A five-level copy screen with per-image false-match
+calibration and the grouping of Figshare identifier stems into patients remove 211 test images from the public
+compilation and define a 602-image primary test set, with the screen and its image lists released.
+\item \textbf{A controlled comparison of record-level and patient-level DP for slice-based MRI.} With the learning rate
+selected for every private configuration and the cost of that selection accounted, patient-level DP at
+$\varepsilon=32$ reaches the balanced accuracy of record-level DP at $\varepsilon=8$ (0.792 against 0.757), whose
+guarantee gives the median patient a per-patient $\varepsilon$ of 250.70.
+\item \textbf{A comparison of slice caps with patient sampling.} At equal per-patient $\varepsilon=32$, every cap from
+one to eight slices per patient loses 0.125 to 0.210 balanced accuracy against patient sampling.
+\item \textbf{Membership audits at image and patient level.} Composition-matched likelihood-ratio attacks and a one-run
+canary audit with synthetic patients show leakage without DP and none above chance under the audited DP settings, and
+measurable leakage from an unclipped weight-noise mechanism used in prior work.
+\item \textbf{An accuracy-matched test of explanations under privacy.} Against non-private controls of equal accuracy,
+DP lowers Grad-CAM consistency across seeds in all 16 comparisons and mask IoU in 15, and only patient-level
+$\varepsilon=32$ is Pareto-optimal within a per-patient budget of 32.
 \end{enumerate}
 
 Section~\ref{sec:methods} states the threat model and describes the curation, training, audit and explanation
@@ -1158,24 +1167,24 @@ on $128\times128$ slices from three public sources, and the federated partitions
 institutions.
 
 \section{Conclusions}\label{sec:conclusions}
-On a deduplicated three-source brain MRI benchmark, a likelihood-ratio membership attack exposed non-private
-federated models but found no image-level rate significantly above chance under record-level DP at $\varepsilon=8$,
-once members and non-members were matched in source and class, and its patient-level AUC was 0.454. The price was a
-balanced-accuracy loss of 0.076 for federated and 0.130 for central training, borne mainly by meningioma and no-tumour
-sensitivity. A guarantee per patient cost far
-more and needed $\varepsilon=64$, because the noise is shared among 634 patients and patient groups instead of 2610
-slices.
+On a public brain MRI compilation screened for copies and shared patients, the choice of privacy unit mattered more
+than the stated budget. Record-level DP at $\varepsilon=8$ gave a per-image guarantee that leaves the median patient
+with a per-patient $\varepsilon$ above 250, whereas sampling whole patients at $\varepsilon=32$ protected every
+single-unit patient at that level with no significant loss of balanced accuracy, once each configuration used its own
+learning rate. Capping the slices per patient was a poor substitute, because the cap needs far more noise for the same
+per-patient guarantee.
 
-Under DP, splitting fixed data across more clients lowered accuracy through the aggregated noise scale, and drift
-correction did not offset the loss. Unclipped weight noise either destroyed the model or left patients identifiable, so
-it should not be reported with an $\varepsilon$. Grad-CAM localisation and consistency degraded with privacy in step
-with accuracy, and a composition gap between members and non-members was enough to push the attack rate on a
-private model significantly above chance.
+The audits agreed with the accounting. Attacks and canaries exposed non-private models, found no leakage above chance
+in composition-matched attacks on the audited DP models, and showed that unclipped weight noise leaks without a
+guarantee. Under DP, explanations became less consistent across training runs even at the accuracy of non-private
+controls, so explanation stability should be reported next to accuracy. Splitting fixed data across more clients
+lowered private accuracy through the aggregated noise, and drift correction helped only without DP.
 
-Future work should test these costs on real multi-site data with patient identifiers, extend the audit to
-three-dimensional models and segmentation, attack central, patient-level and update-level releases, and study larger
-patient cohorts in which per-patient guarantees become affordable. Federated studies on public brain tumour collections should use flip-invariant deduplication, state
-$\varepsilon$, $\delta$ and the privacy unit, and test their privacy claims with an attack.
+Future work should repeat the comparison on multi-site data with recorded patient identifiers and on three-dimensional
+models, tune learning rates on public data or with procedures of smaller privacy cost, audit the update channel of
+federated training, and enlarge patient cohorts until per-patient budgets of 8 or less become usable. Studies on public
+brain tumour collections should screen for altered copies and shared patients, state $\varepsilon$, $\delta$, the
+privacy unit and the cost of tuning, and test their privacy claims with an attack.
 
 \section*{Authors' contribution}
 \textbf{Shashi Ranjan:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation,
