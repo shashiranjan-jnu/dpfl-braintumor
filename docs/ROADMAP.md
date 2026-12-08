@@ -587,7 +587,7 @@ Notebook 32 ran (D89): Step 7.7 complete.
 ### Step 7.8 Freeze and decision (Week 17, about 1 GPU hour)
 
 - [x] Holm correction within the primary families (m, K, DP against matched controls)
-- [ ] Regenerate every new table and figure on Kaggle, freeze manifest v2, GitHub release v2.0-results, new Zenodo version
+- [~] Tables regenerated and manifest v2 frozen (D90); figures, release v2.0-results and Zenodo version after the scope decision
 - [ ] Results review with the supervisor: choose contributions, title and journal, then rewrite
 
 | Step | Notebook | Runs | Quota hours | Week |
