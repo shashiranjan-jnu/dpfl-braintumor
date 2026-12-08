@@ -42,3 +42,14 @@ def test_figures_from_frozen_tables(tmp_path):
     assert round(r.bal_acc_primary, 3) == 0.792 and round(r.median_patient_epsilon, 2) == 29.57
     cn = pd.read_csv(tmp_path / "figures" / "figure_data" / "p7_canary.csv")
     assert round(cn.design_max[0], 2) == 3.49
+
+
+def test_holm_and_metrics():
+    from scripts import primary_rescore as pr
+    adj = pr.holm([0.01, 0.04, 0.03])
+    assert list(adj.round(6)) == [0.03, 0.06, 0.06]
+    pred = pd.DataFrame({"image_id": list("abcd"), "y": [0, 1, 2, 3],
+                         "p_glioma": [1, 0, 0, 0], "p_meningioma": [0, 0, 0, 1], "p_notumor": [0, 0, 1, 0],
+                         "p_pituitary": [0, 1, 0, 0]})
+    m = pr.metrics(pred, {"a", "b", "c"})
+    assert m["n_test"] == 3 and abs(m["bal_acc"] - 2 / 3) < 1e-12 and m["tumour_missed"] == 0.0

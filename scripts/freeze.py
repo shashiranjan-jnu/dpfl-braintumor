@@ -83,9 +83,10 @@ def build(version: str = "v1") -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--version", choices=["v1", "v2", "v2.1"], default="v1",
+    ap.add_argument("--version", choices=["v1", "v2", "v2.1", "v2.2"], default="v1",
                     help="v1 keeps FROZEN_MANIFEST.json; v2 writes FROZEN_MANIFEST_v2.json with the Phase 7 grids; v2.1 adds the "
-                         "Phase 7 figures and the selection epsilon table (D91) in FROZEN_MANIFEST_v2.1.json")
+                         "Phase 7 figures and the selection epsilon table (D91) in FROZEN_MANIFEST_v2.1.json; v2.2 adds the primary-set rescoring "
+                         "of D95")
     a = ap.parse_args()
     suffix = "" if a.version == "v1" else f"_{a.version}"
     path = os.path.join(ROOT, "results", f"FROZEN_MANIFEST{suffix}.json")

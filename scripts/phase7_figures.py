@@ -12,6 +12,10 @@ p7_slice_cap        Step 7.4 arms on the k_max 32 data at per-patient epsilon 16
 p7_canary           one-run canary audit, 95% lower bound on epsilon from 100 pooled guesses (week19_canary)
 p7_explanations     DP minus accuracy-matched control, Grad-CAM mask IoU and cross-seed consistency
                     (week20_xai_matched), 95% intervals, Holm-adjusted significance
+With --primary (D95), from the week23_primary tables of scripts/primary_rescore.py:
+p7_client_count     client count on the primary set (replaces fig4_h5_noise)
+p7_xai_earlier      consistency against epsilon and accuracy on the primary images (replaces fig3_explanations)
+p7_lira_roc         LiRA ROC with primary non-members and stem persons, needs --results (replaces fig2_lira_roc)
 Intervals: t-based 95% over seeds 1 to 5 (D34) unless stated.
 """
 from __future__ import annotations
@@ -245,15 +249,178 @@ def explanations(tables: str, out: Out):
     out.save(fig, "p7_explanations", x[keep])
 
 
+# ---------------------------------------------------------------- earlier analyses on the primary set (D95)
+def tci(v):
+    v = np.asarray(v, float)
+    v = v[~np.isnan(v)]
+    from scipy import stats
+    h = stats.t.ppf(0.975, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v))
+    return v.mean(), v.mean() - h, v.mean() + h
+
+
+def client_count(tables: str, out: Out):
+    d = pd.read_csv(os.path.join(tables, "week23_primary_per_run.csv"))
+    h = pd.read_csv(os.path.join(tables, "week05_h5_mechanism.csv"))
+    noise = {(int(r.K), r.regime): r.agg_noise_std for r in h.itertuples()}
+    f = d[(d["cfg.fl.mode"] == "federated") & (d["cfg.fl.algorithm"] == "fedavg")
+          & d["cfg.data.scenario"].str.match(r"dir0\.5_k\d+$") & d.regime.isin(["eps 8", "eps 3"])
+          & (d["cfg.train.seed"] >= 1)].copy()
+    f["K"] = f["cfg.data.scenario"].str.extract(r"_k(\d+)").astype(int)
+    rows = []
+    fig, ax = plt.subplots(figsize=(5.4, 3.6), constrained_layout=True)
+    style(ax)
+    for (reg, lr), col, ls in ((("eps 8", 0.01), S1, "-"), (("eps 8", 0.003), S1, "--"), (("eps 3", 0.003), S2, "-")):
+        g = f[(f.regime == reg) & (f["cfg.optim.lr"] == lr)]
+        pts = []
+        for k, gg in g.groupby("K"):
+            mu, lo, hi = tci(gg["primary.bal_acc"])
+            pts.append((noise[(k, reg)], mu, lo, hi, k))
+            rows.append({"regime": reg, "lr": lr, "K": k, "agg_noise_std": noise[(k, reg)],
+                         "bal_acc_primary": mu, "lo": lo, "hi": hi, "n_seeds": len(gg)})
+        pts.sort()
+        xx, mu, lo, hi, ks = map(np.array, zip(*pts))
+        ax.plot(xx, mu, color=col, lw=1.8, ls=ls, label=rf"$\varepsilon$ = {reg.split()[1]}, lr {lr:g}")
+        ax.errorbar(xx, mu, yerr=[mu - lo, hi - mu], color=col, ls="none", marker="o", ms=5, mec="white", mew=1.2,
+                    elinewidth=1.1)
+        if lr == 0.01 or reg == "eps 3":
+            for a, b, k in zip(xx, mu, ks):
+                ax.annotate(f"K={k}", (a, b), textcoords="offset points", xytext=(6, 4), fontsize=7, color=INK)
+    ax.set_xlabel(r"Aggregated noise s.d. $s_{\mathrm{agg}}=\sigma C\sqrt{K}/(qN)$", fontsize=9, color=INK)
+    ax.set_ylabel("Balanced accuracy, primary test set", fontsize=9, color=INK)
+    ax.legend(frameon=False, fontsize=7.5)
+    out.save(fig, "p7_client_count", pd.DataFrame(rows))
+
+
+def lira_roc(results: str, out: Out):
+    from sklearn.metrics import roc_curve
+    from scripts import make_shadow_grid as msg
+    from scripts.make_figures import yaml_presets
+    from scripts.mia_tables import lira_fit, lira_scores, load_phi
+    from scripts.run_grid import expand
+    from src.data.data import person_units, shadow_members
+    from src.run import deep_update, resolve, run_id
+    root = os.path.dirname(results)
+    sp = pd.read_csv(os.path.join(root, "data_manifest", "splits_v1.csv"))
+    y = sp.label_id.values.astype(int)
+    excl = set(open(os.path.join(results, "screen", "recal_img", "excluded_test_stem.txt")).read().splitlines())
+    te_mask = (sp.split.values == "test") & ~sp.image_id.isin(excl).values
+    tr, te = np.flatnonzero(sp.split.values == "train"), np.flatnonzero(te_mask)
+    src, person = sp.source.values, person_units(sp)
+    wn = yaml_presets(os.path.join(root, "configs", "grids", "week07_wn_seeds.yaml"))
+    targets = [("No DP", INK, msg.LIRA_TARGETS[0]), (r"$\varepsilon$ = 8", S1, msg.LIRA_TARGETS[1]),
+               (r"$\varepsilon$ = 3", S2, msg.LIRA_TARGETS[2]), (r"$\varepsilon$ = 1", S3, msg.LIRA_TARGETS[3]),
+               ("Weight noise s = 0.003", S5, [p for p in wn if p["fl"]["weight_noise"] == 0.003][0])]
+    grid = np.logspace(-3, 0, 200)
+    rows, curves, n_pat = [], {}, None
+    for name, col, t in targets:
+        sh = expand(msg.shadow_grid("x", msg.shadow_presets([t], results), ""))
+        phis, ins = [], []
+        for c in sh:
+            p = load_phi(results, run_id(resolve(c)), y)
+            if p is not None:
+                phis.append(p)
+                ins.append(shadow_members(sp, c["data"]["shadow"]["seed"], c["data"]["shadow"]["frac"]))
+        fit = lira_fit(np.stack(phis), np.stack(ins))
+        img, pat = [], []
+        for seed in (1, 2, 3, 4, 5):
+            tp = load_phi(results, run_id(resolve(deep_update(t, {"train": {"seed": seed}}))), y)
+            on, _, valid = lira_scores(tp, fit)
+            a, b = tr[valid[tr]], te[valid[te]]
+            fp, tpr, _ = roc_curve(np.r_[np.ones(len(a)), np.zeros(len(b))], np.r_[on[a], on[b]])
+            img.append(np.interp(grid, fp, tpr))
+            per = lambda rows_: np.array([on[rows_[(src[rows_] == "figshare") & (person[rows_] == u)]].sum()
+                                          for u in np.unique(person[rows_][src[rows_] == "figshare"])])
+            pa, pb = per(a), per(b)
+            n_pat = (len(pa), len(pb))
+            fp, tpr, _ = roc_curve(np.r_[np.ones(len(pa)), np.zeros(len(pb))], np.r_[pa, pb])
+            pat.append(np.interp(grid, fp, tpr))
+        curves[name] = (col, np.mean(img, 0), np.mean(pat, 0))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.5), constrained_layout=True)
+    for ax, k, panel, floor in ((axes[0], 1, "(a) Image level", 1 / len(te)), (axes[1], 2, "(b) Patient level",
+                                                                                1 / n_pat[1])):
+        style(ax)
+        ax.plot(grid, grid, color=FAINT, lw=1, ls="--", label="random guess")
+        for name, v in curves.items():
+            ok = grid >= floor
+            ax.plot(grid[ok], np.maximum(v[k][ok], 1e-3), color=v[0], lw=1.8, label=name)
+            for g_, t_ in zip(grid, v[k]):
+                rows.append({"level": "image" if k == 1 else "patient", "target": name, "fpr": g_, "tpr": t_,
+                             "n_members": len(tr) if k == 1 else n_pat[0],
+                             "n_nonmembers": len(te) if k == 1 else n_pat[1]})
+        ax.axvspan(1e-3, floor, color=GRID, alpha=0.6, lw=0)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlim(1e-3, 1)
+        ax.set_ylim(1e-3, 1)
+        ax.set_xlabel("False-positive rate", fontsize=9, color=INK)
+        ax.set_title(panel, loc="left", fontsize=9, color=INK)
+    axes[0].set_ylabel("True-positive rate, mean of five targets", fontsize=9, color=INK)
+    axes[1].legend(frameon=False, fontsize=7, loc="lower right")
+    out.save(fig, "p7_lira_roc", pd.DataFrame(rows))
+
+
+def xai_earlier(tables: str, out: Out):
+    x = pd.read_csv(os.path.join(tables, "week23_primary_xai_per_run.csv"))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), constrained_layout=True)
+    rows = []
+    ax = axes[0]
+    style(ax)
+    inf_x = 200.0
+    ex = lambda reg: inf_x if reg.endswith("no DP") else (float(reg.split("eps ")[1]) if "eps " in reg else np.nan)
+    for name, col, m in (("Central, record-level", S1, (x["mode"] == "central") & ~x.regime.str.startswith("patient")),
+                         ("Central, patient-level", S2, (x["mode"] == "central")
+                          & (x.regime.str.startswith("patient") | (x.regime == "no DP")))):
+        g = x[m & ~x.regime.str.contains("clip")]
+        pts = []
+        for reg, gg in g.groupby("regime"):
+            mu, lo, hi = tci(gg.consistency)
+            pts.append((ex(reg.replace("patient ", "")), mu, lo, hi))
+            rows.append({"panel": "a", "series": name, "regime": reg, "consistency": mu, "lo": lo, "hi": hi})
+        pts.sort()
+        xx, mu, lo, hi = map(np.array, zip(*pts))
+        ax.plot(xx, mu, color=col, lw=1.8, label=name)
+        ax.errorbar(xx, mu, yerr=[mu - lo, hi - mu], color=col, ls="none", marker="o", ms=5, mec="white", mew=1.2,
+                    elinewidth=1.1)
+    ax.set_xscale("log")
+    ax.set_xticks([1, 3, 8, 16, 32, 64, inf_x])
+    ax.set_xticklabels(["1", "3", "8", "16", "32", "64", "no DP"])
+    ax.minorticks_off()
+    ax.set_xlabel(r"$\varepsilon$ (learning rate 0.02)", fontsize=9, color=INK)
+    ax.set_ylabel("Grad-CAM consistency across seeds", fontsize=9, color=INK)
+    ax.set_ylim(0, 0.8)
+    ax.text(0.02, 0.97, "(a)", transform=ax.transAxes, fontsize=10, va="top", color=INK)
+    ax.legend(frameon=False, fontsize=7.5, loc="lower right")
+    ax = axes[1]
+    style(ax)
+    for name, col, m in (("Central, record-level", S1, (x["mode"] == "central") & ~x.regime.str.startswith("patient")),
+                         ("Central, patient-level", S2, (x["mode"] == "central") & x.regime.str.startswith("patient")),
+                         ("FedAvg", S3, x["mode"] == "federated")):
+        g = x[m].dropna(subset=["consistency", "primary.bal_acc"])
+        ax.scatter(g["primary.bal_acc"], g.consistency, s=18, color=col, edgecolor="white", lw=0.7, label=name)
+        for rid, a_, c_ in zip(g.run_id, g["primary.bal_acc"], g.consistency):
+            rows.append({"panel": "b", "series": name, "run_id": rid, "bal_acc_primary": a_, "consistency": c_})
+    ax.set_xlabel("Balanced accuracy, primary test set", fontsize=9, color=INK)
+    ax.text(0.02, 0.97, "(b)", transform=ax.transAxes, fontsize=10, va="top", color=INK)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0.06, 1.0))
+    out.save(fig, "p7_xai_earlier", pd.DataFrame(rows))
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--tables", default=os.path.join(ROOT, "results", "tables"))
     ap.add_argument("--out-root", default=ROOT)
+    ap.add_argument("--results", default=None, help="results folder with runs and audit logits (p7_lira_roc)")
+    ap.add_argument("--primary", action="store_true", help="also draw the D95 figures from week23_primary tables")
     a = ap.parse_args(argv)
     out = Out(a.out_root)
     for f in (privacy_utility, slice_cap, canary, explanations):
         f(a.tables, out)
+    if a.primary:
+        client_count(a.tables, out)
+        xai_earlier(a.tables, out)
+        if a.results:
+            lira_roc(a.results, out)
 
 
 if __name__ == "__main__":

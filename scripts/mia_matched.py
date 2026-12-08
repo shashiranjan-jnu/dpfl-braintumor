@@ -63,6 +63,7 @@ def weighted_summary(s_mem: np.ndarray, s_non: np.ndarray, w_non: np.ndarray | N
     fpr, tpr, _ = roc_curve(lab, sc, sample_weight=sw)
     return {"auc": float(roc_auc_score(lab, sc, sample_weight=sw)),
             "tpr_at_fpr_0.01": float(np.interp(0.01, fpr, tpr)),
+            "tpr_at_fpr_0.001": float(np.interp(0.001, fpr, tpr)),
             "n_mem": int(len(s_mem)), "n_non": int(len(s_non)),
             "ess_non": float(w_non.sum() ** 2 / (w_non ** 2).sum())}
 
@@ -135,10 +136,12 @@ def main():
     floor = df[df.regime == FLOOR]
     for reg, g in df.groupby("regime", sort=False):
         for v in ("pooled", "matched", "figshare"):
-            for metric in ("tpr_at_fpr_0.01", "auc"):
+            for metric in ("tpr_at_fpr_0.01", "tpr_at_fpr_0.001", "auc"):
                 col = f"{v}_{metric}"
+                if col not in g:
+                    continue
                 mean, lo, hi = t_ci(g[col].values)
-                nominal = 0.01 if metric.startswith("tpr") else 0.5
+                nominal = {"tpr_at_fpr_0.01": 0.01, "tpr_at_fpr_0.001": 0.001}.get(metric, 0.5)
                 p_nom = stats.ttest_1samp(g[col].values, nominal).pvalue
                 p_floor = (stats.ttest_ind(g[col].values, floor[col].values, equal_var=False).pvalue
                            if reg != FLOOR and len(floor) > 1 else np.nan)
