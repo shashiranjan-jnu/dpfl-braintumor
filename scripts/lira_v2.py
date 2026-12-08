@@ -11,6 +11,8 @@ images of the primary clean set (D81, D82: no screened match and no stem crossin
   patient level person units with a Figshare image, entirely in train (members) or entirely in test and in the
                 primary set (non-members); online sum and offline mean of the image scores; AUC and TPR at 10% FPR
 Seed means with t-based 95% intervals; a one-sample t-test of the image-level TPR against 0.01.
+With --matched (D99) the image-level attacks are repeated with non-members reweighted to the members' (source, class)
+mix, as scripts/mia_matched.py does for the earlier targets, and Figshare only reweighted by class.
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import yaml
 from scipy import stats
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scripts.mia_matched import weighted_summary  # noqa: E402
+from scripts.mia_matched import matched_weights, weighted_summary  # noqa: E402
 from scripts.mia_tables import lira_fit, lira_scores, load_phi, t_ci  # noqa: E402
 from scripts.mia_units import unit_scores  # noqa: E402
 from scripts.run_grid import expand  # noqa: E402
@@ -47,6 +49,8 @@ def main(argv=None):
     ap.add_argument("--targets", required=True)
     ap.add_argument("--shadows", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--matched", action="store_true",
+                    help="also report image-level attacks with composition-matched non-members (D99)")
     a = ap.parse_args(argv)
     sp = pd.read_csv(a.splits, dtype={"patient_id": str})
     y = sp.label_id.values.astype(int)
@@ -75,6 +79,7 @@ def main(argv=None):
     primary = con.split.eq("test").values & con.level.eq("none").values & ~con.stem_crosses_splits.astype(bool).values
     member = (sp.split.values == "train") & ~drop
     fig = sp.source.values == "figshare"
+    strata = np.array([f"{s_}:{c_}" for s_, c_ in zip(sp.source.values, y)])
     df_u = pd.DataFrame({"u": pu, "s": sp.split.values, "prim": primary, "fig": fig})
     g = df_u.groupby("u")
     mem_u = g.s.agg(lambda s: set(s) == {"train"}) & g.fig.any()
@@ -95,6 +100,12 @@ def main(argv=None):
             s = weighted_summary(on[mm], on[nn])
             rec.update({f"{tag}_auc": s["auc"], f"{tag}_tpr_at_fpr_0.01": s["tpr_at_fpr_0.01"],
                         f"{tag}_n_mem": s["n_mem"], f"{tag}_n_non": s["n_non"]})
+            if a.matched:
+                # D99: non-members reweighted to the members' (source, class) mix, as scripts/mia_matched.py
+                keep, w = matched_weights(strata[mm], strata[nn])
+                s = weighted_summary(on[mm][keep], on[nn], w)
+                rec.update({f"{tag}_matched_auc": s["auc"], f"{tag}_matched_tpr_at_fpr_0.01": s["tpr_at_fpr_0.01"],
+                            f"{tag}_matched_ess_non": s["ess_non"]})
         for name, sc, agg in (("online", on, np.sum), ("offline", off, np.mean)):
             s = attack_summary(unit_scores(sc, pu, valid & ~drop, mem_u, agg),
                                unit_scores(sc, pu, valid, non_u, agg))

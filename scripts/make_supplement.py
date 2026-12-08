@@ -393,6 +393,273 @@ def s_class() -> str:
                  "are not truncated to $[0, 1]$.", resize=True)
 
 
+# ---------------------------------------------------------------- Phase 7 and primary-set tables (D99)
+RES = os.path.join(ROOT, "results")
+
+
+def pv(p) -> str:
+    return "--" if p is None or pd.isna(p) else ("$<0.001$" if p < 0.001 else f"{p:.3f}")
+
+
+def arm(a: str) -> str:
+    a = str(a).replace(" (k_max 32 data)", "")
+    a = re.sub(r"eps ([0-9.]+)", lambda m: "$\\varepsilon=" + m.group(1) + "$", a)
+    a = re.sub(r"sigma ([0-9.]+)", lambda m: "$\\sigma=" + m.group(1) + "$", a)
+    return a.replace("s=0.003", "$s=0.003$").replace("_", "\\_")
+
+
+def s_screen() -> str:
+    j = json.load(open(os.path.join(RES, "screen", "recal_img", "summary.json")))
+    rows = []
+    for r in j["recall"]:
+        lv = r["true_level"]
+        rows.append([lv, f"{j['thresholds_recal'][lv]:.4f}" if lv in j["thresholds_recal"] else "exact",
+                     f"{j['thresholds_pairwise'][lv]:.4f}" if lv in j["thresholds_pairwise"] else "--",
+                     f"{j['pairwise_thresholds_per_image_rate'][lv]:.4f}" if lv in j["pairwise_thresholds_per_image_rate"] else "--",
+                     f"{r['shortlist_recall']:.3f}", f"{r['found_recal']:.3f}"])
+    ms, md = j["match_rate_at_recal"]["same_stem"], j["match_rate_at_recal"]["different_stem"]
+    note = ("Per-image thresholds give a false-match rate of 0.1\\% per Figshare image against the Figshare images of "
+            f"other identifier stems ({j['n_null_images']} images). Per-pair thresholds were set on "
+            f"{j['n_hard_negatives']} hard different-patient pairs, and their per-image rate is shown for comparison. Recall "
+            "is the share of 1000 synthetic copies per level found at any level, after the shortlist. At the per-image "
+            "thresholds, same-stem pairs matched at " + ", ".join(f"{k} {100 * ms[k]:.2f}\\%" for k in ms) +
+            " and different-stem pairs at " + ", ".join(f"{k} {100 * md[k]:.3f}\\%" for k in md) + ".")
+    return table("tab:s_screen", "Five-level copy screen, thresholds and recall.",
+                 ["Level", "Per-image threshold", "Per-pair threshold", "Per-image rate of per-pair threshold",
+                  "Shortlist recall", "Recall"], rows, align="lrrrrr", note=note, resize=True)
+
+
+def s_primary_all() -> str:
+    d = pd.read_csv(os.path.join(T, "week23_primary.csv"))
+    d = d[d.local_client.isna()]
+    rows = [[d_mode, scen(r["scenario"]), r["algorithm"] if r["mode"] == "federated" else "--", regime(r["regime"]),
+             f"{r['lr']:g}", r["n_seeds"], f3(r["clean"]), f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})",
+             f"{r['primary_minus_clean']:+.3f}"]
+            for _, r in d.iterrows() for d_mode in [r["mode"]]]
+    rows.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
+    return table("tab:s_primary_all", "Balanced accuracy of every configuration of the earlier analysis on the clean "
+                 "and the primary test set, mean over seeds 1 to 5, with the 95\\% CI on the primary set.",
+                 ["Mode", "Partition", "Algorithm", "Regime", "lr", "$n$", "Clean (747)", "Primary (602)",
+                  "Change"], rows, align="lllllrrrr", long=True)
+
+
+def s_class_primary() -> str:
+    d = pd.read_csv(os.path.join(T, "week23_primary_class.csv"))
+    cols = ["sens_glioma", "sens_meningioma", "sens_notumor", "sens_pituitary", "tumour_missed", "bal_acc"]
+    rows = [["selected" if r["source"].startswith("tuned") else "0.02 (earlier)",
+             arm(r["regime"].replace("Central, ", "C, ").replace("FedAvg natural, ", "FA, ").replace("FedAvg, ", "FA, "))]
+            + [ci(r, c) for c in cols] for _, r in d.iterrows()]
+    return table("tab:s_class_primary", "Per-class sensitivity on the primary test set, mean (95\\% CI) over five seeds.",
+                 ["lr", "Setting", "Glioma", "Meningioma", "No tumour", "Pituitary", "Missed", "Bal. acc."], rows,
+                 align="llrrrrrr", resize=True, note="C, central. FA, FedAvg on the natural partition. Primary test images "
+                 "per class are 151 glioma, 187 meningioma, 56 no tumour and 208 pituitary. Intervals are not truncated "
+                 "to $[0, 1]$.")
+
+
+def s_selection() -> str:
+    from scripts.selection_epsilon import arm_name, config_key
+    import yaml
+    rows = []
+    for tab, data in (("week16_central_lr_selection", "full"), ("week17_slicecap_lr_all_selection", "$k_{\\max}=32$")):
+        d = pd.read_csv(os.path.join(T, f"{tab}.csv"))
+        for _, r in d.iterrows():
+            cfg = yaml.safe_load(open(os.path.join(RES, "runs", r.run_id, "config.yaml")))
+            rows.append([data, arm(arm_name(cfg["dp"]) if cfg["dp"]["enabled"] else "no DP"), f"{r.lr:g}",
+                         f"{r.best_val_loss:.4f}", f3(r.val_bal_acc_at_best), "yes" if r.selected else ""])
+    return table("tab:s_selection", "Learning-rate selection at seed 0, lowest best validation loss per configuration.",
+                 ["Data", "Configuration", "lr", "Best val.\\ loss", "Val.\\ bal.\\ acc.", "Selected"], rows,
+                 align="llrrrl", long=True)
+
+
+def s_tuned() -> str:
+    d = pd.read_csv(os.path.join(T, "week18_tuned.csv"))
+    rows = [[arm(r["arm"]), "selected" if r["which"] == "selected" else "0.02 (earlier)", f"{r['lr']:g}",
+             f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})", ci(r, "clean_L4"), ci(r, "v1_clean"),
+             f3(r["patient_epsilon_worst"])] for _, r in d.iterrows()]
+    return table("tab:s_tuned", "Central configurations at the selected and the earlier learning rate on the three test "
+                 "sets, mean (95\\% CI) over seeds 1 to 5.",
+                 ["Configuration", "Rate", "lr", "Primary (602)", "Screened to L4 (741)", "Clean (747)",
+                  "Per-patient $\\varepsilon$"], rows, align="lllrrrr", resize=True,
+                 note="Per-patient $\\varepsilon$ is given for record-level runs on the trimmed data, for the largest "
+                 "admissible patient.")
+
+
+def s_selection_eps() -> str:
+    d = pd.read_csv(os.path.join(T, "week22_selection_eps.csv"))
+    rows = [["full" if r["data"].startswith("full") else "$k_{\\max}=32$", arm(r["arm"]), f"{r['lr_selected']:g}",
+             f"{r['eps_1']:.2f}", f"{r['eps_4']:.2f}", f"{r['eps_5']:.2f}",
+             "--" if pd.isna(r["patient_eps_1"]) else f"{r['patient_eps_1']:.2f}",
+             "--" if pd.isna(r["patient_eps_5"]) else f"{r['patient_eps_5']:.2f}"] for _, r in d.iterrows()]
+    return table("tab:s_selection_eps", "Privacy cost of learning-rate selection, $\\delta=10^{-5}$.",
+                 ["Data", "Configuration", "lr", "$\\varepsilon$, 1 run", "4 runs", "5 runs", "Per patient, 1 run",
+                  "Per patient, 5 runs"], rows, align="llrrrrrr", resize=True,
+                 note="Stated $\\varepsilon$ with the accountant of the run (per image or per unit). Per-patient values "
+                 "from the PLD accountant for the worst patient. Five runs compose the four selection runs and the "
+                 "released run.")
+
+
+def s_stem() -> str:
+    d = pd.read_csv(os.path.join(T, "week17_stem_eps.csv"))
+    rows = [[arm(r["arm"].replace("eps_p", "per-patient eps")), f"{r['sigma']:.3f}", f"{r['median_eps']:.2f}",
+             f"{r['max_eps_single_unit_stems']:.2f}", f"{r['max_eps_multi_unit_stems']:.2f}"] for _, r in d.iterrows()]
+    return table("tab:s_stem", "Per-patient $\\varepsilon$ with Figshare identifier stems as patients, central training, "
+                 "115 training patients.",
+                 ["Mechanism", "$\\sigma$", "Median", "Max., single unit", "Max., multi-unit"], rows,
+                 align="lrrrr", long=True, note="v1, full training data. 7.4, data trimmed to 32 slices per unit. "
+                 "110 patients form one unit and 5 span several (at most 4).")
+
+
+def s_holm() -> str:
+    d = pd.read_csv(os.path.join(T, "week21_phase7_stats.csv"))
+    rows = [[arm(r["arm"]), arm(r["reference"]), f3(r["mean_arm"]), f3(r["mean_ref"]), f"{r['diff']:+.3f}",
+             pv(r["p"]), pv(r["p_holm"])] for _, r in d.iterrows()]
+    return table("tab:s_holm", "Pre-specified comparisons on the primary test set, Welch $t$-tests over five seeds, Holm "
+                 "correction within each family.",
+                 ["Configuration", "Reference", "Mean", "Reference mean", "Diff.", "$p$", "$p$ Holm"], rows,
+                 align="llrrrrr", resize=True)
+
+
+def s_slopes_primary() -> str:
+    d = pd.read_csv(os.path.join(T, "week23_primary_slopes.csv"))
+    rows = [[regime(r["regime"]), f"{r['lr']:g}", f"{r['clean_slope']:+.3f}", pv(r["clean_p"]),
+             f"{r['primary_slope']:+.3f}", pv(r["primary_p"]), f3(r["primary_K3"]), f3(r["primary_K15"])]
+            for _, r in d.iterrows()]
+    return table("tab:s_slopes_primary", "Client-count slope of balanced accuracy on $\\ln K$, Dirichlet $\\alpha=0.5$, "
+                 "$K$ of 3, 5, 10 and 15, 20 runs per row.",
+                 ["Regime", "lr", "Clean slope", "$p$", "Primary slope", "$p$", "Primary, $K=3$", "Primary, $K=15$"],
+                 rows, align="lrrrrrrr", resize=True)
+
+
+def s_scaffold_primary() -> str:
+    d = pd.read_csv(os.path.join(T, "week23_primary_scaffold.csv"))
+    rows = []
+    for _, r in d.iterrows():
+        sc_, rg = r["config"].split(" | ")
+        rows.append([scen(sc_), regime(rg), f"{r['lr']:g}", f"{r['full_diff']:+.4f}", pv(r["full_p_holm"]),
+                     f3(r["primary_fedavg"]), f3(r["primary_scaffold"]), f"{r['primary_diff']:+.4f}",
+                     pv(r["primary_p_holm"])])
+    return table("tab:s_scaffold_primary", "Size-weighted SCAFFOLD against FedAvg, paired $t$-tests over five seeds, "
+                 "Holm correction over 15 configurations, on the full and the primary test set.",
+                 ["Partition", "Regime", "lr", "Full diff.", "$p$ Holm", "Primary FedAvg", "Primary SCAFFOLD",
+                  "Primary diff.", "$p$ Holm"], rows, align="llrrrrrrr", resize=True)
+
+
+def s_lira_primary() -> str:
+    d = pd.read_csv(os.path.join(T, "week23_mia_primary.csv"))
+    names = {"pooled": "all", "matched": "matched", "figshare": "Figshare"}
+    mets = {"tpr_at_fpr_0.01": "TPR@1\\%", "tpr_at_fpr_0.001": "TPR@0.1\\%", "auc": "AUC"}
+    rows = [[regime(r["regime"]).replace("weight noise", "w.\\ noise"), names[r["variant"]], mets[r["metric"]],
+             f"{r['mean']:.3f} ({r['lo']:.3f}, {r['hi']:.3f})", pv(r["p_vs_nominal"]), pv(r["p_vs_floor"]),
+             f"{int(r['n_non'])} ({r['ess_non']:.0f})"] for _, r in d.iterrows()]
+    return table("tab:s_lira_primary", "Online LiRA against FedAvg on the natural partition with the 602 primary test "
+                 "images as non-members, mean (95\\% CI) over five targets.",
+                 ["Target", "Non-members", "Metric", "Mean (95\\% CI)", "$p$ vs nominal", "$p$ vs $s=0.5$",
+                  "Non-members (ESS)"], rows, align="lllrrrr", long=True,
+                 note="Nominal levels are 0.01, 0.001 and 0.5. With 602 non-members, values at 0.1\\% FPR lie below "
+                 "the resolution of $1/602$ and are interpolated.")
+
+
+def s_lira_p7() -> str:
+    rows = []
+    names = {"image_auc": "image, AUC", "image_tpr_at_fpr_0.01": "image, TPR@1\\%",
+             "image_matched_auc": "image matched, AUC", "image_matched_tpr_at_fpr_0.01": "image matched, TPR@1\\%",
+             "image_figshare_auc": "Figshare, AUC", "image_figshare_tpr_at_fpr_0.01": "Figshare, TPR@1\\%",
+             "image_figshare_matched_auc": "Figshare matched, AUC",
+             "image_figshare_matched_tpr_at_fpr_0.01": "Figshare matched, TPR@1\\%",
+             "patient_online_auc": "patient online, AUC", "patient_online_tpr_at_fpr_0.1": "patient online, TPR@10\\%",
+             "patient_offline_auc": "patient offline, AUC", "patient_offline_tpr_at_fpr_0.1": "patient offline, TPR@10\\%"}
+    for tag, lab in (("patient16", "patient $\\varepsilon=16$"), ("m2", "cap $m=2$, per-patient $\\varepsilon=32$")):
+        f = os.path.join(T, f"week24_lira_{tag}_matched.csv")
+        if not os.path.exists(f):
+            continue
+        for _, r in pd.read_csv(f).iterrows():
+            rows.append([lab, names.get(r["metric"], r["metric"]), f"{r['mean']:.3f} ({r['lo']:.3f}, {r['hi']:.3f})",
+                         f"{r['nominal']:g}", pv(r["p_vs_nominal"])])
+    return table("tab:s_lira_p7", "Online LiRA against central patient-level DP and the slice cap, 16 shadows, mean "
+                 "(95\\% CI) over five targets.", ["Target", "Attack, metric", "Mean (95\\% CI)", "Nominal", "$p$"],
+                 rows, align="llrrr", long=True,
+                 note="Image level, all members against the 602 primary non-members, matched to the members' source "
+                 "and class mix where stated. Patient level, 107 member and 34 non-member persons with identifier "
+                 "stems as patients.")
+
+
+def s_canary() -> str:
+    d = pd.read_csv(os.path.join(T, "week19_canary.csv"))
+    rows = [[r["config"].replace("eps", "$\\varepsilon$").replace("natural3", "natural"), r["n_runs"],
+             f"{r['auc_mean']:.3f} ({r['auc_min']:.3f}, {r['auc_max']:.3f})"]
+            + [f"{int(r[f'correct_k{k}'])}/{int(r[f'r_k{k}'])}, {r[f'eps_lb_k{k}']:.2f}" for k in (5, 10, 20)]
+            for _, r in d.iterrows()]
+    return table("tab:s_canary", "One-run canary audit, correct guesses and 95\\% lower bound on $\\varepsilon$ for "
+                 "$k$ guesses per side per run, pooled over five runs.",
+                 ["Configuration", "Runs", "Canary AUC (range)", "$k=5$", "$k=10$", "$k=20$"], rows,
+                 align="lrrrrr", resize=True, note="$k=10$ was fixed before any run. $\\delta$ neglected.")
+
+
+def s_xai_matched() -> str:
+    d = pd.read_csv(os.path.join(T, "week20_xai_matched.csv"))
+    rows = [[arm(r["arm"]), r["control"], "IoU" if r["metric"] == "iou" else "consistency", r["match"],
+             f"{r['val_gap']:+.3f}{'*' if not r['within_tolerance'] else ''}", f"{r['diff']:+.3f}",
+             f"({r['lo90']:+.3f}, {r['hi90']:+.3f})", pv(r["p_holm"]), "yes" if r["equivalent"] else "no"]
+            for _, r in d.iterrows()]
+    return table("tab:s_xai_matched", "Explanation quality of DP configurations minus accuracy-matched non-private "
+                 "controls, 504 primary Figshare test images of 35 persons.",
+                 ["Configuration", "Control", "Metric", "Match", "Val.\\ gap", "Diff.", "90\\% CI", "$p$ Holm",
+                  "Equivalent"], rows, align="lllllrrrl", long=True,
+                 note="Bootstrap over persons (2000 resamples). Equivalent, the 90\\% CI lies within $\\pm0.05$. "
+                 "*, validation accuracy gap above the tolerance of 0.01.")
+
+
+def s_xai_arms() -> str:
+    d = pd.read_csv(os.path.join(T, "week20_xai_arms.csv"))
+    rows = [[arm(r["arm"]), f3(r["val_bal_acc"]), f3(r["bal_acc_primary"]), f3(r["iou_best"]),
+             f"{r['iou_avg1']:.3f}/{r['iou_avg5']:.3f}/{r['iou_avg10']:.3f}",
+             f"{r['avg10_minus_best']:+.3f} ({r['avg10_minus_best_lo95']:+.3f}, {r['avg10_minus_best_hi95']:+.3f})",
+             f3(r["consistency_3"]), f"{r['per_patient_eps_single_unit']:.2f}"] for _, r in d.iterrows()]
+    return table("tab:s_xai_arms", "Retrained DP configurations of the explanation comparison, with checkpoint averaging.",
+                 ["Configuration", "Val.\\ bal.\\ acc.", "Bal.\\ acc.", "IoU", "IoU, avg.\\ 1/5/10",
+                  "Avg.\\ 10 minus selected", "Consistency", "Per-patient $\\varepsilon$"], rows,
+                 align="lrrrrrrr", resize=True)
+
+
+def s_pareto() -> str:
+    d = pd.read_csv(os.path.join(T, "week20_xai_pareto.csv"))
+    rows = [[f"{r['budget']:g}", arm(r["arm"]), f"{r['per_patient_eps']:.2f}", f3(r["bal_acc_primary"]),
+             f3(r["iou_best"]), f3(r["consistency_3"]), f3(r["lira_patient_auc"]), "yes" if r["pareto_optimal"] else "no"]
+            for _, r in d.iterrows()]
+    return table("tab:s_pareto", "Configurations within per-patient budgets and their Pareto status for balanced "
+                 "accuracy, IoU and consistency.", ["Budget", "Configuration", "Per-patient $\\varepsilon$",
+                                                     "Bal.\\ acc.", "IoU", "Consistency", "Patient AUC", "Pareto"],
+                 rows, align="rlrrrrrl", resize=True)
+
+
+def s_xai_primary() -> str:
+    d = pd.read_csv(os.path.join(T, "week23_primary_xai.csv"))
+    rows = [[r["mode"], scen(r["scenario"]), regime(r["regime"]), r["n_seeds"], f3(r["pointing"]), f3(r["iou15"]),
+             f"{r['energy']:.4f}", f"{r['mask_area']:.4f}", f3(r["consistency"]), f3(r["primary.bal_acc"])]
+            for _, r in d.iterrows()]
+    return table("tab:s_xai_primary", "Earlier explanation analysis at the learning rate of 0.02 on correctly classified "
+                 "primary Figshare test images, mean over seeds.",
+                 ["Mode", "Partition", "Regime", "$n$", "Pointing", "IoU", "Mass in mask", "Mask area", "Consistency",
+                  "Bal.\\ acc."], rows, align="lllrrrrrrr", long=True)
+
+
+def s_mediation_primary() -> str:
+    d = pd.read_csv(os.path.join(T, "week23_primary_xai_mediation.csv"))
+    rows = [[r["level"], r["metric"].replace("%", "\\%"), r["n"], f3(r["pearson_r_accuracy"]), pv(r["p_r"]),
+             f3(r["b_accuracy"]), f"{r['b_sigma']:.4f}", pv(r["p_sigma"])] for _, r in d.iterrows()]
+    return table("tab:s_mediation_primary", "Explanation quality against primary-set balanced accuracy and noise "
+                 "multiplier.", ["Level", "Metric", "Points", "$r$", "$p$", "$b$ accuracy", "$b$ $\\sigma$",
+                                 "$p$ ($\\sigma$)"], rows, align="llrrrrrr")
+
+
+SECTIONS_V2 = [("screen", s_screen), ("primary_all", s_primary_all), ("class_primary", s_class_primary),
+               ("selection", s_selection), ("tuned", s_tuned), ("selection_eps", s_selection_eps), ("stem", s_stem),
+               ("holm", s_holm), ("slopes_primary", s_slopes_primary), ("scaffold_primary", s_scaffold_primary),
+               ("lira_primary", s_lira_primary), ("lira_p7", s_lira_p7), ("canary", s_canary),
+               ("xai_matched", s_xai_matched), ("xai_arms", s_xai_arms), ("pareto", s_pareto),
+               ("xai_primary", s_xai_primary), ("mediation_primary", s_mediation_primary)]
+
+
 SECTIONS = [("ncc", s_ncc), ("full_clean", s_full_clean), ("local", s_local), ("sources", s_sources),
             ("probe", s_probe), ("eps", s_eps), ("lr", s_lr), ("h5", s_h5), ("fedprox", s_fedprox),
             ("scaffold", s_scaffold), ("wn", s_wn), ("lira", s_lira), ("loss_mia", s_loss_mia),
@@ -401,11 +668,14 @@ SECTIONS = [("ncc", s_ncc), ("full_clean", s_full_clean), ("local", s_local), ("
 
 
 def main():
+    global T, RES
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "paper", "supplement", "tables"))
+    ap.add_argument("--results", default=RES, help="results folder (tables, runs, screen)")
     a = ap.parse_args()
+    RES, T = a.results, os.path.join(a.results, "tables")
     os.makedirs(a.out, exist_ok=True)
-    for name, fn in SECTIONS:
+    for name, fn in SECTIONS + SECTIONS_V2:
         tex = fn()
         open(os.path.join(a.out, f"{name}.tex"), "w").write(tex)
         print(f"{name}: {tex.count(chr(10))} lines")
