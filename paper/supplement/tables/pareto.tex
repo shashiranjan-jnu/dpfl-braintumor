@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Configurations within per-patient budgets and their Pareto status for balanced accuracy, IoU and consistency.}\label{tab:s_pareto}
+\resizebox{\textwidth}{!}{\begin{tabular}{rlrrrrrl}
+\toprule
+Budget & Configuration & Per-patient $\varepsilon$ & Bal.\ acc. & IoU & Consistency & Patient AUC & Pareto \\
+\midrule
+16 & patient $\varepsilon=16$ & 14.80 & 0.741 & 0.034 & 0.316 & 0.492 & yes \\
+32 & patient $\varepsilon=16$ & 14.80 & 0.741 & 0.034 & 0.316 & 0.492 & no \\
+32 & patient $\varepsilon=32$ & 29.57 & 0.790 & 0.052 & 0.388 & -- & yes \\
+32 & slice cap m 2 (per-patient $\varepsilon=32$) & 32.00 & 0.659 & 0.037 & 0.366 & 0.427 & no \\
+\bottomrule
+\end{tabular}}
+\end{table}
+

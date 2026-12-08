@@ -1,0 +1,28 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Privacy cost of learning-rate selection, $\delta=10^{-5}$.}\label{tab:s_selection_eps}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrrr}
+\toprule
+Data & Configuration & lr & $\varepsilon$, 1 run & 4 runs & 5 runs & Per patient, 1 run & Per patient, 5 runs \\
+\midrule
+full & record level, $\varepsilon=8$ & 0.01 & 7.96 & 18.39 & 21.20 & -- & -- \\
+full & record level, $\varepsilon=3$ & 0.01 & 3.00 & 6.58 & 7.50 & -- & -- \\
+full & record level, $\varepsilon=1$ & 0.003 & 1.00 & 2.13 & 2.41 & -- & -- \\
+full & patient sampling, $\varepsilon=64$ & 0.01 & 63.69 & 169.63 & 202.12 & 59.22 & 191.27 \\
+full & patient sampling, $\varepsilon=32$ & 0.01 & 31.90 & 80.71 & 94.84 & 29.57 & 89.90 \\
+full & patient sampling, $\varepsilon=16$ & 0.01 & 15.96 & 38.56 & 44.95 & 14.80 & 42.33 \\
+full & patient sampling, $\varepsilon=8$ & 0.003 & 7.96 & 18.39 & 21.20 & 7.37 & 19.85 \\
+full & patient sampling, $\varepsilon=3$ & 0.003 & 3.00 & 6.58 & 7.50 & 2.76 & 6.96 \\
+$k_{\max}=32$ & patient sampling, $\varepsilon=16$ & 0.01 & 15.96 & 38.56 & 44.95 & 14.80 & 42.33 \\
+$k_{\max}=32$ & patient sampling, $\varepsilon=32$ & 0.01 & 31.90 & 80.71 & 94.84 & 29.57 & 89.90 \\
+$k_{\max}=32$ & slice cap m 1, $\sigma=6.2604$ & 0.01 & 2.23 & 4.84 & 5.50 & 32.00 & 105.19 \\
+$k_{\max}=32$ & slice cap m 2, $\sigma=11.7333$ & 0.003 & 1.11 & 2.36 & 2.68 & 32.00 & 105.16 \\
+$k_{\max}=32$ & slice cap m 1, $\sigma=10.5125$ & 0.003 & 1.25 & 2.68 & 3.03 & 16.00 & 48.04 \\
+$k_{\max}=32$ & slice cap m 4, $\sigma=18.4543$ & 0.003 & 0.67 & 1.43 & 1.62 & 32.00 & 105.06 \\
+$k_{\max}=32$ & slice cap m 8, $\sigma=20.7770$ & 0.001 & 0.59 & 1.26 & 1.42 & 32.00 & 104.97 \\
+$k_{\max}=32$ & record level, $\sigma=20.8133$ & 0.001 & 0.59 & 1.26 & 1.42 & 32.00 & 104.96 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Stated $\varepsilon$ with the accountant of the run (per image or per unit). Per-patient values from the PLD accountant for the worst patient. Five runs compose the four selection runs and the released run.}
+\end{table}
+

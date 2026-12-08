@@ -1,0 +1,46 @@
+{\scriptsize
+\begin{longtable}{lllrrrrrrr}
+\caption{Earlier explanation analysis at the learning rate of 0.02 on correctly classified primary Figshare test images, mean over seeds.}\label{tab:s_xai_primary}\\
+\toprule
+Mode & Partition & Regime & $n$ & Pointing & IoU & Mass in mask & Mask area & Consistency & Bal.\ acc. \\
+\midrule
+\endfirsthead
+\toprule
+Mode & Partition & Regime & $n$ & Pointing & IoU & Mass in mask & Mask area & Consistency & Bal.\ acc. \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+central & natural & no DP & 5 & 0.171 & 0.075 & 0.0285 & 0.0159 & 0.689 & 0.881 \\
+central & natural & clip only & 5 & 0.154 & 0.073 & 0.0270 & 0.0152 & 0.642 & 0.817 \\
+central & natural & $\varepsilon=8$ & 5 & 0.128 & 0.062 & 0.0246 & 0.0146 & 0.454 & 0.758 \\
+central & natural & $\varepsilon=3$ & 5 & 0.090 & 0.041 & 0.0216 & 0.0140 & 0.278 & 0.627 \\
+central & natural & $\varepsilon=1$ & 5 & 0.083 & 0.028 & 0.0236 & 0.0179 & 0.236 & 0.324 \\
+central & natural & patient $\varepsilon=8$ & 5 & 0.086 & 0.030 & 0.0249 & 0.0193 & 0.212 & 0.338 \\
+central & natural & patient $\varepsilon=3$ & 5 & 0.056 & 0.023 & 0.0177 & 0.0142 & 0.237 & 0.251 \\
+central & natural & patient clip only & 5 & 0.175 & 0.075 & 0.0282 & 0.0158 & 0.610 & 0.843 \\
+central & natural & patient $\varepsilon=16$ & 5 & 0.064 & 0.028 & 0.0216 & 0.0157 & 0.222 & 0.558 \\
+central & natural & patient $\varepsilon=32$ & 5 & 0.081 & 0.035 & 0.0226 & 0.0151 & 0.292 & 0.709 \\
+central & natural & patient $\varepsilon=64$ & 5 & 0.107 & 0.048 & 0.0252 & 0.0157 & 0.364 & 0.794 \\
+federated & Dir. 0.1, $K{=}10$ & $\varepsilon=1$ & 3 & 0.041 & 0.028 & 0.0196 & 0.0187 & 0.285 & 0.306 \\
+federated & Dir. 0.1, $K{=}10$ & $\varepsilon=3$ & 3 & 0.069 & 0.039 & 0.0218 & 0.0142 & 0.350 & 0.559 \\
+federated & Dir. 0.1, $K{=}10$ & $\varepsilon=8$ & 3 & 0.117 & 0.058 & 0.0233 & 0.0140 & 0.474 & 0.607 \\
+federated & Dir. 0.1, $K{=}10$ & no DP & 3 & 0.161 & 0.070 & 0.0261 & 0.0149 & 0.689 & 0.797 \\
+federated & Dir. 0.5, $K{=}10$ & $\varepsilon=1$ & 3 & 0.045 & 0.018 & 0.0204 & 0.0194 & 0.306 & 0.331 \\
+federated & Dir. 0.5, $K{=}10$ & $\varepsilon=3$ & 3 & 0.093 & 0.048 & 0.0219 & 0.0137 & 0.428 & 0.579 \\
+federated & Dir. 0.5, $K{=}10$ & $\varepsilon=8$ & 3 & 0.085 & 0.058 & 0.0234 & 0.0137 & 0.492 & 0.654 \\
+federated & Dir. 0.5, $K{=}10$ & no DP & 3 & 0.156 & 0.073 & 0.0269 & 0.0150 & 0.715 & 0.850 \\
+federated & Dir. 5.0, $K{=}10$ & $\varepsilon=1$ & 3 & 0.050 & 0.023 & 0.0222 & 0.0188 & 0.314 & 0.328 \\
+federated & Dir. 5.0, $K{=}10$ & $\varepsilon=3$ & 3 & 0.090 & 0.047 & 0.0218 & 0.0136 & 0.437 & 0.569 \\
+federated & Dir. 5.0, $K{=}10$ & $\varepsilon=8$ & 3 & 0.082 & 0.058 & 0.0233 & 0.0136 & 0.507 & 0.666 \\
+federated & Dir. 5.0, $K{=}10$ & no DP & 3 & 0.176 & 0.074 & 0.0277 & 0.0155 & 0.698 & 0.861 \\
+federated & IID, $K{=}10$ & $\varepsilon=1$ & 3 & 0.047 & 0.017 & 0.0199 & 0.0193 & 0.304 & 0.328 \\
+federated & IID, $K{=}10$ & $\varepsilon=3$ & 3 & 0.082 & 0.052 & 0.0227 & 0.0135 & 0.457 & 0.584 \\
+federated & IID, $K{=}10$ & $\varepsilon=8$ & 3 & 0.084 & 0.059 & 0.0234 & 0.0136 & 0.509 & 0.661 \\
+federated & IID, $K{=}10$ & no DP & 3 & 0.150 & 0.074 & 0.0277 & 0.0156 & 0.697 & 0.861 \\
+federated & natural & $\varepsilon=1$ & 3 & 0.047 & 0.028 & 0.0195 & 0.0146 & 0.348 & 0.521 \\
+federated & natural & $\varepsilon=3$ & 3 & 0.077 & 0.055 & 0.0229 & 0.0136 & 0.503 & 0.658 \\
+federated & natural & $\varepsilon=8$ & 3 & 0.094 & 0.050 & 0.0240 & 0.0150 & 0.459 & 0.755 \\
+federated & natural & no DP & 3 & 0.163 & 0.074 & 0.0277 & 0.0156 & 0.662 & 0.812 \\
+\end{longtable}}
+

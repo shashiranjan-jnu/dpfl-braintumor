@@ -1,0 +1,48 @@
+{\scriptsize
+\begin{longtable}{lllllrrrl}
+\caption{Explanation quality of DP configurations minus accuracy-matched non-private controls, 504 primary Figshare test images of 35 persons.}\label{tab:s_xai_matched}\\
+\toprule
+Configuration & Control & Metric & Match & Val.\ gap & Diff. & 90\% CI & $p$ Holm & Equivalent \\
+\midrule
+\endfirsthead
+\toprule
+Configuration & Control & Metric & Match & Val.\ gap & Diff. & 90\% CI & $p$ Holm & Equivalent \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+record $\varepsilon=1$ & early stopping & IoU & rounds 3 14 1 & +0.015* & -0.012 & (-0.019, -0.006) & 0.004 & yes \\
+record $\varepsilon=1$ & early stopping & consistency & rounds 3 14 1 & +0.015* & -0.138 & (-0.166, -0.107) & $<0.001$ & no \\
+record $\varepsilon=1$ & data fraction & IoU & fraction 0.12 & +0.086* & -0.016 & (-0.023, -0.009) & $<0.001$ & yes \\
+record $\varepsilon=1$ & data fraction & consistency & fraction 0.12 & +0.086* & -0.166 & (-0.202, -0.127) & $<0.001$ & no \\
+record $\varepsilon=3$ & early stopping & IoU & rounds 5 2 5 & -0.008 & -0.018 & (-0.023, -0.014) & $<0.001$ & yes \\
+record $\varepsilon=3$ & early stopping & consistency & rounds 5 2 5 & -0.008 & -0.159 & (-0.189, -0.129) & $<0.001$ & no \\
+record $\varepsilon=3$ & data fraction & IoU & fraction 0.12 & -0.003 & -0.015 & (-0.020, -0.010) & $<0.001$ & yes \\
+record $\varepsilon=3$ & data fraction & consistency & fraction 0.12 & -0.003 & -0.170 & (-0.197, -0.143) & $<0.001$ & no \\
+record $\varepsilon=8$ & early stopping & IoU & rounds 11 9 4 & +0.006 & -0.004 & (-0.010, +0.002) & 0.300 & yes \\
+record $\varepsilon=8$ & early stopping & consistency & rounds 11 9 4 & +0.006 & -0.069 & (-0.095, -0.044) & $<0.001$ & no \\
+record $\varepsilon=8$ & data fraction & IoU & fraction 0.25 & +0.026* & +0.001 & (-0.006, +0.008) & 0.880 & yes \\
+record $\varepsilon=8$ & data fraction & consistency & fraction 0.25 & +0.026* & -0.058 & (-0.084, -0.034) & $<0.001$ & no \\
+patient $\varepsilon=16$ & early stopping & IoU & rounds 5 2 5 & -0.006 & -0.028 & (-0.033, -0.023) & $<0.001$ & yes \\
+patient $\varepsilon=16$ & early stopping & consistency & rounds 5 2 5 & -0.006 & -0.271 & (-0.294, -0.244) & $<0.001$ & no \\
+patient $\varepsilon=16$ & data fraction & IoU & fraction 0.12 & -0.001 & -0.024 & (-0.030, -0.019) & $<0.001$ & yes \\
+patient $\varepsilon=16$ & data fraction & consistency & fraction 0.12 & -0.001 & -0.282 & (-0.309, -0.253) & $<0.001$ & no \\
+patient $\varepsilon=32$ & early stopping & IoU & rounds 9 3 6 & +0.004 & -0.014 & (-0.020, -0.007) & 0.004 & yes \\
+patient $\varepsilon=32$ & early stopping & consistency & rounds 9 3 6 & +0.004 & -0.242 & (-0.263, -0.222) & $<0.001$ & no \\
+patient $\varepsilon=32$ & data fraction & IoU & fraction 0.25 & +0.003 & -0.011 & (-0.020, -0.003) & 0.069 & yes \\
+patient $\varepsilon=32$ & data fraction & consistency & fraction 0.25 & +0.003 & -0.248 & (-0.283, -0.213) & $<0.001$ & no \\
+patient $\varepsilon=64$ & early stopping & IoU & rounds 9 7 9 & -0.001 & -0.010 & (-0.016, -0.005) & 0.004 & yes \\
+patient $\varepsilon=64$ & early stopping & consistency & rounds 9 7 9 & -0.001 & -0.193 & (-0.225, -0.165) & $<0.001$ & no \\
+patient $\varepsilon=64$ & data fraction & IoU & fraction 0.25 & -0.012* & -0.005 & (-0.014, +0.005) & 0.880 & yes \\
+patient $\varepsilon=64$ & data fraction & consistency & fraction 0.25 & -0.012* & -0.189 & (-0.232, -0.149) & $<0.001$ & no \\
+slice cap m 2 (per-patient $\varepsilon=32$) & early stopping & IoU & rounds 3 1 1 & -0.017* & -0.012 & (-0.018, -0.007) & $<0.001$ & yes \\
+slice cap m 2 (per-patient $\varepsilon=32$) & early stopping & consistency & rounds 3 1 1 & -0.017* & -0.188 & (-0.211, -0.160) & $<0.001$ & no \\
+slice cap m 2 (per-patient $\varepsilon=32$) & data fraction & IoU & fraction 0.12 & +0.054* & -0.021 & (-0.027, -0.016) & $<0.001$ & yes \\
+slice cap m 2 (per-patient $\varepsilon=32$) & data fraction & consistency & fraction 0.12 & +0.054* & -0.233 & (-0.264, -0.200) & $<0.001$ & no \\
+FedAvg record $\varepsilon=8$ & early stopping & IoU & rounds 11 4 7 & +0.010 & -0.024 & (-0.030, -0.018) & $<0.001$ & yes \\
+FedAvg record $\varepsilon=8$ & early stopping & consistency & rounds 11 4 7 & +0.010 & -0.178 & (-0.211, -0.145) & $<0.001$ & no \\
+FedAvg record $\varepsilon=8$ & data fraction & IoU & fraction 0.12 & -0.021* & -0.014 & (-0.020, -0.008) & $<0.001$ & yes \\
+FedAvg record $\varepsilon=8$ & data fraction & consistency & fraction 0.12 & -0.021* & -0.140 & (-0.156, -0.120) & $<0.001$ & no \\
+\end{longtable}}
+\par\smallskip{\footnotesize Bootstrap over persons (2000 resamples). Equivalent, the 90\% CI lies within $\pm0.05$. *, validation accuracy gap above the tolerance of 0.01.}
+
