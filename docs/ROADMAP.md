@@ -598,7 +598,7 @@ The v1 manuscript in paper/ is revised in place; every new number comes from man
 - [~] Step 8.2 Rewrite Material and methods (draft applied, D93) (screening, stem identity, lr selection and its epsilon, slice cap, canary audit, matched explanation controls)
 - [x] Step 8.3 Results on the 602-image primary set (D94 to D96) and Discussion with the withdrawn v1 claim and the limitations (D97)
 - [x] Step 8.4 Introduction, contributions, Conclusions, abstract, keywords, highlights and title (D98)
-- [~] Step 8.5 Supplement S22 to S39 and the matched LiRA check (D99, notebook 36)
+- [x] Step 8.5 Supplement S22 to S39 and the matched LiRA check (D99, D100)
 - [ ] Step 8.6 References verified (Vangala et al., Li and Oluwadare, Steinke et al.), Intelligent Oncology papers for scope
 - [ ] Step 8.7 Package: highlights, graphical abstract, cover letter, declarations, data availability with the Zenodo DOI (release v2.0-results by the authors)
 - [ ] Step 8.8 Checks: compile, number consistency, critical review, then the supervisor meeting

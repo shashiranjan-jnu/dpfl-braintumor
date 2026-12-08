@@ -50,16 +50,16 @@ and privacy claims rarely state the budget or the protected unit.
 and how it alters explanations.
 
 \noindent\textbf{Methods.} Figshare, SARTAJ and Br35H were deduplicated into 3845 images, and screening for copies and
-shared patients left 602 test images. A pretrained ResNet-18 was trained
+shared patients left 602 test images. A ResNet-18 was trained
 centrally and with federated averaging under DP stochastic gradient descent per image, per whole patient or with
-per-patient slice caps (five seeds, learning rate selected per setting). Likelihood-ratio and
+per-patient slice caps (five seeds, per-setting learning rates). Likelihood-ratio and
 canary attacks audited leakage, and gradient-weighted class activation mapping (Grad-CAM) was compared with
 accuracy-matched non-private models.
 
 \noindent\textbf{Results.} Central balanced accuracy fell from 0.881 without DP to 0.757 at record-level
 $\varepsilon=8$, which gives the median patient a per-patient $\varepsilon$ of 250.70. Patient-level DP at
 $\varepsilon=32$ reached 0.792, and slice caps at the same per-patient $\varepsilon$ lost 0.125 to 0.210. Without DP,
-attacks found 11.4\% of training images at a 1\% false-positive rate and bounded $\varepsilon$ below by 2.32, whereas no composition-matched attack on DP models exceeded chance. At equal accuracy, DP lowered
+attacks found 11.4\% of training images at a 1\% false-positive rate and bounded $\varepsilon$ below by 2.32, whereas under DP, after composition matching, they found at most 1.8\%. At equal accuracy, DP lowered
 Grad-CAM consistency across seeds by 0.058 to 0.282.
 
 \noindent\textbf{Conclusions.} For slice-based MRI, sampling whole patients gives a per-patient guarantee at the
@@ -75,7 +75,7 @@ was reconstructed from public data.
 \item Copy screening removed 211 leaked test images from a public brain MRI benchmark
 \item Patient-level DP at $\varepsilon=32$ matched the accuracy of record-level $\varepsilon=8$
 \item Slice caps lost 0.125 to 0.210 balanced accuracy against patient sampling
-\item Audits exposed non-private models but found no matched leakage under DP
+\item Matched attacks found 9.1\% of training images without DP and at most 1.8\% with DP
 \item At equal accuracy, DP lowered the consistency of Grad-CAM explanations
 \end{highlights}
 
@@ -185,8 +185,8 @@ guarantee gives the median patient a per-patient $\varepsilon$ of 250.70.
 \item \textbf{A comparison of slice caps with patient sampling.} At equal per-patient $\varepsilon=32$, every cap from
 one to eight slices per patient loses 0.125 to 0.210 balanced accuracy against patient sampling.
 \item \textbf{Membership audits at image and patient level.} Composition-matched likelihood-ratio attacks and a one-run
-canary audit with synthetic patients show leakage without DP and none above chance under the audited DP settings, and
-measurable leakage from an unclipped weight-noise mechanism used in prior work.
+canary audit with synthetic patients show leakage without DP, at most 1.8\% of training images found at 1\% FPR
+under the audited DP settings, and measurable leakage from an unclipped weight-noise mechanism used in prior work.
 \item \textbf{An accuracy-matched test of explanations under privacy.} Against non-private controls of equal accuracy,
 DP lowers Grad-CAM consistency across seeds in all 16 comparisons and mask IoU in 15, and only patient-level
 $\varepsilon=32$ is Pareto-optimal within a per-patient budget of 32.
@@ -935,9 +935,10 @@ pooled AUC from 0.521 to 0.550, and its within-stratum AUC under DP ranged from 
 
 The attacks added in this revision gave the same picture for the new mechanisms. Against central patient-level DP at
 $\varepsilon=16$ with person units, the patient AUC was 0.492 ($p=0.62$ against 0.5). At image level the AUC was
-0.521 and the TPR at 1\% FPR 0.018, both slightly above nominal ($p=0.011$ and $p=0.014$), but the Figshare-only TPR
-was 0.011 ($p=0.80$). Against the slice cap $m=2$ at per-patient $\varepsilon=32$, the image-level TPR was 0.011
-($p=0.60$). Its image and patient AUC of 0.446 and 0.427 lay below 0.5, a sign that the attack is miscalibrated for
+0.521 and the TPR at 1\% FPR 0.018, both slightly above nominal ($p=0.011$ and $p=0.014$). The TPR stayed at 0.018
+($p=0.014$) with non-members matched to the members' source and class mix, whereas the Figshare-only TPR was 0.011
+($p=0.80$, and $p=0.75$ matched), so the excess came from SARTAJ and Br35H images. Against the slice cap $m=2$ at
+per-patient $\varepsilon=32$, the image-level TPR was 0.011 ($p=0.60$), and 0.012 matched ($p=0.62$). Its image and patient AUC of 0.446 and 0.427 lay below 0.5, a sign that the attack is miscalibrated for
 heavily noised models, not of protection beyond chance (Supplementary Table S33).
 
 Fig.~\ref{fig:canary} shows the canary audit. Without DP, 96 of 100 guesses about canary patients were correct, giving
@@ -978,7 +979,7 @@ outside the tolerance of 0.01. Asterisks, Holm $p<0.05$.}
 Three features limit these comparisons. Seven of the 16 accuracy matches missed the tolerance of 0.01, by up to 0.086
 (record-level $\varepsilon=1$ against the data-fraction control, Supplementary Table S35). Every IoU difference met the equivalence criterion,
 including the 12 significant decreases, because the margin of 0.05 exceeds most absolute IoU values and is therefore
-uninformative for this metric [CHECK: report as a limitation]. Maps averaged over the last 5 or 10 releases changed IoU
+uninformative for this metric, as Section~\ref{sec:discussion} notes among the limitations. Maps averaged over the last 5 or 10 releases changed IoU
 by $+0.000$ to $+0.006$ against the selected model, so checkpoint averaging did not recover explanation quality (Supplementary Table S36).
 
 Within a per-patient budget of 32, patient-level $\varepsilon=32$ was the only Pareto-optimal configuration, with
@@ -1085,13 +1086,12 @@ averaged gradient per patient and keeps the noise small. The cap recovered part 
 \subsection{Audits}
 The audits agree with the accounting without testing its tightness. Without DP, a federated model leaked enough for
 LiRA to flag 11.4\% of training images at 1\% FPR and to separate training from test persons with AUC 0.824, and the
-canary audit gave an empirical lower bound of $\varepsilon\ge2.32$. Under DP, no attack exceeded chance once members and
-non-members were matched in source and class, and the canary bounds of 0.26 and 0 were consistent with the accounted
-budgets. The unmatched TPR of 0.021 at $\varepsilon=8$ ($p=0.049$) shows that a composition gap between members and
-non-members can mimic leakage, so audits on merged collections should match the two groups. The image-level TPR of 0.018
-against patient-level DP at $\varepsilon=16$ ($p=0.014$) was slightly above nominal, while the Figshare-only and
-patient-level attacks were at chance, which suggests the same composition effect rather than per-image leakage
-[CHECK: no matched variant was computed for this target]. An attack that fails does not prove that no stronger attack
+canary audit gave an empirical lower bound of $\varepsilon\ge2.32$. Under DP, matched attacks found at most 1.8\% of training images at 1\% FPR, and the canary bounds of 0.26 and 0
+were consistent with the accounted budgets. The unmatched TPR of 0.021 at $\varepsilon=8$ ($p=0.049$) shows that a composition gap between members and
+non-members can mimic leakage, so audits on merged collections should match the two groups. Against patient-level DP at $\varepsilon=16$, the image-level TPR of
+0.018 stayed slightly above nominal after matching ($p=0.014$), while the Figshare-only and patient-level attacks were at
+chance. The residual signal therefore lies in SARTAJ and Br35H, whose patients are only groups of similar images, and
+its cause was not established. It remains far within what a per-patient $\varepsilon$ of 16 permits. An attack that fails does not prove that no stronger attack
 exists, and the canary bound cannot exceed 3.49 with 100 guesses, so these results show consistency with the stated
 guarantees, not that the guarantees are tight.\cite{steinke2023}
 
@@ -1174,9 +1174,9 @@ single-unit patient at that level with no significant loss of balanced accuracy,
 learning rate. Capping the slices per patient was a poor substitute, because the cap needs far more noise for the same
 per-patient guarantee.
 
-The audits agreed with the accounting. Attacks and canaries exposed non-private models, found no leakage above chance
-in composition-matched attacks on the audited DP models, and showed that unclipped weight noise leaks without a
-guarantee. Under DP, explanations became less consistent across training runs even at the accuracy of non-private
+The audits agreed with the accounting. Attacks and canaries exposed non-private models, found at most 1.8\% of
+training images at 1\% FPR in composition-matched attacks on the audited DP models, slightly above chance only for
+patient-level DP outside Figshare, and showed that unclipped weight noise leaks without a guarantee. Under DP, explanations became less consistent across training runs even at the accuracy of non-private
 controls, so explanation stability should be reported next to accuracy. Splitting fixed data across more clients
 lowered private accuracy through the aggregated noise, and drift correction helped only without DP.
 
