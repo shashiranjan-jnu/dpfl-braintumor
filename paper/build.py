@@ -25,8 +25,9 @@ OUT = os.path.join(HERE, "submission")
 sys.path.insert(0, HERE)
 from references import REFS  # noqa: E402
 
-FIGS = {"Figure2": "fig1_privacy_utility", "Figure3": "fig4_h5_noise", "Figure4": "fig2_lira_roc",
-        "Figure5": "fig3_explanations", "Figure6": "fig6_gradcam_examples"}
+FIGS = {"Figure2": "p7_privacy_utility", "Figure3": "p7_slice_cap", "Figure4": "fig4_h5_noise",
+        "Figure5": "fig2_lira_roc", "Figure6": "p7_canary", "Figure7": "p7_explanations",
+        "Figure8": "fig3_explanations", "Figure9": "fig6_gradcam_examples"}
 TIKZ = {"Figure1": "framework"}
 ALG_WORDS = {"Require": "Input.", "Ensure": "Output.", "State": "", "For": "for", "EndFor": "end for",
              "If": "if", "ElsIf": "else if", "Else": "else", "EndIf": "end if"}
