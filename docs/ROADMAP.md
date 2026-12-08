@@ -594,7 +594,7 @@ Notebook 32 ran (D89): Step 7.7 complete.
 
 The v1 manuscript in paper/ is revised in place; every new number comes from manifest v2 or v2.1.
 
-- [~] Step 8.1 Phase 7 figures and selection epsilon (D91): scripts/phase7_figures.py, scripts/selection_epsilon.py, notebook 34 (CPU) freezes manifest v2.1
+- [x] Step 8.1 Phase 7 figures and selection epsilon (D91, D92): scripts/phase7_figures.py, scripts/selection_epsilon.py, notebook 34 (CPU) freezes manifest v2.1
 - [ ] Step 8.2 Rewrite Material and methods (screening, stem identity, lr selection and its epsilon, slice cap, canary audit, matched explanation controls)
 - [ ] Step 8.3 Rewrite Results on the 602-image primary set, then Discussion with the withdrawn v1 claim and the limitations
 - [ ] Step 8.4 Introduction, contributions, Conclusions, abstract, keywords and title, written last
