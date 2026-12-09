@@ -4,10 +4,30 @@ Titles, authors, volumes and pages were checked on 12 Oct 2026 against PubMed (e
 abstract page, Crossref (IEEE entries) or the publisher page. Entries added on 21 Oct 2026
 (ahmed2026, adnan2022, ziller2021, tayebi2024, pati2024 and the three datasets) were checked against PubMed,
 Crossref or DataCite the same day. build.py orders the list by first citation. padfield2012 and steinke2023 were added on 8 Dec 2026 and
-checked against the NeurIPS 2023 proceedings page and the IEEE TIP record (volume, issue, pages, DOI).
+checked against the NeurIPS 2023 proceedings page and the IEEE TIP record (volume, issue, pages, DOI). On 9 Dec 2026
+lioluwadare2026, koskela2020, doroshenko2022, deng2009, paszke2019 and holm1979 were added and checked against the
+authors' PDFs and the arXiv, PMLR, PoPETs, IEEE and NeurIPS records, and paul2026 gained its article number (PubMed
+PMID 42236849).
 LaTeX markup is allowed. Journal abbreviations follow the NLM catalogue.
 """
 REFS = {
+    "lioluwadare2026": "Li X, Oluwadare S. Duplicate- and patient-overlap leakage in brain MRI tumor classification: "
+                       "a multi-model evaluation. \\textit{arXiv}. Preprint posted online November 20, 2026. "
+                       "arXiv:2611.28161",
+    "koskela2020": "Koskela A, J\\\"{a}lk\\\"{o} J, Honkela A. Computing tight differential privacy guarantees using FFT. "
+                   "In: \\textit{Proceedings of the 23rd International Conference on Artificial Intelligence and "
+                   "Statistics}. PMLR; 2020;108:2560-2569.",
+    "doroshenko2022": "Doroshenko V, Ghazi B, Kamath P, Kumar R, Manurangsi P. Connect the dots: tighter discrete "
+                      "approximations of privacy loss distributions. \\textit{Proc Priv Enhancing Technol}. "
+                      "2022;2022(4):552-570. doi:10.56553/popets-2022-0122",
+    "deng2009": "Deng J, Dong W, Socher R, Li LJ, Li K, Fei-Fei L. ImageNet: a large-scale hierarchical image database. "
+                "In: \\textit{2009 IEEE Conference on Computer Vision and Pattern Recognition}. IEEE; 2009:248-255. "
+                "doi:10.1109/CVPR.2009.5206848",
+    "paszke2019": "Paszke A, Gross S, Massa F, et al. PyTorch: an imperative style, high-performance deep learning "
+                  "library. In: \\textit{Advances in Neural Information Processing Systems 32}. Curran Associates; "
+                  "2019:8024-8035.",
+    "holm1979": "Holm S. A simple sequentially rejective multiple test procedure. \\textit{Scand J Stat}. "
+                "1979;6(2):65-70.",
     "sheller2019": "Sheller MJ, Reina GA, Edwards B, Martin J, Bakas S. Multi-institutional deep learning modeling "
                    "without sharing patient data: a feasibility study on brain tumor segmentation. "
                    "\\textit{Brainlesion}. 2019;11383:92-104. doi:10.1007/978-3-030-11723-8\\_9",
@@ -26,7 +46,7 @@ REFS = {
                     "in non-IID data distributions. \\textit{J Imaging Inform Med}. 2025;38(6):3909-3927. "
                     "doi:10.1007/s10278-025-01484-9",
     "paul2026": "Paul M, Tiwari A, Barmashe B, Rai K, Panwar VS. Federated MobileNetV2 with ensemble meta-learning "
-                "for privacy-preserving brain tumor classification. \\textit{Sci Rep}. 2026;16(1). "
+                "for privacy-preserving brain tumor classification. \\textit{Sci Rep}. 2026;16(1):25401. "
                 "doi:10.1038/s41598-026-55847-5",
     "vangala2026": "Vangala BP, Guda S, Peddi L, Vangala N. Scores that hold, benchmarks that leak: measuring dataset "
                    "contamination in public brain-tumor MRI classification. \\textit{arXiv}. Preprint posted online "

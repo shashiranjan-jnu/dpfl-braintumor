@@ -156,8 +156,7 @@ present study does against expert tumour masks.
 
 For benchmark contamination, Vangala et al.\ found that 28.8\% of a widely used Kaggle test split has a near-twin in
 training.\cite{vangala2026} Checks in the stored orientation, including perceptual hashing, miss a copy flipped left to
-right, and Figshare identifiers that differ only in a trailing letter may denote one patient [CITATION NEEDED: Li and
-Oluwadare, arXiv:2611.28161, not yet verified]. The present study screens for flipped, rotated, shifted and
+right, and Figshare identifiers that differ only in a trailing letter may denote one patient.\cite{lioluwadare2026} The present study screens for flipped, rotated, shifted and
 contrast-altered copies and treats such identifiers as one patient.
 
 Taken together, no study found in this review has measured, for brain tumour MRI on data screened for copies and
@@ -230,7 +229,7 @@ $1/N$.
 
 Every client runs DP-SGD on its own data, so the guarantee holds against an honest-but-curious server, other clients
 and anyone who sees the released model. Client sizes and the validation split are treated as public, no secure
-aggregation\cite{li2026} is used, and a unit held by $m$ clients is protected by the composition of $m$ guarantees.
+aggregation or other cryptographic protection of the updates\cite{li2026} is used, and a unit held by $m$ clients is protected by the composition of $m$ guarantees.
 Client-level DP\cite{mcmahan2018} was not evaluated, because with three to 15 clients the noise needed to hide one
 client would dominate the aggregate. The audit adversary queries the logits of the released model, knows the training
 recipe and can train shadow models on the same population, and tries to decide whether an image or a patient was used
@@ -377,7 +376,7 @@ noise multiplier $\sigma$, optional slice cap $m$, learning rate $\eta_0$, momen
 For record-level and patient-sampling runs, $\sigma$ was calibrated so that R\'enyi DP accounting\cite{mironov2017} in
 Opacus\cite{yousefpour2021} gives the target $\varepsilon$ over $T\times S=1000$ steps, with record-level targets of 1, 3
 and 8, central patient-level targets of 3 to 64 and federated patient-level $\varepsilon=8$. Slice caps were calibrated
-with the privacy loss distribution (PLD) of $\min(J,m)$ [CITATION NEEDED: PLD accounting reference] to per-patient
+with the privacy loss distribution (PLD) of $\min(J,m)$\cite{koskela2020,doroshenko2022} to per-patient
 targets of 16 and 32. Each central configuration chose its learning rate among 0.02, 0.01, 0.003 and 0.001 by the lowest
 best validation loss at seed 0 and was rerun at seeds 1 to 5. By sequential composition the released model is then at
 most as private as five runs of the mechanism, so each result states the single-run $\varepsilon$ of the mechanism and
@@ -460,9 +459,9 @@ test images with masks
 The natural partition assigns each source to one client (2029, 351 and 230 training images), with strong label skew.
 Synthetic partitions split the same images into 10 clients uniformly or by a Dirichlet prior with $\alpha$ of 0.1, 0.5
 or 5.0,\cite{hsu2019} the $\alpha=0.5$ partition was also built with $K$ of 3, 5 and 15 clients, and a Dirichlet
-partition over units serves patient-level DP. The classifier is an ImageNet-pretrained ResNet-18\cite{he2016} with
+partition over units serves patient-level DP. The classifier is an ImageNet-pretrained\cite{deng2009} ResNet-18\cite{he2016} with
 frozen batch-normalisation statistics, so per-example clipping remains valid (Table~\ref{tab:setup}). Balanced accuracy
-is the primary utility metric. Training used PyTorch 2.11.0, Opacus 1.6.0 and \texttt{dp\_accounting} 0.6.0 on Kaggle
+is the primary utility metric. Training used PyTorch\cite{paszke2019} 2.11.0, Opacus 1.6.0 and \texttt{dp\_accounting} 0.6.0 on Kaggle
 machines with two NVIDIA T4 GPUs, and the 987 runs took [CHECK: total GPU hours of all 987 runs; 58.7 for the first
 608] GPU hours. All tables and figures were regenerated from stored run files and frozen with SHA-256 hashes.
 
@@ -493,7 +492,7 @@ Membership audits & 16 shadow models per target configuration, 100 canary patien
 
 \subsection{Statistical analysis}
 Results are means over seeds 1 to 5 with $t$-based 95\% confidence intervals. Two families fixed in advance were tested
-with Welch $t$-tests and Holm correction, namely every slice cap and record-level DP against patient sampling at
+with Welch $t$-tests and Holm correction,\cite{holm1979} namely every slice cap and record-level DP against patient sampling at
 per-patient $\varepsilon=32$, and patient sampling at $\varepsilon$ of 16, 32 and 64 against record-level
 $\varepsilon=8$. SCAFFOLD was compared with FedAvg by paired $t$-tests with Holm correction over 15 configurations, and
 the client-count effect is the least-squares slope of balanced accuracy on $\ln K$ over 20 runs. Explanation
