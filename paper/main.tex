@@ -209,6 +209,10 @@ Supplementary Sections S14 and S15 give the methodological detail and the second
 summarises.
 
 \section{Material and methods}\label{sec:methods}
+The methods follow the four stages of the study shown in Fig.~\ref{fig:framework}, namely benchmark curation with
+leakage screening, private central and federated training, the membership and canary audits, and the explanation audit.
+The threat model and the formal guarantee are stated first, because every later stage relies on them. The final two
+subsections give the experimental settings and the statistical conventions applied to all results.
 
 \subsection{Problem formulation and threat model}\label{sec:threat}
 Consider $K$ clients, where client $j$ holds a dataset $D_j$ of $n_j$ images grouped into $U_j$ units, and
@@ -234,8 +238,8 @@ in training. The code enforces clipping, noise, sampling and accounting, whereas
 the validation split and the grouping of SARTAJ and Br35H images rest on assumptions (Supplementary Section S14).
 
 \subsection{Evaluation framework}
-Fig.~\ref{fig:framework} shows the four stages of the study, namely curation and screening, private training, the
-leakage audit and the explanation audit.
+Fig.~\ref{fig:framework} summarises the inputs and outputs of each stage, from the curated images to the audited
+models and their explanations.
 
 \begin{figure}[htbp]
 \centering
@@ -498,8 +502,10 @@ one-sided tests (TOST) margin was 0.05. Membership rates were compared with the 
 over five targets.
 
 \section{Results}\label{sec:results}
-Unless stated otherwise, values refer to the 602 primary test images and give the mean over seeds 1 to 5 with its 95\%
-CI.
+The results follow the order of the study questions. The screened benchmark comes first, followed by the accuracy cost
+of each privacy unit, the comparison of patient sampling with slice caps, the per-patient guarantees, the effect of the
+number of federated clients, the membership and canary audits, and the explanations. Unless stated otherwise, values
+refer to the 602 primary test images and give the mean over seeds 1 to 5 with its 95\% CI.
 
 \subsection{Benchmark and leakage screening}
 Deduplication removed more than half of the labelled images (Table~\ref{tab:data}), and the NCC check found 66
@@ -731,6 +737,10 @@ the maps on one image per tumour class.
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
+The discussion interprets the results in the same order as the study questions. It considers what each guarantee
+protects for a patient, how federated training changes the cost of privacy, what the audits show and do not show, how
+privacy alters explanations and what the screening implies for published benchmarks, and it closes with the limitations
+of the evaluation.
 
 \subsection{Protection per patient}
 For slice-based MRI, the privacy unit decides more than the size of $\varepsilon$. Record-level DP at $\varepsilon=8$
