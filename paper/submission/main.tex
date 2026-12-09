@@ -128,7 +128,7 @@ sharing data matched those trained on pooled data.\cite{sheller2019,sheller2020,
 merged Figshare, SARTAJ and Br35H collections report accuracies from 94\% to 99.29\% with federated averaging
 (FedAvg),\cite{mcmahan2017} FedProx, SCAFFOLD or transfer learning, and some add Grad-CAM
 pictures.\cite{albalawi2024,mastoi2025,muntaqim2025,paul2026} None of these studies states a formal privacy guarantee
-or reports a check for duplicates across its splits, and none measures how the number of clients changes the cost of
+or checks its splits for duplicate image content, and none measures how the number of clients changes the cost of
 privacy.
 
 DP has been applied to medical imaging with dedicated DP-SGD libraries and accounting
@@ -497,7 +497,7 @@ per-patient $\varepsilon=32$, and patient sampling at $\varepsilon$ of 16, 32 an
 $\varepsilon=8$. SCAFFOLD was compared with FedAvg by paired $t$-tests with Holm correction over 15 configurations, and
 the client-count effect is the least-squares slope of balanced accuracy on $\ln K$ over 20 runs. Explanation
 differences carry bootstrap intervals over test persons (2000 resamples) with Holm-adjusted $p$-values, and the two
-one-sided tests (TOST) margin was 0.05. Membership rates were compared with the nominal level by one-sample $t$-tests
+one-sided tests (TOST)\cite{schuirmann1987} margin was 0.05. Membership rates were compared with the nominal level by one-sample $t$-tests
 over five targets.
 
 \section{Results}\label{sec:results}

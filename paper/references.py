@@ -7,10 +7,13 @@ Crossref or DataCite the same day. build.py orders the list by first citation. p
 checked against the NeurIPS 2023 proceedings page and the IEEE TIP record (volume, issue, pages, DOI). On 9 Dec 2026
 lioluwadare2026, koskela2020, doroshenko2022, deng2009, paszke2019 and holm1979 were added and checked against the
 authors' PDFs and the arXiv, PMLR, PoPETs, IEEE and NeurIPS records, and paul2026 gained its article number (PubMed
-PMID 42236849).
+PMID 42236849). schuirmann1987 was added the same day from the Springer record (volume 15, issue 6, pages 657-680).
 LaTeX markup is allowed. Journal abbreviations follow the NLM catalogue.
 """
 REFS = {
+    "schuirmann1987": "Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for "
+                      "assessing the equivalence of average bioavailability. \\textit{J Pharmacokinet Biopharm}. "
+                      "1987;15(6):657-680. doi:10.1007/BF01068419",
     "lioluwadare2026": "Li X, Oluwadare S. Duplicate- and patient-overlap leakage in brain MRI tumor classification: "
                        "a multi-model evaluation. \\textit{arXiv}. Preprint posted online November 20, 2026. "
                        "arXiv:2611.28161",
