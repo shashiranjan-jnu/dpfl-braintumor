@@ -166,24 +166,41 @@ and matched per-patient guarantees, its dependence on the number of federated cl
 effect on explanations at equal accuracy.
 
 \subsection{Contributions}
-The study combines established methods, and its five contributions lie in how these are adapted, combined and
-controlled for brain tumour MRI.
+The contributions of this work are as follows.
 \begin{enumerate}
-\item \textbf{A screened, patient-aware evaluation set.} A five-level copy screen with per-image false-match
-calibration and the grouping of Figshare identifier stems into patients remove 211 test images and define a 602-image
-primary test set, with the screen and its image lists released.
-\item \textbf{Patient-level against record-level DP and slice caps.} With the learning rate selected for every private
-configuration and its privacy cost accounted, patient-level DP at $\varepsilon=32$ reaches the balanced accuracy of
-record-level DP at $\varepsilon=8$ (0.792 against 0.757), whose guarantee gives the median patient a per-patient
-$\varepsilon$ of 250.70, while slice caps at equal per-patient $\varepsilon$ lose 0.125 to 0.210.
-\item \textbf{Private federated training across client counts.} DP at $\varepsilon=8$ costs FedAvg 0.071 on the
-natural partition, and under DP, accuracy falls as the same data are spread over more clients, by $-0.146$ per unit of
-$\ln K$, as the aggregated noise predicts. Drift correction does not offset the loss.
-\item \textbf{Membership audits of central and federated models.} Composition-matched likelihood-ratio attacks and a
-one-run canary audit show leakage without DP, at most 1.8\% of training images found at 1\% FPR under the audited DP
-settings, and measurable leakage from an unclipped weight-noise mechanism used in prior work.
-\item \textbf{An accuracy-matched test of explanations under privacy.} Against non-private controls of equal accuracy,
-DP lowers Grad-CAM consistency across seeds in all 16 comparisons and mask IoU in 15.
+\item \textbf{A screened, patient-aware benchmark for brain tumour MRI classification.} Three public collections are
+combined, preprocessed and deduplicated. A five-level screen for exact, preprocessed, rotated, geometrically altered and
+contrast-altered copies is applied, calibrated per image to a fixed false-match rate, and Figshare identifier stems are
+grouped into patients. Together these define a primary test set free of detected copies and of patients shared with
+training.
+\item \textbf{A controlled comparison of privacy units for slice-based MRI in central and federated training.}
+Record-level DP-SGD, patient-level DP with whole-patient sampling and per-patient slice caps are implemented at the
+client and compared at matched per-patient guarantees. The learning rate is selected for every private configuration,
+and the privacy cost of that selection is included in the reported guarantee. Training runs centrally and with
+federated averaging across natural and Dirichlet partitions of 3 to 15 clients, with FedProx and SCAFFOLD as drift
+corrections.
+\item \textbf{Empirical privacy audits at image and patient level.} Likelihood-ratio membership attacks with shadow
+models, matched non-members and patient-level scoring are combined with a one-run canary audit using synthetic patients.
+They are applied to central and federated models and to an unclipped weight-noise mechanism from prior work.
+\item \textbf{An accuracy-matched evaluation of explanations under privacy.} Grad-CAM maps are scored against expert
+tumour masks and for consistency across training seeds. Each private model is compared with non-private controls of the
+same validation accuracy, so that the effect of privacy is separated from the effect of lower accuracy.
+\item \textbf{Evidence that patient-level privacy is practical for brain tumour MRI.}
+\begin{itemize}
+\item \textit{Leakage removed from the benchmark.} Screening removed 211 test images that either had a copy in another
+split or came from a patient shared with training, which left a 602-image primary test set. Re-scored on that set, the
+earlier results changed by at most 0.028, and their ranking stayed the same.
+\item \textit{Accuracy at equal or stronger per-patient protection.} Patient-level DP at $\varepsilon=32$ reaches the
+balanced accuracy of record-level DP at $\varepsilon=8$ (0.792 against 0.757), whose guarantee leaves the median patient
+with a per-patient $\varepsilon$ of 250.70. Slice caps lose 0.125 to 0.210 at equal per-patient $\varepsilon$.
+\item \textit{Federated cost.} Under DP, federated accuracy falls as the same data are spread over more clients
+($-0.146$ per unit of $\ln K$ at $\varepsilon=8$), and drift correction does not offset this.
+\item \textit{Audits.} Composition-matched attacks find at most 1.8\% of training images at 1\% FPR under the audited DP
+settings, against 9.1\% without DP.
+\item \textit{Explanations.} At equal validation accuracy, DP lowers Grad-CAM consistency across training seeds in all
+16 comparisons, by 0.058 to 0.282 (Holm $p<0.001$), and lowers mask IoU in 15 of 16. Within a per-patient budget of 32,
+patient-level DP at $\varepsilon=32$ is the only Pareto-optimal setting for accuracy, IoU and consistency together.
+\end{itemize}
 \end{enumerate}
 
 Section~\ref{sec:methods} describes the methods, Section~\ref{sec:results} reports the results,
