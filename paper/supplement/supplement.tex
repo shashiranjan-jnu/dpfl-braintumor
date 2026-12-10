@@ -621,9 +621,12 @@ The five-level screen found further copies. At a per-image false-match rate of 0
 0.115 at L4, so the screen is reliable for exact, preprocessed and rotated or reflected copies and finds only a minority
 of geometrically or photometrically altered ones (Table S22). The shortlist accounted for part of this loss, since it retained
 0.908 of the L3 copies and 0.634 of the L4 copies. Up to L1, L2, L3 and L4, the screen matched 19, 69, 70 and 72 test
-images to another split, and the 72 include all 66 images of the NCC check. [CHECK: the authors' visual check of the
-48 new matches, reported as almost all true copies with two to three uncertain Br35H pairs and one uncertain Figshare
-pair.]
+images to another split, and 65 of the 72 are among the 66 images of the NCC check. The remaining NCC image
+(\texttt{br35h:no/no300.jpg}) matched a flipped training image at NCC 0.9525, and its L2 score of 0.9525 is below the
+threshold of 0.9572, so it stays in the primary set. The authors inspected the 48 validation and test images matched
+only by the new screen. Of these, 47 are copies of an image in another split (Br35H and SARTAJ re-renderings, mirrored
+copies and cross-source SARTAJ copies), and one, a Figshare glioma test image matched at L1 0.946, is a neighbouring
+slice of a similar lesion. The 7 test images among the 48 are excluded from the primary set.
 
 The 233 Figshare identifiers fell into 209 stems, of which 18 held several identifiers and 9 crossed splits, placing
 141 test and 100 validation images in a stem that also occurs elsewhere. At the final thresholds, same-stem image pairs matched at 0.61\% at

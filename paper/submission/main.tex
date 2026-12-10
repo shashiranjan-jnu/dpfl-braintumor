@@ -510,8 +510,10 @@ refer to the 602 primary test images and give the mean over seeds 1 to 5 with it
 Deduplication removed more than half of the labelled images (Table~\ref{tab:data}), and the NCC check found 66
 contaminated test images, 60 of them Br35H no-tumour images. At a per-image false-match rate of 0.1\%, the five-level
 screen recalled 1.000 of synthetic copies at L0 to L2 but only 0.311 at L3 and 0.115 at L4, and it matched 72 test
-images to another split, including all 66 of the NCC check (Supplementary Table S22). [CHECK: the authors' visual check
-of the 48 new matches.] The 233 Figshare identifiers fell into 209 stems, 9 of which crossed splits and placed 141 test
+images to another split, 65 of them among the 66 of the NCC check (Supplementary Table S22). The remaining NCC image
+scored 0.9525 at L2, below the threshold of 0.9572, and stays in the primary set. Visual inspection of the 48
+validation and test images matched only by the new screen found 47 copies and one neighbouring slice of a similar
+glioma. The 233 Figshare identifiers fell into 209 stems, 9 of which crossed splits and placed 141 test
 images in a stem shared with training. Same-stem pairs matched at 0.61\% at L1 and 0.20\% at L3 and L4, against
 0.009\% and 0.018\% for pairs from different stems. Removing the 211 distinct images left the primary set of
 $813-211=602$, with only 4 Br35H images. Rescoring the stored models on this set changed their balanced accuracy by
