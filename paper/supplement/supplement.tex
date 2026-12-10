@@ -578,8 +578,9 @@ trained.
 
 All models were trained in PyTorch 2.11.0 with CUDA 12.8 and per-example gradients from \texttt{torch.func}, with the
 R\'enyi accountant of Opacus 1.6.0 and the PLD accountant of \texttt{dp\_accounting} 0.6.0, on Kaggle machines with two
-NVIDIA T4 GPUs. The 987 runs of the study took [CHECK: total GPU hours of all 987 runs; 58.7 for the first 608]
-GPU hours. Each run is identified by a hash of its resolved configuration, and all tables and figures were
+NVIDIA T4 GPUs. Training the 938 distinct runs of the study took 174.1 GPU hours, the sum of the per-run training times
+(some runs serve more than one analysis, so the experiment grids list 987 entries). The time for screening, audit
+scoring of saved models and analysis is not included. Each run is identified by a hash of its resolved configuration, and all tables and figures were
 regenerated on Kaggle from the stored run files and frozen with SHA-256 hashes before writing.
 
 \subsection*{Statistical analysis}

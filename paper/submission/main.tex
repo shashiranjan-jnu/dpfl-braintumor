@@ -462,8 +462,7 @@ or 5.0,\cite{hsu2019} the $\alpha=0.5$ partition was also built with $K$ of 3, 5
 partition over units serves patient-level DP. The classifier is an ImageNet-pretrained\cite{deng2009} ResNet-18\cite{he2016} with
 frozen batch-normalisation statistics, so per-example clipping remains valid (Table~\ref{tab:setup}). Balanced accuracy
 is the primary utility metric. Training used PyTorch\cite{paszke2019} 2.11.0, Opacus 1.6.0 and \texttt{dp\_accounting} 0.6.0 on Kaggle
-machines with two NVIDIA T4 GPUs, and the 987 runs took [CHECK: total GPU hours of all 987 runs; 58.7 for the first
-608] GPU hours. All tables and figures were regenerated from stored run files and frozen with SHA-256 hashes.
+machines with two NVIDIA T4 GPUs, and training the 938 distinct runs took 174.1 GPU hours. All tables and figures were regenerated from stored run files and frozen with SHA-256 hashes.
 
 \begin{table}[htbp]
 \caption{Training and audit settings.}\label{tab:setup}
