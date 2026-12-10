@@ -446,12 +446,13 @@ def s_primary_all() -> str:
 def s_class_primary() -> str:
     d = pd.read_csv(os.path.join(T, "week23_primary_class.csv"))
     cols = ["sens_glioma", "sens_meningioma", "sens_notumor", "sens_pituitary", "tumour_missed", "bal_acc"]
-    rows = [["selected" if r["source"].startswith("tuned") else "0.02 (base grid)",
+    rows = [["selected" if r["source"].startswith("tuned") else "base grid",
              arm(r["regime"].replace("Central, ", "C, ").replace("FedAvg natural, ", "FA, ").replace("FedAvg, ", "FA, "))]
             + [ci(r, c) for c in cols] for _, r in d.iterrows()]
     return table("tab:s_class_primary", "Per-class sensitivity on the primary test set, mean (95\\% CI) over five seeds.",
-                 ["lr", "Setting", "Glioma", "Meningioma", "No tumour", "Pituitary", "Missed", "Bal. acc."], rows,
-                 align="llrrrrrr", resize=True, note="C, central. FA, FedAvg on the natural partition. Primary test images "
+                 ["Rate", "Setting", "Glioma", "Meningioma", "No tumour", "Pituitary", "Missed", "Bal. acc."], rows,
+                 align="llrrrrrr", resize=True, note="C, central. FA, FedAvg on the natural partition. Base grid, central rate 0.02 and the selected federated "
+                 "rate. Primary test images "
                  "per class are 151 glioma, 187 meningioma, 56 no tumour and 208 pituitary. Intervals are not truncated "
                  "to $[0, 1]$.")
 
@@ -473,7 +474,7 @@ def s_selection() -> str:
 
 def s_tuned() -> str:
     d = pd.read_csv(os.path.join(T, "week18_tuned.csv"))
-    rows = [[arm(r["arm"]), "selected" if r["which"] == "selected" else "0.02 (base grid)", f"{r['lr']:g}",
+    rows = [[arm(r["arm"]), "selected" if r["which"] == "selected" else "base grid", f"{r['lr']:g}",
              f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})", ci(r, "clean_L4"), ci(r, "v1_clean"),
              f3(r["patient_epsilon_worst"])] for _, r in d.iterrows()]
     return table("tab:s_tuned", "Central configurations at the selected and the fixed learning rate of 0.02 on the "
