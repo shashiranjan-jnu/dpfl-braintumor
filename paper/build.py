@@ -346,7 +346,7 @@ def em_package(tex: str):
     tp = (TITLE_PAGE.replace("TITLE", title).replace("AUTHORS", ", ".join(f"{n}\\textsuperscript{{a}}" for n in names))
           .replace("CORRMAIL", emails[names.index(corr)].replace("_", "\\_")).replace("CORR", corr).replace("AFFIL", affil)
           .replace("EMAILS", ", ".join(f"{e.replace('_', chr(92) + '_')} ({n})" for n, e in zip(names, emails))))
-    eth = ETHICS.replace("TITLE", title).replace("BODY", section_text(tex, "Ethic statement"))
+    eth = ETHICS.replace("TITLE", title).replace("BODY", section_text(tex, "Ethics statement"))
     for name, src in (("title_page", tp), ("ethical_statement", eth)):
         open(os.path.join(em, f"{name}.tex"), "w").write(src)
         run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", f"{name}.tex"], em)
@@ -407,7 +407,7 @@ def main():
         tikz_pdf(src, os.path.join(OUT, "figures"), new)
     tikz_pdf("graphical_abstract", OUT, "graphical_abstract")
     shutil.copy(os.path.join(OUT, "graphical_abstract.pdf"), os.path.join(OUT, "figures", "graphical_abstract.pdf"))
-    hl = [re.sub(r"\$\\varepsilon\s*=\s*(\d+)\$", r"ε = \1", h.strip()).replace("$\\varepsilon$", "ε")
+    hl = [re.sub(r"\$\\varepsilon\s*=\s*(\d+)\$", r"ε = \1", h.strip()).replace("$\\varepsilon$", "ε").replace("\\%", "%")
           for h in env_body(tex, "highlights").split("\\item") if h.strip()]
     too_long = [h for h in hl if len(h) > 85]
     if too_long or not 3 <= len(hl) <= 5:
