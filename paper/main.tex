@@ -204,7 +204,7 @@ patient-level DP at $\varepsilon=32$ is the only Pareto-optimal setting for accu
 
 Section~\ref{sec:methods} describes the methods, Section~\ref{sec:results} reports the results,
 Section~\ref{sec:discussion} interprets them with their limitations, and Section~\ref{sec:conclusions} concludes.
-Supplementary Sections S14 and S15 give the methodological detail and the secondary analyses that the main text
+Supplementary Sections S13 and S14 give the methodological detail and the secondary analyses that the main text
 summarises.
 
 \section{Material and methods}\label{sec:methods}
@@ -234,7 +234,7 @@ Client-level DP\cite{mcmahan2018} was not evaluated, because with three to 15 cl
 client would dominate the aggregate. The audit adversary queries the logits of the released model, knows the training
 recipe and can train shadow models on the same population, and tries to decide whether an image or a patient was used
 in training. The code enforces clipping, noise, sampling and accounting, whereas patient identity, the public status of
-the validation split and the grouping of SARTAJ and Br35H images rest on assumptions (Supplementary Section S14).
+the validation split and the grouping of SARTAJ and Br35H images rest on assumptions (Supplementary Section S13).
 
 \subsection{Evaluation framework}
 Fig.~\ref{fig:framework} summarises the inputs and outputs of each stage, from the curated images to the audited
@@ -344,7 +344,7 @@ s_{\mathrm{agg}} = \frac{\sigma C \sqrt{K}}{qN}.
 Algorithm~\ref{alg:train} lists one training run. FedProx\cite{li2020} and size-weighted SCAFFOLD\cite{karimireddy2020}
 served as drift corrections, and the mechanism of the closest prior work\cite{gupta2026} was reproduced by adding
 unclipped noise $\mathcal{N}(0,s^2)$ to client weights, with the published $s=0.5$ and a utility-matched $s=0.003$
-(Supplementary Section S14).
+(Supplementary Section S13).
 
 \begin{algorithm}[!t]
 \caption{Federated training with client-side DP-SGD}\label{alg:train}
@@ -436,7 +436,7 @@ each DP configuration was compared with non-private controls of the same validat
 persons, on the 504 Figshare test tumour images with masks in the primary set. Matches more than 0.01 away were flagged.
 Grad-CAM++,\cite{chattopadhay2018} Integrated Gradients,\cite{sundararajan2017} faithfulness
 curves,\cite{petsiuk2018} randomisation and border tests of the earlier analysis are described in Supplementary Section
-S14.
+S13.
 
 \begin{algorithm}[!t]
 \caption{Explanation comparison against accuracy-matched controls}\label{alg:xai}
@@ -509,14 +509,14 @@ refer to the 602 primary test images and give the mean over seeds 1 to 5 with it
 Deduplication removed more than half of the labelled images (Table~\ref{tab:data}), and the NCC check found 66
 contaminated test images, 60 of them Br35H no-tumour images. At a per-image false-match rate of 0.1\%, the five-level
 screen recalled 1.000 of synthetic copies at L0 to L2 but only 0.311 at L3 and 0.115 at L4, and it matched 72 test
-images to another split, 65 of them among the 66 of the NCC check (Supplementary Table S22). The remaining NCC image
+images to another split, 65 of them among the 66 of the NCC check (Supplementary Table S17). The remaining NCC image
 scored 0.9525 at L2, below the threshold of 0.9572, and stays in the primary set. Visual inspection of the 48
 validation and test images matched only by the new screen found 47 copies and one neighbouring slice of a similar
 glioma. The 233 Figshare identifiers fell into 209 stems, 9 of which crossed splits and placed 141 test
 images in a stem shared with training. Same-stem pairs matched at 0.61\% at L1 and 0.20\% at L3 and L4, against
 0.009\% and 0.018\% for pairs from different stems. Removing the 211 distinct images left the primary set of
 $813-211=602$, with only 4 Br35H images. Rescoring the stored models on this set changed their balanced accuracy by
-$-0.028$ to $+0.001$ against the clean set, without changing their order (Supplementary Table S23).
+$-0.028$ to $+0.001$ against the clean set, without changing their order (Supplementary Table S18).
 
 \subsection{Accuracy cost of record-level and patient-level DP}
 Table~\ref{tab:utility} and Fig.~\ref{fig:utility} show the cost of each guarantee after learning-rate selection.
@@ -562,7 +562,7 @@ Table~\ref{tab:class} shows where the cost fell. At record-level $\varepsilon=8$
 to 0.544 and no-tumour sensitivity from 0.911 to 0.679, whereas the share of tumours predicted as no tumour stayed
 between 0.013 and 0.038 under record-level DP and FedAvg. Patient-level DP missed more tumours, 0.057 at
 $\varepsilon=32$ and 0.068 at $\varepsilon=16$. The primary set holds 151 glioma, 187 meningioma, 56 no-tumour and 208
-pituitary images, and Supplementary Table S24 gives the intervals.
+pituitary images, and Supplementary Table S19 gives the intervals.
 
 \begin{table}[htbp]
 \caption{Sensitivity per class on the primary test set at the selected learning rates, mean over five seeds. Missed, share of tumour images predicted as no tumour.}\label{tab:class}
@@ -588,7 +588,7 @@ FedAvg & No DP & 0.796 & 0.801 & 0.675 & 0.981 & 0.013\\
 \subsection{Patient sampling against slice caps}
 At per-patient $\varepsilon=32$ (Fig.~\ref{fig:slicecap}), patient sampling reached 0.784, whereas caps of 1, 2, 4 and 8
 slices reached 0.632, 0.659, 0.597 and 0.575, and record-level DP calibrated to the same target 0.577. Every difference
-from patient sampling ($-0.125$ to $-0.210$) had Holm $p\le0.0008$ (Supplementary Table S29). The caps need $\sigma$ of
+from patient sampling ($-0.125$ to $-0.210$) had Holm $p\le0.0008$ (Supplementary Table S24). The caps need $\sigma$ of
 6.260 to 20.813 against 0.922 for patient sampling, because a capped unit can still contribute up to $m$ clipped
 gradients per step.
 
@@ -609,7 +609,7 @@ patient, and group privacy\cite{dwork2014} gives the median patient of $k=13$ sl
 $13e^{96}\times10^{-5}\approx6\times10^{37}$. Composing the four learning-rate candidates with the released run
 multiplied every guarantee by $2.41$ to $3.29$, for example $21.20/7.96=2.66$ for record-level $\varepsilon=8$ and
 $89.90/29.57=3.04$ per patient for patient sampling at $\varepsilon=32$, without reversing the comparison between
-mechanisms (Supplementary Table S27). Over the two federated candidates, federated $\varepsilon=8$ became 11.98.
+mechanisms (Supplementary Table S22). Over the two federated candidates, federated $\varepsilon=8$ became 11.98.
 
 \begin{table}[htbp]
 \caption{Per-patient guarantees of central training ($\delta=10^{-5}$), with identifier stems as patients. Single unit and multi-unit give the largest value among patients with one or several units, $\varepsilon_{\mathrm{p}}$ is the per-patient target, and five runs includes learning-rate selection (per image for record level).}\label{tab:patienteps}
@@ -635,7 +635,7 @@ DP but not without it. The slope per unit of $\ln K$ was $-0.088$ at $\varepsilo
 0.515 with 15) and $-0.146$ at $\varepsilon=8$ with rate 0.01 (0.754 to 0.515), both $p<0.001$, against $+0.009$
 ($p=0.136$) without DP. With the rate of 0.003 selected for 10 clients, the slope at $\varepsilon=8$ was $-0.014$
 ($p=0.377$). Label skew mattered less, since at $K=10$ and $\varepsilon=3$ the four partitions reached 0.572 to 0.581
-(Supplementary Table S30).
+(Supplementary Table S25).
 
 \begin{figure}[htbp]
 \centering
@@ -647,7 +647,7 @@ DP but not without it. The slope per unit of $\ln K$ was $-0.088$ at $\varepsilo
 Neither drift correction recovered the utility lost to DP. FedProx changed the seed-0 validation loss of FedAvg by at
 most 0.0098 for $\mu$ of 0.01 and 0.1, and size-weighted SCAFFOLD differed from FedAvg only on the natural partition
 without DP (0.849 against 0.813, Holm $p=0.007$), with every adjusted $p$ under DP at least 0.148 (Supplementary
-Table S31).
+Table S26).
 
 \subsection{Membership inference}
 Table~\ref{tab:lira} and Fig.~\ref{fig:lira} show that, without DP, LiRA found 11.4\% of training images at 1\% FPR
@@ -655,7 +655,7 @@ Table~\ref{tab:lira} and Fig.~\ref{fig:lira} show that, without DP, LiRA found 1
 TPR was 0.013 to 0.024, but the non-members differ from the members, with Br35H at 0.7\% against 8.8\% and no-tumour
 images at 9.3\% against 16.6\%. With matched non-members, the TPR was 0.006 to 0.013, none significantly above 0.010
 ($p\ge0.184$). Diverged models at chance reached 0.035 pooled, so rates of a few percent can arise without a usable
-classifier. Values at 0.1\% FPR lie below the resolution of $1/602$ (Supplementary Table S32).
+classifier. Values at 0.1\% FPR lie below the resolution of $1/602$ (Supplementary Table S27).
 
 \begin{table}[htbp]
 \caption{Online LiRA against FedAvg on the natural partition, mean (95\% CI) over five targets. TPR at 1\% FPR with all, composition-matched and Figshare-only non-members. Bal.\ acc., balanced accuracy.}\label{tab:lira}
@@ -693,11 +693,11 @@ above FedAvg at $\varepsilon=8$, yet the attack found 4.7\% of training images a
 0.761. Against central patient-level DP at $\varepsilon=16$, the patient AUC was 0.492 ($p=0.62$), and the image-level
 TPR was 0.018 both pooled and matched ($p=0.014$), whereas the Figshare-only TPR was 0.011 ($p=0.75$ matched), so the
 excess came from SARTAJ and Br35H images. Against the slice cap $m=2$, the matched TPR was 0.012 ($p=0.62$)
-(Supplementary Table S33).
+(Supplementary Table S28).
 
 Fig.~\ref{fig:canary} shows the canary audit. Without DP, 96 of 100 guesses were correct, a lower bound of
 $\varepsilon\ge2.32$. Record-level $\varepsilon=8$ gave 65 correct guesses and a bound of 0.26, patient-level
-$\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and 0.70 (Supplementary Table S34).
+$\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and 0.70 (Supplementary Table S29).
 
 \begin{figure}[htbp]
 \centering
@@ -713,9 +713,9 @@ top-15\% IoU was lower in 15 and significantly lower in 12, by at most 0.028 (pa
 IoU stayed at most 0.065 under DP, because the masks cover a small part of the image. Seven of the 16 matches missed the
 tolerance of 0.01, by up to 0.086, every IoU difference fell within the equivalence margin of 0.05, which is too wide to
 be informative for this metric, and averaging the maps of the last releases changed IoU by at most 0.006
-(Supplementary Tables S35 and S36). Within a per-patient budget of 32, patient-level $\varepsilon=32$ was the only
+(Supplementary Tables S30 and S31). Within a per-patient budget of 32, patient-level $\varepsilon=32$ was the only
 Pareto-optimal configuration (0.790, IoU 0.052, consistency 0.388), and no configuration had a per-patient
-$\varepsilon$ of 8 or less (Supplementary Table S37).
+$\varepsilon$ of 8 or less (Supplementary Table S32).
 
 \begin{figure}[htbp]
 \centering
@@ -725,7 +725,7 @@ $\varepsilon$ of 8 or less (Supplementary Table S37).
 \end{figure}
 
 Across all 31 configurations of the earlier analysis, consistency and IoU tracked balanced accuracy ($r=0.829$ and
-0.904), and $\sigma$ added no explanatory power once accuracy was known (Supplementary Section S15). Grad-CAM remained
+0.904), and $\sigma$ added no explanatory power once accuracy was known (Supplementary Section S14). Grad-CAM remained
 above chance but imprecise, with a pointing-game hit rate of 0.171 without DP, and Fig.~\ref{fig:examples} illustrates
 the maps on one image per tumour class.
 
@@ -770,7 +770,7 @@ large sites lose least, and that a learning rate tuned for one client count can 
 of 0.003 did. Drift correction did not recover utility under DP, and SCAFFOLD helped only without DP on the most skewed
 partition, consistent with noise rather than client drift dominating the error of private training. Its control
 variates must be averaged with the size weights of the model, or the correction fails on unequal clients
-(Supplementary Section S15).
+(Supplementary Section S14).
 
 \subsection{Audits}
 The audits agree with the accounting without testing its tightness. Without DP, attacks flagged 11.4\% of training
@@ -797,7 +797,7 @@ it.
 Leakage in the public compilation went beyond exact duplicates, and screening for altered copies and shared patients
 removed 211 test images. Recall was low for geometric and photometric copies, so the primary set may still contain
 altered copies, and source was decodable from images of one class even by a random network (Supplementary Section
-S15). Headline accuracy on merged collections therefore partly measures the source,\cite{vangala2026} and accuracies
+S14). Headline accuracy on merged collections therefore partly measures the source,\cite{vangala2026} and accuracies
 reported on these collections\cite{albalawi2024,mastoi2025,muntaqim2025,paul2026} should not be read as clinical
 performance.
 
