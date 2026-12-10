@@ -437,8 +437,8 @@ def s_primary_all() -> str:
              f"{r['primary_minus_clean']:+.3f}"]
             for _, r in d.iterrows() for d_mode in [r["mode"]]]
     rows.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
-    return table("tab:s_primary_all", "Balanced accuracy of every configuration of the fixed-rate analysis on the "
-                 "clean and the primary test set, mean over seeds 1 to 5, with the 95\\% CI on the primary set.",
+    return table("tab:s_primary_all", "Balanced accuracy of every base-grid configuration on the clean and the primary "
+                 "test set, mean over seeds 1 to 5, with the 95\\% CI on the primary set.",
                  ["Mode", "Partition", "Algorithm", "Regime", "lr", "$n$", "Clean (747)", "Primary (602)",
                   "Change"], rows, align="lllllrrrr", long=True)
 
@@ -446,7 +446,7 @@ def s_primary_all() -> str:
 def s_class_primary() -> str:
     d = pd.read_csv(os.path.join(T, "week23_primary_class.csv"))
     cols = ["sens_glioma", "sens_meningioma", "sens_notumor", "sens_pituitary", "tumour_missed", "bal_acc"]
-    rows = [["selected" if r["source"].startswith("tuned") else "0.02 (fixed)",
+    rows = [["selected" if r["source"].startswith("tuned") else "0.02 (base grid)",
              arm(r["regime"].replace("Central, ", "C, ").replace("FedAvg natural, ", "FA, ").replace("FedAvg, ", "FA, "))]
             + [ci(r, c) for c in cols] for _, r in d.iterrows()]
     return table("tab:s_class_primary", "Per-class sensitivity on the primary test set, mean (95\\% CI) over five seeds.",
@@ -473,7 +473,7 @@ def s_selection() -> str:
 
 def s_tuned() -> str:
     d = pd.read_csv(os.path.join(T, "week18_tuned.csv"))
-    rows = [[arm(r["arm"]), "selected" if r["which"] == "selected" else "0.02 (fixed)", f"{r['lr']:g}",
+    rows = [[arm(r["arm"]), "selected" if r["which"] == "selected" else "0.02 (base grid)", f"{r['lr']:g}",
              f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})", ci(r, "clean_L4"), ci(r, "v1_clean"),
              f3(r["patient_epsilon_worst"])] for _, r in d.iterrows()]
     return table("tab:s_tuned", "Central configurations at the selected and the fixed learning rate of 0.02 on the "
@@ -641,7 +641,7 @@ def s_xai_primary() -> str:
     rows = [[r["mode"], scen(r["scenario"]), regime(r["regime"]), r["n_seeds"], f3(r["pointing"]), f3(r["iou15"]),
              f"{r['energy']:.4f}", f"{r['mask_area']:.4f}", f3(r["consistency"]), f3(r["primary.bal_acc"])]
             for _, r in d.iterrows()]
-    return table("tab:s_xai_primary", "Explanation analysis of the fixed-rate configurations on correctly classified primary "
+    return table("tab:s_xai_primary", "Explanation analysis of the base-grid configurations on correctly classified primary "
                  "Figshare test images, mean over seeds.",
                  ["Mode", "Partition", "Regime", "$n$", "Pointing", "IoU", "Mass in mask", "Mask area", "Consistency",
                   "Bal.\\ acc."], rows, align="lllrrrrrrr", long=True)
