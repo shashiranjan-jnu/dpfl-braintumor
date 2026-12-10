@@ -1,29 +1,29 @@
 \begin{table}[H]
 \centering\footnotesize
-\caption{Central configurations at the selected and the earlier learning rate on the three test sets, mean (95\% CI) over seeds 1 to 5.}\label{tab:s_tuned}
+\caption{Central configurations at the selected and the fixed learning rate of 0.02 on the three test sets, mean (95\% CI) over seeds 1 to 5.}\label{tab:s_tuned}
 \resizebox{\textwidth}{!}{\begin{tabular}{lllrrrr}
 \toprule
 Configuration & Rate & lr & Primary (602) & Screened to L4 (741) & Clean (747) & Per-patient $\varepsilon$ \\
 \midrule
 patient sampling, clip only & selected & 0.02 & 0.843 (0.827, 0.860) & 0.871 (0.853, 0.889) & 0.872 (0.852, 0.891) & -- \\
 record level, clip only & selected & 0.01 & 0.783 (0.742, 0.825) & 0.806 (0.765, 0.848) & 0.809 (0.770, 0.848) & -- \\
-record level, clip only & 0.02 (earlier) & 0.02 & 0.817 (0.786, 0.848) & 0.843 (0.815, 0.872) & 0.845 (0.818, 0.871) & -- \\
+record level, clip only & 0.02 (base grid) & 0.02 & 0.817 (0.786, 0.848) & 0.843 (0.815, 0.872) & 0.845 (0.818, 0.871) & -- \\
 record level, $\varepsilon=1$ & selected & 0.003 & 0.621 (0.569, 0.673) & 0.636 (0.581, 0.690) & 0.639 (0.584, 0.693) & -- \\
-record level, $\varepsilon=1$ & 0.02 (earlier) & 0.02 & 0.324 (0.264, 0.384) & 0.326 (0.269, 0.382) & 0.326 (0.272, 0.379) & -- \\
+record level, $\varepsilon=1$ & 0.02 (base grid) & 0.02 & 0.324 (0.264, 0.384) & 0.326 (0.269, 0.382) & 0.326 (0.272, 0.379) & -- \\
 patient sampling, $\varepsilon=16$ & selected & 0.01 & 0.743 (0.673, 0.814) & 0.767 (0.695, 0.839) & 0.766 (0.693, 0.839) & -- \\
-patient sampling, $\varepsilon=16$ & 0.02 (earlier) & 0.02 & 0.558 (0.527, 0.588) & 0.564 (0.541, 0.587) & 0.565 (0.543, 0.588) & -- \\
+patient sampling, $\varepsilon=16$ & 0.02 (base grid) & 0.02 & 0.558 (0.527, 0.588) & 0.564 (0.541, 0.587) & 0.565 (0.543, 0.588) & -- \\
 patient sampling, $\varepsilon=3$ & selected & 0.003 & 0.473 (0.436, 0.510) & 0.480 (0.438, 0.523) & 0.481 (0.440, 0.522) & -- \\
-patient sampling, $\varepsilon=3$ & 0.02 (earlier) & 0.02 & 0.251 (0.249, 0.252) & 0.251 (0.249, 0.252) & 0.251 (0.248, 0.253) & -- \\
+patient sampling, $\varepsilon=3$ & 0.02 (base grid) & 0.02 & 0.251 (0.249, 0.252) & 0.251 (0.249, 0.252) & 0.251 (0.248, 0.253) & -- \\
 record level, $\varepsilon=3$ & selected & 0.01 & 0.727 (0.700, 0.755) & 0.748 (0.718, 0.777) & 0.750 (0.719, 0.781) & -- \\
-record level, $\varepsilon=3$ & 0.02 (earlier) & 0.02 & 0.627 (0.554, 0.701) & 0.643 (0.566, 0.721) & 0.648 (0.572, 0.723) & -- \\
+record level, $\varepsilon=3$ & 0.02 (base grid) & 0.02 & 0.627 (0.554, 0.701) & 0.643 (0.566, 0.721) & 0.648 (0.572, 0.723) & -- \\
 patient sampling, $\varepsilon=32$ & selected & 0.01 & 0.792 (0.748, 0.836) & 0.814 (0.769, 0.860) & 0.814 (0.767, 0.861) & -- \\
-patient sampling, $\varepsilon=32$ & 0.02 (earlier) & 0.02 & 0.709 (0.663, 0.755) & 0.725 (0.680, 0.770) & 0.727 (0.682, 0.771) & -- \\
+patient sampling, $\varepsilon=32$ & 0.02 (base grid) & 0.02 & 0.709 (0.663, 0.755) & 0.725 (0.680, 0.770) & 0.727 (0.682, 0.771) & -- \\
 patient sampling, $\varepsilon=64$ & selected & 0.01 & 0.804 (0.773, 0.835) & 0.829 (0.796, 0.863) & 0.829 (0.794, 0.865) & -- \\
-patient sampling, $\varepsilon=64$ & 0.02 (earlier) & 0.02 & 0.794 (0.760, 0.828) & 0.819 (0.777, 0.860) & 0.820 (0.778, 0.862) & -- \\
+patient sampling, $\varepsilon=64$ & 0.02 (base grid) & 0.02 & 0.794 (0.760, 0.828) & 0.819 (0.777, 0.860) & 0.820 (0.778, 0.862) & -- \\
 patient sampling, $\varepsilon=8$ & selected & 0.003 & 0.648 (0.599, 0.697) & 0.668 (0.624, 0.713) & 0.668 (0.626, 0.710) & -- \\
-patient sampling, $\varepsilon=8$ & 0.02 (earlier) & 0.02 & 0.338 (0.280, 0.396) & 0.337 (0.284, 0.389) & 0.337 (0.284, 0.390) & -- \\
+patient sampling, $\varepsilon=8$ & 0.02 (base grid) & 0.02 & 0.338 (0.280, 0.396) & 0.337 (0.284, 0.389) & 0.337 (0.284, 0.390) & -- \\
 record level, $\varepsilon=8$ & selected & 0.01 & 0.757 (0.730, 0.783) & 0.778 (0.749, 0.806) & 0.781 (0.754, 0.809) & -- \\
-record level, $\varepsilon=8$ & 0.02 (earlier) & 0.02 & 0.758 (0.725, 0.791) & 0.776 (0.738, 0.814) & 0.778 (0.739, 0.818) & -- \\
+record level, $\varepsilon=8$ & 0.02 (base grid) & 0.02 & 0.758 (0.725, 0.791) & 0.776 (0.738, 0.814) & 0.778 (0.739, 0.818) & -- \\
 slice cap m 1, $\sigma=10.5125$ & selected & 0.003 & 0.658 (0.635, 0.681) & 0.677 (0.652, 0.702) & 0.680 (0.658, 0.702) & 16.000 \\
 slice cap m 2, $\sigma=11.7333$ & selected & 0.003 & 0.659 (0.632, 0.686) & 0.675 (0.643, 0.708) & 0.678 (0.645, 0.710) & 32.000 \\
 slice cap m 4, $\sigma=18.4543$ & selected & 0.003 & 0.597 (0.564, 0.630) & 0.614 (0.575, 0.654) & 0.614 (0.571, 0.656) & 32.000 \\
