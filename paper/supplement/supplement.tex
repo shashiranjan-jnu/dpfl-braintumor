@@ -68,7 +68,7 @@ Perceptual hashing removed exact and near-exact copies during curation, yet it c
 only. A second check therefore computed the normalised cross-correlation (NCC) between every pair of curated images at
 $64\times64$ pixels, once as stored and once with one image mirrored, keeping the larger value. Part A
 (Table~\ref{tab:s_ncc}) counts pairs above three thresholds and breaks the cross-split pairs down by the splits they
-join.
+join, and Part B (Table~\ref{tab:s_ncc_b}) checks the duplicates removed during curation.
 
 \input{tables/ncc.tex}
 
@@ -110,7 +110,7 @@ source signal is already present in the images before training.
 \section{Privacy accounting and selection cost}
 Table~\ref{tab:s_eps} gives the accounted privacy loss of every private configuration. Federated learning rates were
 chosen among two candidates trained on the same records, and composing the guarantee over both candidates raises
-record-level $\varepsilon=8$ to 11.98, following the analysis of Papernot and Steinke for hyperparameter search. The
+record-level $\varepsilon=8$ to 11.98, following the analysis of Papernot and Steinke for hyperparameter search.\textsuperscript{[43]} The
 worst-unit $\varepsilon$ composes a patient-level guarantee over the clients that hold one unit.
 
 \input{tables/eps.tex}
@@ -213,6 +213,8 @@ Table~\ref{tab:s_holm} the two families of comparisons fixed before the runs.
 \input{tables/holm.tex}
 
 \section{Client count and drift correction on the primary test set}
+Table~\ref{tab:s_slopes_primary} gives the client-count slopes on the clean and the primary test set, and
+Table~\ref{tab:s_scaffold_primary} compares size-weighted SCAFFOLD with FedAvg on the full and the primary test set.
 
 \input{tables/slopes_primary.tex}
 \input{tables/scaffold_primary.tex}
