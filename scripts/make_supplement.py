@@ -188,10 +188,10 @@ def s_loss_mia() -> str:
                   "Stratum (clean)", "Figshare (clean)"], rows, align="lllrrrrr", long=True)
 
 
-def s_lira() -> str:
+def s_lira(sets=(("week07_clean_lira", "clean test set (747 images)"),
+                 ("week07_lira", "full test set (813 images)"))) -> str:
     out = ""
-    for f, name in (("week07_clean_lira", "clean test set (747 images)"),
-                    ("week07_lira", "full test set (813 images)")):
+    for f, name in sets:
         d = pd.read_csv(os.path.join(T, f + ".csv"))
         rows = [[regime(r["regime"]), r["n_seeds"], ci(r, "online_auc"), ci(r, "online_tpr_at_fpr_0.01"),
                  ci(r, "online_tpr_at_fpr_0.001"), ci(r, "online_patient_auc"), f3(r["offline_auc"]),
@@ -437,8 +437,8 @@ def s_primary_all() -> str:
              f"{r['primary_minus_clean']:+.3f}"]
             for _, r in d.iterrows() for d_mode in [r["mode"]]]
     rows.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
-    return table("tab:s_primary_all", "Balanced accuracy of every configuration of the earlier analysis on the clean "
-                 "and the primary test set, mean over seeds 1 to 5, with the 95\\% CI on the primary set.",
+    return table("tab:s_primary_all", "Balanced accuracy of every configuration of the fixed-rate analysis on the "
+                 "clean and the primary test set, mean over seeds 1 to 5, with the 95\\% CI on the primary set.",
                  ["Mode", "Partition", "Algorithm", "Regime", "lr", "$n$", "Clean (747)", "Primary (602)",
                   "Change"], rows, align="lllllrrrr", long=True)
 
@@ -446,7 +446,7 @@ def s_primary_all() -> str:
 def s_class_primary() -> str:
     d = pd.read_csv(os.path.join(T, "week23_primary_class.csv"))
     cols = ["sens_glioma", "sens_meningioma", "sens_notumor", "sens_pituitary", "tumour_missed", "bal_acc"]
-    rows = [["selected" if r["source"].startswith("tuned") else "0.02 (earlier)",
+    rows = [["selected" if r["source"].startswith("tuned") else "0.02 (fixed)",
              arm(r["regime"].replace("Central, ", "C, ").replace("FedAvg natural, ", "FA, ").replace("FedAvg, ", "FA, "))]
             + [ci(r, c) for c in cols] for _, r in d.iterrows()]
     return table("tab:s_class_primary", "Per-class sensitivity on the primary test set, mean (95\\% CI) over five seeds.",
@@ -473,11 +473,11 @@ def s_selection() -> str:
 
 def s_tuned() -> str:
     d = pd.read_csv(os.path.join(T, "week18_tuned.csv"))
-    rows = [[arm(r["arm"]), "selected" if r["which"] == "selected" else "0.02 (earlier)", f"{r['lr']:g}",
+    rows = [[arm(r["arm"]), "selected" if r["which"] == "selected" else "0.02 (fixed)", f"{r['lr']:g}",
              f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})", ci(r, "clean_L4"), ci(r, "v1_clean"),
              f3(r["patient_epsilon_worst"])] for _, r in d.iterrows()]
-    return table("tab:s_tuned", "Central configurations at the selected and the earlier learning rate on the three test "
-                 "sets, mean (95\\% CI) over seeds 1 to 5.",
+    return table("tab:s_tuned", "Central configurations at the selected and the fixed learning rate of 0.02 on the "
+                 "three test sets, mean (95\\% CI) over seeds 1 to 5.",
                  ["Configuration", "Rate", "lr", "Primary (602)", "Screened to L4 (741)", "Clean (747)",
                   "Per-patient $\\varepsilon$"], rows, align="lllrrrr", resize=True,
                  note="Per-patient $\\varepsilon$ is given for record-level runs on the trimmed data, for the largest "
@@ -500,12 +500,16 @@ def s_selection_eps() -> str:
 
 def s_stem() -> str:
     d = pd.read_csv(os.path.join(T, "week17_stem_eps.csv"))
-    rows = [[arm(r["arm"].replace("eps_p", "per-patient eps")), f"{r['sigma']:.3f}", f"{r['median_eps']:.2f}",
+    def data_arm(a):
+        data, rest = a.split(" ", 1)
+        return ("full" if data == "v1" else "$k_{\\max}=32$"), arm(rest.replace("eps_p", "per-patient eps"))
+    rows = [[*data_arm(r["arm"]), f"{r['sigma']:.3f}", f"{r['median_eps']:.2f}",
              f"{r['max_eps_single_unit_stems']:.2f}", f"{r['max_eps_multi_unit_stems']:.2f}"] for _, r in d.iterrows()]
     return table("tab:s_stem", "Per-patient $\\varepsilon$ with Figshare identifier stems as patients, central training, "
                  "115 training patients.",
-                 ["Mechanism", "$\\sigma$", "Median", "Max., single unit", "Max., multi-unit"], rows,
-                 align="lrrrr", long=True, note="v1, full training data. 7.4, data trimmed to 32 slices per unit. "
+                 ["Data", "Mechanism", "$\\sigma$", "Median", "Max., single unit", "Max., multi-unit"], rows,
+                 align="llrrrr", long=True, note="Full, all 2610 training images. $k_{\\max}=32$, training data trimmed "
+                 "to 32 slices per unit. "
                  "110 patients form one unit and 5 span several (at most 4).")
 
 
@@ -637,8 +641,8 @@ def s_xai_primary() -> str:
     rows = [[r["mode"], scen(r["scenario"]), regime(r["regime"]), r["n_seeds"], f3(r["pointing"]), f3(r["iou15"]),
              f"{r['energy']:.4f}", f"{r['mask_area']:.4f}", f3(r["consistency"]), f3(r["primary.bal_acc"])]
             for _, r in d.iterrows()]
-    return table("tab:s_xai_primary", "Earlier explanation analysis at the learning rate of 0.02 on correctly classified "
-                 "primary Figshare test images, mean over seeds.",
+    return table("tab:s_xai_primary", "Explanation analysis of the fixed-rate configurations on correctly classified primary "
+                 "Figshare test images, mean over seeds.",
                  ["Mode", "Partition", "Regime", "$n$", "Pointing", "IoU", "Mass in mask", "Mask area", "Consistency",
                   "Bal.\\ acc."], rows, align="lllrrrrrrr", long=True)
 
@@ -662,7 +666,9 @@ SECTIONS_V2 = [("screen", s_screen), ("primary_all", s_primary_all), ("class_pri
 
 SECTIONS = [("ncc", s_ncc), ("full_clean", s_full_clean), ("local", s_local), ("sources", s_sources),
             ("probe", s_probe), ("eps", s_eps), ("lr", s_lr), ("h5", s_h5), ("fedprox", s_fedprox),
-            ("scaffold", s_scaffold), ("wn", s_wn), ("lira", s_lira), ("loss_mia", s_loss_mia),
+            ("scaffold", s_scaffold), ("wn", s_wn), ("lira", s_lira),
+            ("lira_clean_only", lambda: s_lira((("week07_clean_lira", "clean test set (747 images)"),))),
+            ("loss_mia", s_loss_mia),
             ("xai", s_xai), ("rand", s_rand), ("border", s_border), ("mediation", s_mediation),
             ("matched", s_matched), ("class", s_class)]
 

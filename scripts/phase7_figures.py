@@ -108,7 +108,7 @@ def privacy_utility(tables: str, out: Out):
                     continue
                 x, y = g[xcol].values, g.bal_acc_primary.values
                 lab = (f"{'Record-level' if unit == 'record level' else 'Patient-level'} DP"
-                       + (", tuned lr" if which == "selected" else ", lr 0.02 (v1)"))
+                       + (", selected lr" if which == "selected" else ", lr 0.02"))
                 ax.plot(x, y, color=col, ls=ls, lw=1.8 if which == "selected" else 1.2, alpha=alpha, label=lab,
                         zorder=3)
                 if which == "selected":
@@ -146,7 +146,7 @@ def slice_cap(tables: str, out: Out):
         if a.startswith("patient"):
             return "Patient sampling"
         if a.startswith("record"):
-            return r"Record level ($m \geq k_{\max}$)"
+            return "Record level (no cap)"
         return f"Slice cap $m$ = {re.search(r'm (\d+)', a).group(1)}"
 
     def order(a):
