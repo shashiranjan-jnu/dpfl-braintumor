@@ -96,3 +96,7 @@ Notation: ε, δ, σ, q, C, K, N, U, T, S, m, k_max, s_agg and s are used with o
 4. Cover letter rewrite with v2 numbers.
 5. Zenodo release, then data availability and DOI everywhere.
 6. Telephone number and suggested reviewers.
+
+## 7. Resolution (10 Dec 2026, D113)
+
+All items of 1.1 (text-level responses), 1.2 and 3 were applied, except those the authors deferred: cover letter, Zenodo release and DOI, telephone and suggested reviewers. Version wording was removed throughout, and the fixed-rate analysis is now the "base grid". Figure 2 and Figure 3 labels and the supplement table labels are corrected in the generator scripts and take effect after notebook 38 runs on Kaggle.

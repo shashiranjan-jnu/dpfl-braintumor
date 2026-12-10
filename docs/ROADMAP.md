@@ -602,6 +602,7 @@ The v1 manuscript in paper/ is revised in place; every new number comes from man
 - [ ] Step 8.6 References verified (Vangala et al., Li and Oluwadare, Steinke et al.), Intelligent Oncology papers for scope
   - 9 Dec 2026 (D106): Li and Oluwadare, PLD (Koskela, Doroshenko), Deng, Paszke, Holm added from author PDFs; lakshmi2026, qazi2026, li2026 claims checked; paul2026 article number added. TOST added (D107). Open: qazi2026 final volume.
   - 10 Dec 2026 (D108 to D110): visual check, GPU hours (notebook 37) and supplement condensed to 23 pages.
+  - 10 Dec 2026 (D111 to D113): reference audit, final review (docs/FINAL_REVIEW.md) and its fixes; notebook 38 regenerates figures and supplement tables (manifest v2.4). Deferred: cover letter, Zenodo DOI, telephone, suggested reviewers.
 - [ ] Step 8.7 Package: highlights, graphical abstract, cover letter, declarations, data availability with the Zenodo DOI (release v2.0-results by the authors)
 - [ ] Step 8.8 Checks: compile, number consistency, critical review, then the supervisor meeting
 
