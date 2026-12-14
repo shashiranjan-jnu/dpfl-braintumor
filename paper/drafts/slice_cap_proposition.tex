@@ -1,0 +1,124 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[british]{babel}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\clip}{\mathrm{clip}_C}
+\title{Draft: patient-level guarantee of slice-capped DP-SGD\\[2pt]\large Proposition for Section 2.4 and proof for the supplement}
+\date{14 December 2026}
+\begin{document}
+\maketitle
+
+\section*{A. Text for the main paper (Section 2.4, after Eq.~(4))}
+
+A slice cap keeps image-level Poisson sampling but retains at most $m$ sampled images per unit in each step. The
+retained images are chosen uniformly at random, using only the unit identifiers and fresh randomness, never the image
+data. Its patient-level guarantee follows from the mixture-of-Gaussians analysis of DP-SGD with Poisson sampling
+(Ganesh, 2024; Charles et al., 2025), with the number of a unit's images in a batch replaced by its capped value.
+
+\begin{proposition}\label{prop:cap}
+Let $J\sim\Bin(k,q)$, $S=\min(J,m)$ and $\pi_s=\Pr[S=s]$ for $s=0,\dots,\min(k,m)$.
+Let $P=\mathcal{N}(0,\sigma^2)$ and $Q=\sum_s \pi_s\,\mathcal{N}(s,\sigma^2)$. For neighbouring datasets that differ
+by all images of one unit with at most $k$ images, $n$ steps of slice-capped DP-SGD (Eq.~(4)), with every intermediate model released, are
+dominated by the pair $(P^{\otimes n},Q^{\otimes n})$ when the unit is added and by $(Q^{\otimes n},P^{\otimes n})$
+when it is removed. The unit is therefore protected at the $(\varepsilon,\delta)$ computed from these pairs by
+privacy loss distribution accounting. With $m\ge k$ the pair is that of record-level DP-SGD (Ganesh, 2024), and
+with $m=1$ the shift is Bernoulli with parameter $1-(1-q)^k$.
+\end{proposition}
+
+\noindent Supplementary Section S13 gives the proof. In this study $n=TS=1000$ steps and units are trimmed to
+$k_{\max}=32$ images, so the proposition with $k=k_{\max}$ is the formal patient-level guarantee of every capped
+configuration.
+
+\section*{B. Proof for the supplement (Section S13)}
+
+\paragraph{Setting.} A client holds images grouped into units. In each step every image is included independently with
+probability $q$, giving a batch $B$. For every unit $u$ with $|B\cap u|>m$, a subset $R_u\subseteq B\cap u$ of size
+$m$ is drawn uniformly at random; otherwise $R_u=B\cap u$. The randomness of each draw is independent of the data,
+of the other units and of the sampling. The step releases
+\begin{equation*}
+\tilde g=\frac{1}{qn_j}\Big(\sum_{u}\sum_{i\in R_u}\clip(g_i)+Z\Big),\qquad
+\clip(g)=g\min\big(1,C/\|g\|_2\big),\quad Z\sim\mathcal{N}(0,\sigma^2C^2I),
+\end{equation*}
+and the model is updated from $\tilde g$. Two datasets are neighbours if one equals the other plus all images $A$ of one
+unit, with $|A|\le k$ (add), or minus them (remove), following the group adjacency of Ganesh (2024). Unit identifiers are treated as public, as stated in the threat model
+(Section 2.1).
+
+\paragraph{Step 1: one step, add direction.} Fix the current model, which may depend on all earlier outputs. Under
+Poisson sampling the inclusion of each image is independent, so under the larger dataset the batch is
+$B_D\cup(B\cap A)$, where $B_D$ has the same law as the batch drawn from the smaller dataset and
+$J_A=|B\cap A|\sim\Bin(|A|,q)$ is independent of $B_D$. The cap acts on each unit separately with its own randomness, so the retained
+images of every other unit have the same law under both datasets, and unit $A$ contributes $S_A=\min(J_A,m)$
+retained images, independently of the rest. Writing $X$ for the clipped sum of the other units' retained images, the noisy sum
+is $X+Z$ under the smaller dataset and $X+V+Z$ under the larger one, where $V=\sum_{i\in R_A}\clip(g_i)$ satisfies
+$\|V\|_2\le S_AC$ by the triangle inequality. Because $|A|\le k$, $J_A$ is stochastically dominated by
+$J\sim\Bin(k,q)$, and taking the minimum with $m$ preserves stochastic order, so $S_A$ is stochastically dominated by
+$S=\min(J,m)$.
+
+\paragraph{Step 2: reduction to one dimension.} $X$ has the same law under both datasets and is independent of
+$S_A$, $V$ and $Z$. By the quasi-convexity of the hockey-stick divergence over mixtures (Ganesh, 2024, Lemma~3.2), the
+divergence between the two output laws is at most its largest value over fixed $X=x$, and translation by $x$ leaves it
+unchanged. The remaining pair is a vector mixture-of-Gaussians mechanism whose shift norm, scaled by $C$, is
+stochastically dominated by $S$. By the vector-to-scalar reduction of Choquette-Choo et al.\ (2024, Lemma~4.6), used
+as Lemma~2.9 in Ganesh (2024), it is dominated by the scalar mixture-of-Gaussians mechanism with sensitivity $S$,
+which after division by $C$ is $(P,Q)$. The only change from the record-level proof of Ganesh (2024, Theorem~3.1) is
+the law of the shift, $\min(J,m)$ in place of $J$; the reduction uses only the stochastic domination of the shift
+norm, not the form of its law.
+
+\paragraph{Step 3: composition.} Each step is dominated by $(P,Q)$ conditionally on the past, so $n$ adaptively
+composed steps are dominated by $(P^{\otimes n},Q^{\otimes n})$ (Zhu, Dong and Wang, 2022, Theorem~10, adaptive
+composition of dominating pairs). Releasing
+every intermediate model is covered, and any function of the released models, including the final model and its
+predictions, is post-processing.
+
+\paragraph{Step 4: remove direction.} Exchanging the two datasets exchanges the roles of the two laws in Steps 1 to 3,
+which gives $(Q^{\otimes n},P^{\otimes n})$. The reported $\varepsilon$ is the larger of the two directions, as
+computed by the privacy loss distribution library (Doroshenko et al., 2022). \hfill$\square$
+
+\begin{remark}[Units at several clients]
+A unit whose images are split over clients with $k_1,\dots,k_c$ images is touched by each client's mechanism in every
+round. Applying the proposition per client and composing the per-client pairs gives its guarantee, which is how the
+multi-unit column of Table~4 is computed.
+\end{remark}
+
+\begin{remark}[Worst case over units]
+Because the adjacency allows any unit with at most $k$ images, the proposition with $k=k_{\max}=32$ covers every
+patient once units are trimmed to 32 images by a rule that does not depend on the image data. This is the formal
+guarantee of a capped configuration. The computed $\varepsilon$ is also non-decreasing in $k$ and in $m$ (numerical
+check in \texttt{tests/test\_slice\_cap\_proposition.py}), consistent with the stochastic dominance used in Step~1.
+Values reported for the median patient are individual guarantees in the sense of Feldman and Zrnic (2021), not the
+formal guarantee of the mechanism.
+\end{remark}
+
+\begin{remark}[Tightness]
+If every clipped gradient of the unit equals $Ce$ for a fixed unit vector $e$ and the other units contribute nothing
+along $e$, the output laws equal the dominating pair, so the bound cannot be improved for worst-case data when every
+iterate is released. The same construction is used by Ganesh (2024). Only the upper bound is used in this study.
+\end{remark}
+
+\section*{C. What is claimed and what is cited}
+
+\begin{itemize}
+\item Not claimed as new: the mixture-of-Gaussians accounting of Poisson-sampled DP-SGD for groups of $k$ examples
+(Ganesh, 2024; Charles et al., 2025; Choquette-Choo et al., 2024), PLD accounting (Koskela et al., 2020; Doroshenko et
+al., 2022), dominating pairs under composition (Zhu, Dong and Wang, 2022).
+\item Claimed, with ``to our knowledge'': a per-step cap on a unit's sampled examples under example-level sampling,
+and its patient-level accounting with shift $\min(J,m)$. Prior caps act on the whole dataset (Charles et al., 2025;
+Chua et al., 2024; Ganesh et al., 2025) or follow user-level sampling (Charles et al., 2025; Chua et al., 2024; Wu et
+al., 2019); truncation analyses cap the total batch size (Ganesh, 2025); structured subsampling bounds an individual's
+subsequences, not sampled elements per batch (Schuchardt et al., 2025, checked in Appendices E.2, F and I).
+\item Numerical checks: shift law equals $\min(J,m)$ (Monte Carlo, $4\times10^5$ draws); $m\ge k$ gives the uncapped
+value; $\varepsilon$ is non-decreasing in $k$ and $m$; $m=1$ gives the Bernoulli shift
+(\texttt{tests/test\_slice\_cap\_proposition.py}, 4 passed).
+\end{itemize}
+
+\section*{D. New references needed}
+Ganesh A. arXiv:2401.10294 (2024). Charles Z et al. IEEE SaTML 2025 (arXiv:2407.07737). Choquette-Choo CA et al. ICLR
+2024. Zhu Y, Dong J, Wang Y-X. Optimal accounting of differential privacy via characteristic function. AISTATS 2022,
+PMLR 151:4782--4817 (Theorem 10, verified). Chua L et al. COLM 2024. Ganesh A et al. ICML 2025
+(PMLR 267:18189--18205). Ganesh A. arXiv:2508.15089 (2025). Schuchardt J et al. ICML 2025 (PMLR 267:53501--53556).
+Feldman V, Zrnic T. NeurIPS 2021. Wu B et al. CVPR 2019. Knolle MA et al. arXiv:2609.17223 (2026).
+
+\end{document}
