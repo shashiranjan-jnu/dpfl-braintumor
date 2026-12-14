@@ -90,7 +90,9 @@ def to_cfg(c: dict, sigma: float) -> Cfg:
                unit_level=c["dp"].get("unit", "record") == "unit",
                scaffold_c=c["fl"].get("scaffold_c", "uniform"),
                weight_noise=float(c["fl"].get("weight_noise", 0.0) or 0.0),
-               slice_cap=(int(c["dp"]["slice_cap"]) if c["dp"].get("slice_cap") is not None else None))
+               slice_cap=(int(c["dp"]["slice_cap"]) if c["dp"].get("slice_cap") is not None else None),
+               grav_gamma=float(c["fl"].get("grav_gamma", 2.0)), grav_beta=float(c["fl"].get("grav_beta", 0.8)),
+               grav_eps=float(c["fl"].get("grav_eps", 1e-6)))
 
 
 def main(cfg_in: dict, data_dir: str, out_root: str, data=None, device=None, force=False) -> str:

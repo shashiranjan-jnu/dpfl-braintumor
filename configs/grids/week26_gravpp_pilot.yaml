@@ -1,0 +1,14 @@
+# Step 9.1 Grav++ pilot (D116). Same settings as the FedAvg learning-rate selection grid week03_select_fed at seed 0,
+# with Grav++ aggregation (Ranjan and N, ICMLDE 2025; gamma 2, beta 0.8, eps 1e-6 as published). Natural (K = 3) and
+# Dirichlet alpha 0.5 (K = 10) partitions, without DP and at record-level epsilon 8, learning rates 0.003 and 0.01.
+# Compare with the matching seed-0 FedAvg runs of week03_select_fed before deciding on the full grid.
+name: week26_gravpp_pilot
+fixed:
+  train: {seed: 0}
+  fl: {algorithm: gravpp}
+presets:
+  - {}
+  - {dp: {enabled: true, target_epsilon: 8.0}}
+axes:
+  data.scenario: [natural3, dir0.5_k10]
+  optim.lr: [0.003, 0.01]

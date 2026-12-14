@@ -29,7 +29,7 @@ from src.privacy import dp as dpm
 
 @dataclass
 class Cfg:
-    algorithm: str = "fedavg"        # fedavg | fedprox | scaffold
+    algorithm: str = "fedavg"        # fedavg | fedprox | scaffold | gravpp
     rounds: int = 60
     local_epochs: float = 1.0
     mu: float = 0.0                  # FedProx proximal weight
@@ -52,6 +52,9 @@ class Cfg:
     schedule: str = "none"           # none | cosine, learning rate decayed across rounds
     weight_noise: float = 0.0        # Gupta-style comparator: N(0, s^2) added to client weights, no clipping (D34)
     slice_cap: int | None = None     # Phase 7.4 (D68, D70): keep at most m sampled slices per patient per step
+    grav_gamma: float = 2.0          # Grav++ reputation exponent (Ranjan and N, ICMLDE 2025), fixed as published
+    grav_beta: float = 0.8           # Grav++ reputation smoothing
+    grav_eps: float = 1e-6           # Grav++ numerical constant
     eval_batch: int = 256
 
     @property
@@ -140,6 +143,51 @@ def control_weights(cfg: Cfg, size_weights: np.ndarray) -> np.ndarray:
     if cfg.scaffold_c == "uniform":
         return np.full(len(size_weights), 1.0 / len(size_weights))
     raise ValueError(f"scaffold_c must be uniform or size, got {cfg.scaffold_c}")
+
+
+def _median0(x: torch.Tensor, chunk: int = 1 << 20) -> torch.Tensor:
+    """Coordinate-wise median over dim 0 (mean of the two middle values when the count is even), in chunks."""
+    k = x.shape[0]
+    out = torch.empty(x.shape[1:], dtype=x.dtype, device=x.device)
+    flat, of = x.reshape(k, -1), out.reshape(-1)
+    for a in range(0, flat.shape[1], chunk):
+        c = flat[:, a:a + chunk]
+        lo = torch.kthvalue(c, (k + 1) // 2, dim=0).values
+        of[a:a + chunk] = lo if k % 2 else 0.5 * (lo + torch.kthvalue(c, k // 2 + 1, dim=0).values)
+    return out
+
+
+def gravpp_aggregate(gparams: dict, news: list, sizes: np.ndarray, rho: np.ndarray, gamma: float = 2.0,
+                     beta: float = 0.8, eps: float = 1e-6) -> tuple[dict, np.ndarray, np.ndarray]:
+    """One Grav++ round (Ranjan and N, ICMLDE 2025, Eqs. 1-8).
+
+    Update D_k = w_k - w; distance r_k = ||D_k||; reference = coordinate-wise median of the D_k; alignment
+    c_k = max(0, cos(D_k, reference)); reputation rho_k <- beta rho_k + (1 - beta) c_k; pull
+    p_k = n_k rho_k^gamma / (r_k^2 + eps); every D_k rescaled to the median norm; w <- w + sum_k p_k/sum p * D~_k.
+    The rule uses only the released client parameters and the client sizes n_k, which the threat model treats as
+    public, so under client-side DP-SGD it is post-processing and leaves every privacy guarantee unchanged.
+    Returns the new parameters, the updated reputations and the normalised pulls.
+    """
+    keys = list(gparams)
+    g = torch.cat([gparams[k].reshape(-1) for k in keys])
+    d = torch.stack([torch.cat([n[k].reshape(-1) for k in keys]) - g for n in news])        # K x dim
+    r = d.norm(dim=1)
+    ref = _median0(d)
+    cos = (d @ ref) / (r * ref.norm()).clamp_min(eps)
+    c = cos.clamp_min(0.0).cpu().numpy().astype(float)
+    rho = beta * np.asarray(rho, dtype=float) + (1.0 - beta) * c
+    rn = r.cpu().numpy().astype(float)
+    pull = np.asarray(sizes, dtype=float) * rho ** gamma / (rn ** 2 + eps)
+    pw = pull / pull.sum() if pull.sum() > 0 else np.asarray(sizes, dtype=float) / np.sum(sizes)
+    rmed = float(_median0(r.reshape(-1, 1)).item())
+    scale = torch.as_tensor(pw * rmed / (rn + eps), dtype=d.dtype, device=d.device)
+    new = g + (scale[:, None] * d).sum(0)
+    out, a = {}, 0
+    for k in keys:
+        n = gparams[k].numel()
+        out[k] = new[a:a + n].reshape(gparams[k].shape).clone()
+        a += n
+    return out, rho, pw
 
 
 def momentum_step_sum(steps: int, beta: float) -> float:
@@ -249,6 +297,8 @@ def train(data, clients: list[np.ndarray], cfg: Cfg, log=print, client_units=Non
     zeros = {k: torch.zeros_like(v) for k, v in gparams.items()}
     c_glob = {k: v.clone() for k, v in zeros.items()}
     c_loc = [{k: v.clone() for k, v in zeros.items()} for _ in clients]
+    rho = np.full(len(clients), 0.5)                 # Grav++ reputations, rho_k^(0) = 0.5
+    pw = None
 
     val_i, test_i = data.idx("val"), data.idx("test")
     xv, yv = data.x[val_i], data.y[val_i].cpu().numpy()
@@ -268,7 +318,11 @@ def train(data, clients: list[np.ndarray], cfg: Cfg, log=print, client_units=Non
                 p = {k: v + cfg.weight_noise * torch.randn(v.shape, generator=gens[j], device=dev)
                      for k, v in p.items()}
             news.append(p); dcs.append(dc); st.append(s)
-        gparams = {k: sum(w[j] * news[j][k] for j in range(len(news))) for k in gparams}
+        if cfg.algorithm == "gravpp":
+            gparams, rho, pw = gravpp_aggregate(gparams, news, sizes, rho, cfg.grav_gamma, cfg.grav_beta,
+                                                cfg.grav_eps)
+        else:
+            gparams = {k: sum(w[j] * news[j][k] for j in range(len(news))) for k in gparams}
         if cfg.algorithm == "scaffold":
             for j in range(len(clients)):
                 for k in c_loc[j]:
@@ -286,6 +340,9 @@ def train(data, clients: list[np.ndarray], cfg: Cfg, log=print, client_units=Non
                "mean_batch": float(np.mean([s["mean_batch"] for s in st])),
                "clip_frac": float(np.nanmean([s["clip_frac"] for s in st])) if cfg.dp else None,
                "secs": round(time.time() - t0, 2)}
+        if pw is not None:
+            row["grav_weights"] = [round(float(v), 6) for v in pw]
+            row["grav_reputation"] = [round(float(v), 6) for v in rho]
         hist.append(row)
         if not all(torch.isfinite(v).all() for v in gparams.values()) or not math.isfinite(rep["nll"]):
             diverged = True
