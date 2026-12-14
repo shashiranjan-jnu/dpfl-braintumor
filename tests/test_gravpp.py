@@ -59,11 +59,14 @@ def test_gravpp_end_to_end_with_dp(tmp_path):
 
     from src.data.data import load_curated, write_synthetic
     from src.run import main as run_one
-    from tests.test_pipeline import _cfg
+
+    # Same small offline config as tests/test_pipeline.py::_cfg, inlined because the Kaggle
+    # image ships another top-level package named "tests" that shadows this folder.
+    cfg = {"fl": {"rounds": 3, "local_epochs": 1.0}, "dp": {"sample_rate": 0.25},
+           "model": {"name": "small_cnn", "pretrained": False}, "optim": {"lr": 0.1}}
 
     ddir = write_synthetic(str(tmp_path / "d"), n=120)
     data = load_curated(ddir)
-    cfg = _cfg()
     cfg.setdefault("fl", {}).update({"algorithm": "gravpp", "rounds": 2})
     cfg.setdefault("dp", {}).update({"enabled": True, "target_epsilon": 8.0, "sample_rate": 0.25})
     rid = run_one(cfg, ddir, str(tmp_path / "runs"), data=data, device="cpu")
