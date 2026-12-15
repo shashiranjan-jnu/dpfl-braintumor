@@ -1,0 +1,131 @@
+name: week27_gravpp_seeds_b
+note: 'Step 9.2 Grav++ full grid (D119). Same design as SCAFFOLD (week06_scaffold_seeds):
+  five partitions at no DP, epsilon 8 and epsilon 3 (epsilon 1 omitted because FedAvg
+  collapses there); learning rate per configuration is the FedAvg selection (week03_lr_selection.csv);
+  Grav++ hyperparameters as published (gamma 2, beta 0.8, eps 1e-6), so no selection
+  stage and no added selection epsilon.'
+presets:
+- data:
+    scenario: dir0.1_k10
+  dp:
+    enabled: true
+    target_epsilon: 3.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir0.1_k10
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir0.1_k10
+  optim:
+    lr: 0.01
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir0.5_k10
+  dp:
+    enabled: true
+    target_epsilon: 3.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir0.5_k10
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir0.5_k10
+  optim:
+    lr: 0.01
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir5.0_k10
+  dp:
+    enabled: true
+    target_epsilon: 3.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir5.0_k10
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: dir5.0_k10
+  optim:
+    lr: 0.01
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: iid_k10
+  dp:
+    enabled: true
+    target_epsilon: 3.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: iid_k10
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: iid_k10
+  optim:
+    lr: 0.01
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: natural3
+  dp:
+    enabled: true
+    target_epsilon: 3.0
+  optim:
+    lr: 0.003
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: natural3
+  dp:
+    enabled: true
+    target_epsilon: 8.0
+  optim:
+    lr: 0.01
+  fl:
+    algorithm: gravpp
+- data:
+    scenario: natural3
+  optim:
+    lr: 0.01
+  fl:
+    algorithm: gravpp
+axes:
+  train.seed:
+  - 4
+  - 5
