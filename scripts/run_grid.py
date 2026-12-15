@@ -92,8 +92,17 @@ def push_run(repo: str, rel_path: str, message: str, branch: str = "main") -> bo
         if code == 0:
             return True
         _git(["commit", "-q", "-m", message], repo)
+        # Run folders have unique names, so only shared files (test reports, tables) can conflict between
+        # parallel launchers; "-X theirs" keeps this launcher's version of a conflicting hunk during the rebase.
         for attempt in range(1, 4):
-            c1, m1 = _git(["pull", "-q", "--rebase", "--autostash", url or "origin", branch], repo, token)
+            c1, m1 = _git(["pull", "-q", "--rebase", "-X", "theirs", "--autostash", url or "origin", branch], repo, token)
+            if c1 != 0:
+                # A failed rebase (e.g. two launchers writing the same file) must not leave the working copy
+                # mid-rebase, or every later push fails too. Abort, report, retry on the next attempt.
+                _git(["rebase", "--abort"], repo)
+                print(f"[push] attempt {attempt} pull failed: {m1[-300:]}")
+                time.sleep(10 * attempt)
+                continue
             c2, m2 = _git(["push", "-q", url or "origin", f"HEAD:{branch}"], repo, token)
             if c1 == 0 and c2 == 0:
                 return True

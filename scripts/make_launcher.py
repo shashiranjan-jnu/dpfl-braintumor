@@ -71,7 +71,8 @@ r = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests", "-p", "no:cac
 report = f"date {TODAY}\ncode {CODE_REF} {COMMIT}\ntorch {torch.__version__}\nreturncode {r.returncode}\n\n" + r.stdout[-6000:]
 print(report[-2500:])
 os.makedirs(f"{RES}/results/tests", exist_ok=True)
-open(f"{RES}/results/tests/{TODAY}_{CODE_REF}_pytest.txt", "w").write(report)
+STAMP = datetime.datetime.now(datetime.timezone.utc).strftime("%H%M%S")   # unique per launcher, so parallel launchers never collide
+open(f"{RES}/results/tests/{TODAY}_{STAMP}_{CODE_REF}_pytest.txt", "w").write(report)
 print("push", push_run(RES, "results/tests", f"Test report {CODE_REF}"))
 assert r.returncode == 0, "Tests failed, stop here and report"
 '''
