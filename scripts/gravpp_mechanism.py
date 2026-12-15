@@ -12,7 +12,7 @@ per-round weights logged in metrics.json and the client sizes in log.txt:
                      the DP-noise variance of the aggregate relative to FedAvg (DP runs only)
   zero_recall        classes with test sensitivity 0 at the selected round
 
-    python scripts/gravpp_mechanism.py [--runs results/runs] [--out results/tables/week27_gravpp_mechanism]
+    python scripts/gravpp_mechanism.py [--runs results/runs] [--out results/tables/week27_gravpp_mechanism] [--seeds 1,2,3,4,5]
 """
 from __future__ import annotations
 
@@ -72,9 +72,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="results/runs")
     ap.add_argument("--out", default="results/tables/week27_gravpp_mechanism")
+    ap.add_argument("--seeds", default="1,2,3,4,5", help="seeds to include; the seed-0 pilot (D118) is left out")
     a = ap.parse_args()
     rows = [r for d in sorted(glob.glob(os.path.join(a.runs, "*"))) if os.path.isdir(d) for r in [summarise(d)] if r]
     d = pd.DataFrame(rows)
+    if not d.empty:
+        d = d[d["seed"].isin([int(x) for x in a.seeds.split(",")])]
     if d.empty:
         print("no Grav++ runs found")
         return
