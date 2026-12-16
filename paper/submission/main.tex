@@ -263,8 +263,7 @@ models and their explanations.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{Figure1.pdf}
-\caption{Evaluation framework. (a) Curation and screening. (b) Private training. (c) Leakage audit. (d) Explanation audit.}
-\label{fig:framework}
+\caption{Evaluation framework of the proposed system.}\label{fig:framework}
 \end{figure}
 
 \subsection{Data curation and leakage screening}\label{sec:screen}
@@ -316,7 +315,7 @@ image matched up to L4 in another split and every Figshare test image whose stem
 were kept, and the 747-image clean set and the 741-image set screened without stems serve as sensitivity analyses.
 
 \begin{table}[htbp]
-\caption{Images per source. Clean and Primary are the test sets left after the first copy check and after the five-level screen with identifier stems.}\label{tab:data}
+\caption{Images per source and test set.}\label{tab:data}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
@@ -328,6 +327,7 @@ Br35H & 3861 & 1500 & 330 & 230 & 34 & 66 & 6 & 4\\
 Total & 10,189 & 7828 & 3845 & 2610 & 422 & 813 & 747 & 602\\
 \bottomrule
 \end{tabular*}
+\par\smallskip{\scriptsize Clean, test images left after the first copy check. Primary, test images left after the five-level screen with identifier stems.}
 \end{table}
 
 \subsection{Training with record-level, patient-level and slice-capped DP}\label{sec:dptrain}
@@ -550,7 +550,7 @@ Membership audits & 16 shadow models per target configuration, 100 canary patien
 \end{table}
 
 \subsection{Statistical analysis}
-Results are means over seeds 1 to 5 with $t$-based 95\% confidence intervals. Two families fixed in advance were tested
+Results are means over seeds 1 to 5 with $t$-based 95\% confidence intervals, and error bars in the figures show these intervals, or bootstrap intervals over test persons for explanation metrics. Two families fixed in advance were tested
 with Welch $t$-tests and Holm correction,\cite{holm1979} namely every slice cap and record-level DP against patient sampling at
 per-patient $\varepsilon=32$, and patient sampling at $\varepsilon$ of 16, 32 and 64 against record-level
 $\varepsilon=8$. SCAFFOLD and Grav++ were each compared with FedAvg by paired $t$-tests with Holm correction over 15 configurations, and
@@ -587,8 +587,7 @@ grid, selecting the rate per configuration changed the noisiest settings most, f
 worse rate for record-level clip-only training (0.783 against 0.817).
 
 \begin{table}[htbp]
-\caption{Balanced accuracy on the primary test set at the selected learning rates, mean (95\% CI) over five seeds. Image and patient denote the privacy unit. n.r., not run.}
-\label{tab:utility}
+\caption{Balanced accuracy on the primary test set.}\label{tab:utility}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
 \toprule
@@ -604,6 +603,7 @@ $\varepsilon=32$ & n.r. & 0.792 (0.748, 0.836) & n.r.\\
 $\varepsilon=64$ & n.r. & 0.804 (0.773, 0.835) & n.r.\\
 \bottomrule
 \end{tabular*}
+\par\smallskip{\scriptsize Mean (95\% CI) over five seeds at the selected learning rates. Image and patient denote the privacy unit. n.r., not run.}
 \end{table}
 
 Patient-level DP reached 0.743 at $\varepsilon=16$, 0.792 at $\varepsilon=32$ and 0.804 at $\varepsilon=64$. Against
@@ -615,8 +615,7 @@ base-grid rate, reached 0.387.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{Figure2.pdf}
-\caption{Balanced accuracy on the primary test set against the stated $\varepsilon$ (a) and the per-patient $\varepsilon$ of the median patient (b). Solid lines, selected learning rate with 95\% CIs over five seeds. Dashed lines, rate 0.02. Dotted lines, no DP and chance.}
-\label{fig:utility}
+\caption{Balanced accuracy against the stated (a) and the per-patient (b) $\varepsilon$.}\label{fig:utility}
 \end{figure}
 
 Table~\ref{tab:class} shows where the cost fell. At record-level $\varepsilon=8$, meningioma sensitivity fell from 0.860
@@ -626,7 +625,7 @@ $\varepsilon=32$ and 0.068 at $\varepsilon=16$. The primary set holds 151 glioma
 pituitary images, and Supplementary Table S19 gives the intervals.
 
 \begin{table}[htbp]
-\caption{Sensitivity per class on the primary test set at the selected learning rates, mean over five seeds. Missed, share of tumour images predicted as no tumour.}\label{tab:class}
+\caption{Sensitivity per class on the primary test set.}\label{tab:class}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
 \toprule
@@ -644,6 +643,7 @@ FedAvg & No DP & 0.796 & 0.801 & 0.675 & 0.981 & 0.013\\
  & Weight noise, $s=0.003$ & 0.803 & 0.803 & 0.536 & 0.977 & 0.014\\
 \bottomrule
 \end{tabular*}
+\par\smallskip{\scriptsize Mean over five seeds at the selected learning rates. Missed, share of tumour images predicted as no tumour.}
 \end{table}
 
 \subsection{Patient sampling against slice caps}
@@ -657,8 +657,7 @@ gradients per step.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\linewidth]{Figure3.pdf}
-\caption{Balanced accuracy on the primary test set at equal per-patient $\varepsilon$, on training data trimmed to 32 slices per unit. Record level (no cap), record-level DP-SGD calibrated to the same per-patient $\varepsilon$. Means with 95\% CIs over five seeds.}
-\label{fig:slicecap}
+\caption{Patient sampling against slice caps at equal per-patient $\varepsilon$.}\label{fig:slicecap}
 \end{figure}
 
 \subsection{Per-patient guarantees and the cost of tuning}
@@ -674,7 +673,7 @@ $89.90/29.57=3.04$ per patient for patient sampling at $\varepsilon=32$, without
 mechanisms (Supplementary Table S22). Over the two federated candidates, federated $\varepsilon=8$ became 11.98.
 
 \begin{table}[htbp]
-\caption{Per-patient guarantees of central training ($\delta=10^{-5}$), with identifier stems as patients. Single unit and multi-unit give the largest value among patients with one or several units, $\varepsilon_{\mathrm{p}}$ is the per-patient target, and five runs includes learning-rate selection (per image for record level).}\label{tab:patienteps}
+\caption{Per-patient guarantees of central training.}\label{tab:patienteps}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -689,10 +688,11 @@ Patient sampling, $\varepsilon=64$ & 63.69 & 59.22 & 59.22 & 460.06 & 191.27\\
 Slice cap $m=2$, $\varepsilon_{\mathrm{p}}=32$ & 32.00 & 15.71 & 32.00 & 276.60 & 105.16\\
 \bottomrule
 \end{tabular*}
+\par\smallskip{\scriptsize $\delta=10^{-5}$, with identifier stems as patients. Single unit and multi-unit give the largest value among patients with one or several units, $\varepsilon_{\mathrm{p}}$ is the per-patient target, and five runs includes learning-rate selection (per image for record level).}
 \end{table}
 
 \subsection{Client count, drift correction and robust aggregation}
-Fig.~\ref{fig:clients} shows that, with the same 2610 images split across more Dirichlet clients, accuracy fell under
+Fig.~\ref{fig:clients} shows that, with the same 2610 images split across more Dirichlet clients ($\alpha=0.5$), accuracy fell under
 DP but not without it. The slope per unit of $\ln K$ was $-0.088$ at $\varepsilon=3$ (0.652 with three clients to
 0.515 with 15) and $-0.146$ at $\varepsilon=8$ with rate 0.01 (0.754 to 0.515), both $p<0.001$, against $+0.009$
 ($p=0.136$) without DP. With the rate of 0.003 selected for 10 clients, the slope at $\varepsilon=8$ was $-0.014$
@@ -702,8 +702,7 @@ partitions reached 0.572 to 0.581 (Supplementary Table S18).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\linewidth]{Figure4.pdf}
-\caption{Balanced accuracy on the primary test set against aggregated noise $s_{\mathrm{agg}}$ for 3 to 15 Dirichlet clients ($\alpha=0.5$). Blue, $\varepsilon=8$ at learning rate 0.01 (solid) and 0.003 (dashed). Orange, $\varepsilon=3$ at learning rate 0.003. Means with 95\% CIs over five seeds.}
-\label{fig:clients}
+\caption{Balanced accuracy against aggregated noise for 3 to 15 Dirichlet clients.}\label{fig:clients}
 \end{figure}
 
 Neither drift correction recovered the utility lost to DP. FedProx changed the seed-0 validation loss of FedAvg by at
@@ -723,9 +722,7 @@ Holm $p=0.021$). The variance of the DP noise in the Grav++ aggregate was 0.40 t
 the loss did not come from added noise (Supplementary Tables S27 and S28).
 
 \begin{table}[htbp]
-\caption{Grav++ minus FedAvg in balanced accuracy on the primary test set, paired over seeds 1 to 5 (Holm-adjusted $p$
-over 15 configurations). Largest $n/N$ and $n^3$, weight of the largest client under size weights and under weights
-proportional to $n_j^3$. Dir., Dirichlet partition with $K=10$.}\label{tab:gravpp}
+\caption{Grav++ minus FedAvg in balanced accuracy.}\label{tab:gravpp}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrlll@{}}
 \toprule
@@ -738,18 +735,19 @@ Dir.\ 0.1 & 0.439 & 0.880 & $-0.142$ (0.021) & $-0.334$ ($<0.001$) & $-0.332$ ($
 Natural & 0.777 & 0.993 & $-0.008$ (1.000) & $-0.420$ (0.003) & $-0.357$ (0.001)\\
 \bottomrule
 \end{tabular*}
+\par\smallskip{\scriptsize Primary test set, paired over seeds 1 to 5, Holm-adjusted $p$ over 15 configurations. Largest $n/N$ and $n^3$, weight of the largest client under size weights and under weights proportional to $n_j^3$. Dir., Dirichlet partition with $K=10$.}
 \end{table}
 
 \subsection{Membership inference}
 Table~\ref{tab:lira} and Fig.~\ref{fig:lira} show that, without DP, LiRA found 11.4\% of training images at 1\% FPR
-(9.1\% with matched non-members) and separated 107 training from 34 test persons with AUC 0.824. Under DP the pooled
+(9.1\% with matched non-members) and separated 107 training from 34 test persons with AUC 0.824. The ROC curves average five targets, and the shading marks FPRs below the resolution of the non-member set. Under DP the pooled
 TPR was 0.013 to 0.024, but the non-members differ from the members, with Br35H at 0.7\% against 8.8\% and no-tumour
 images at 9.3\% against 16.6\%. With matched non-members, the TPR was 0.006 to 0.013, none significantly above 0.010
 ($p\ge0.184$). Diverged models at chance reached 0.035 pooled, so rates of a few percent can arise without a usable
 classifier. Values at 0.1\% FPR lie below the resolution of $1/602$ (Supplementary Table S29).
 
 \begin{table}[htbp]
-\caption{Online LiRA against FedAvg on the natural partition, mean (95\% CI) over five targets. TPR at 1\% FPR with all, composition-matched and Figshare-only non-members. Bal.\ acc., balanced accuracy.}\label{tab:lira}
+\caption{Online LiRA against FedAvg on the natural partition.}\label{tab:lira}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{}p{1.5cm}@{\extracolsep{\fill}}llllll@{}}
 \toprule
@@ -770,13 +768,13 @@ Diverged & 0.255 & 0.504 & 0.035 & 0.028 & 0.038 & 0.531\\
 
 \bottomrule
 \end{tabular*}
+\par\smallskip{\scriptsize Mean (95\% CI) over five targets. TPR at 1\% FPR with all, composition-matched and Figshare-only non-members. Bal.\ acc., balanced accuracy.}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{Figure5.pdf}
-\caption{LiRA ROC curves against FedAvg at image (a) and patient (b) level, mean of five targets. Shading, FPR below the resolution of the non-member set.}
-\label{fig:lira}
+\caption{LiRA ROC curves at image (a) and patient (b) level.}\label{fig:lira}
 \end{figure}
 
 The unclipped weight-noise comparator diverged in all 21 runs at the published $s=0.5$. At $s=0.003$ it reached 0.780,
@@ -793,8 +791,7 @@ $\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\linewidth]{Figure6.pdf}
-\caption{Canary audit, 95\% lower bound on $\varepsilon$ from 100 pooled guesses. Dashed line, the largest bound the design can show.}
-\label{fig:canary}
+\caption{Empirical lower bound on $\varepsilon$ from the canary audit.}\label{fig:canary}
 \end{figure}
 
 \subsection{Explanations}
@@ -811,20 +808,19 @@ $\varepsilon$ of 8 or less (Supplementary Table S34).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{Figure7.pdf}
-\caption{Explanation quality of DP models minus accuracy-matched controls, mask IoU (a) and cross-seed consistency (b). Bars, 95\% CIs. Open markers, match outside tolerance. Asterisks, Holm $p<0.05$.}
-\label{fig:xaimatched}
+\caption{Explanation quality of DP models minus accuracy-matched controls.}\label{fig:xaimatched}
 \end{figure}
 
 Across all 31 configurations of the base grid, consistency and IoU tracked balanced accuracy ($r=0.829$ and
 0.904), and $\sigma$ added no explanatory power once accuracy was known (Supplementary Section S14). Grad-CAM remained
 above chance but imprecise, with a pointing-game hit rate of 0.171 without DP, and Fig.~\ref{fig:examples} illustrates
-the maps on one image per tumour class.
+the maps on one image per tumour class. The maps come from central seed-1 models of the base grid (learning rate 0.02),
+with the expert mask outlined in cyan and wrong predictions labelled in red.
 
 \begin{figure}[htbp]
 \centering
 \figorplaceholder{Figure8.pdf}{0.9\linewidth}
-\caption{Grad-CAM maps of central seed-1 models of the base grid (learning rate 0.02) without DP, with clipping only and with record-level DP, one test image per class. Cyan, expert mask. Red, wrong prediction.}
-\label{fig:examples}
+\caption{Grad-CAM maps without DP, with clipping only and with record-level DP.}\label{fig:examples}
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
