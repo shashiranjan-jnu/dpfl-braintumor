@@ -1,7 +1,7 @@
 %% Intelligent Oncology (KeAi) submission, Elsevier elsarticle class (official template supplied by the journal,
 %% generated from elsarticle.dtx into paper/elsarticle/elsarticle.cls). Numbered references in AMA style shown as
 %% superscript numerals. Every number in this file comes from the frozen tables listed in
-%% results/FROZEN_MANIFEST_v2.5.json.
+%% results/FROZEN_MANIFEST_v2.6.json.
 \documentclass[preprint,12pt]{elsarticle}
 
 \usepackage{lmodern}
@@ -178,7 +178,7 @@ Record-level DP-SGD, patient-level DP with whole-patient sampling and per-patien
 client and compared at matched per-patient guarantees. The learning rate is selected for every private configuration,
 and the privacy cost of that selection is included in the reported guarantee. Training runs centrally and with
 federated averaging across natural and Dirichlet partitions of 3 to 15 clients, with FedProx and SCAFFOLD as drift
-corrections.
+corrections and the reputation-weighted rule Grav++\cite{ranjan2025} as a robust aggregator.
 \item \textbf{Empirical privacy audits at image and patient level.} Likelihood-ratio membership attacks with shadow
 models, matched non-members and patient-level scoring are combined with a one-run canary audit using synthetic patients.
 They are applied to central and federated models and to an unclipped weight-noise mechanism from prior work.
@@ -348,6 +348,19 @@ served as drift corrections, and the mechanism of the closest prior work\cite{gu
 unclipped noise $\mathcal{N}(0,s^2)$ to client weights, with the published $s=0.5$ and a utility-matched $s=0.003$
 (Supplementary Section S13).
 
+Grav++\cite{ranjan2025} served as a robust aggregation rule. In each round, client $j$ returns the update
+$\Delta_j=\theta_j-\theta$ of length $r_j=\lVert\Delta_j\rVert_2$. The coordinate-wise median of the updates is the
+reference direction, each client keeps a reputation $\rho_j\gets\beta\rho_j+(1-\beta)\max\{0,\cos(\Delta_j,\mathrm{ref})\}$
+that starts at 0.5, and the server applies
+\begin{equation}
+\theta \gets \theta+\sum_j \frac{p_j}{\sum_k p_k}\,\frac{\tilde r}{r_j}\,\Delta_j,\qquad
+p_j=\frac{n_j\,\rho_j^{\gamma}}{r_j^2+\kappa},
+\label{eq:gravpp}
+\end{equation}
+where $\tilde r$ is the median of the $r_j$, with the published $\gamma=2$, $\beta=0.8$ and $\kappa=10^{-6}$. Grav++
+reads only the released parameters and the client sizes, so under client-side DP it is post-processing and leaves
+$\varepsilon$ unchanged.
+
 \begin{algorithm}[!t]
 \caption{Federated training with client-side DP-SGD}\label{alg:train}
 \small
@@ -368,7 +381,7 @@ noise multiplier $\sigma$, optional slice cap $m$, learning rate $\eta_0$, momen
     \EndFor
     \State if $s>0$, $\theta_j\gets\theta_j+\mathcal{N}(0,s^2I)$ \Comment{weight-noise comparator, no DP}
   \EndFor
-  \State $\theta\gets\sum_j (n_j/N)\,\theta_j$
+  \State $\theta\gets\sum_j (n_j/N)\,\theta_j$, or the Grav++ step of Eq.~(\ref{eq:gravpp})
   \State if the validation loss of $\theta$ is the lowest so far, $\theta^\star\gets\theta$
 \EndFor
 \State $\varepsilon\gets$ R\'enyi or PLD accountant$(\sigma,q,TS,\delta)$
@@ -465,10 +478,11 @@ test images with masks
 The natural partition assigns each source to one client (2029, 351 and 230 training images), with strong label skew.
 Synthetic partitions split the same images into 10 clients uniformly or by a Dirichlet prior with $\alpha$ of 0.1, 0.5
 or 5.0,\cite{hsu2019} the $\alpha=0.5$ partition was also built with $K$ of 3, 5 and 15 clients, and a Dirichlet
-partition over units serves patient-level DP. The classifier is an ImageNet-pretrained\cite{deng2009} ResNet-18\cite{he2016} with
+partition over units serves patient-level DP. Grav++ ran on the natural and the four $K=10$ partitions without DP and
+at $\varepsilon$ of 8 and 3, at the learning rate selected for FedAvg, after an eight-run pilot at seed 0. The classifier is an ImageNet-pretrained\cite{deng2009} ResNet-18\cite{he2016} with
 frozen batch-normalisation statistics, so per-example clipping remains valid (Table~\ref{tab:setup}). Balanced accuracy
 is the primary utility metric. Training used PyTorch\cite{paszke2019} 2.11.0, Opacus 1.6.0 and \texttt{dp\_accounting} 0.6.0 on Kaggle
-machines with two NVIDIA T4 GPUs, and training the 938 distinct runs took 174.1 GPU hours. All tables and figures were regenerated from stored run files and frozen with SHA-256 hashes.
+machines with two NVIDIA T4 GPUs, and training the 1021 distinct runs took 193.1 GPU hours. All tables and figures were regenerated from stored run files and frozen with SHA-256 hashes.
 
 \begin{table}[htbp]
 \caption{Training and audit settings.}\label{tab:setup}
@@ -482,7 +496,8 @@ Input and augmentation & $128\times128$ pixels, random horizontal flip with prob
 Optimiser & SGD, momentum 0.9, no weight decay, cosine decay over rounds\\
 Learning rate & central DP and clip-only, selected per configuration from 0.02, 0.01, 0.003 and 0.001 at seed 0\\
 & central without DP, 0.02\\
-& federated, 0.003 or 0.01 (selected at seed 0)\\
+& federated, 0.003 or 0.01 (selected at seed 0), Grav++ at the FedAvg rate\\
+Grav++ & $\gamma=2$, $\beta=0.8$, $\kappa=10^{-6}$, initial reputation 0.5\\
 Rounds and local steps & $T=100$, $S=10$ (one local epoch at $q=0.1$)\\
 Clipping & $C=1$ per example or unit under DP, global norm 1.0 without DP\\
 Noise multiplier $\sigma$ & 12.885, 4.832, 2.179, 1.353, 0.922, 0.673 for $\varepsilon$ of 1, 3, 8, 16, 32, 64\\
@@ -499,7 +514,7 @@ Membership audits & 16 shadow models per target configuration, 100 canary patien
 Results are means over seeds 1 to 5 with $t$-based 95\% confidence intervals. Two families fixed in advance were tested
 with Welch $t$-tests and Holm correction,\cite{holm1979} namely every slice cap and record-level DP against patient sampling at
 per-patient $\varepsilon=32$, and patient sampling at $\varepsilon$ of 16, 32 and 64 against record-level
-$\varepsilon=8$. SCAFFOLD was compared with FedAvg by paired $t$-tests with Holm correction over 15 configurations, and
+$\varepsilon=8$. SCAFFOLD and Grav++ were each compared with FedAvg by paired $t$-tests with Holm correction over 15 configurations, and
 the client-count effect is the least-squares slope of balanced accuracy on $\ln K$ over 20 runs. Explanation
 differences carry bootstrap intervals over test persons (2000 resamples) with Holm-adjusted $p$-values, and the two
 one-sided tests (TOST)\cite{schuirmann1987} margin was 0.05. Membership rates were compared with the nominal level by one-sample $t$-tests
@@ -637,7 +652,7 @@ Slice cap $m=2$, $\varepsilon_{\mathrm{p}}=32$ & 32.00 & 15.71 & 32.00 & 276.60 
 \end{tabular*}
 \end{table}
 
-\subsection{Client count and drift correction}
+\subsection{Client count, drift correction and robust aggregation}
 Fig.~\ref{fig:clients} shows that, with the same 2610 images split across more Dirichlet clients, accuracy fell under
 DP but not without it. The slope per unit of $\ln K$ was $-0.088$ at $\varepsilon=3$ (0.652 with three clients to
 0.515 with 15) and $-0.146$ at $\varepsilon=8$ with rate 0.01 (0.754 to 0.515), both $p<0.001$, against $+0.009$
@@ -657,13 +672,42 @@ most 0.0098 for $\mu$ of 0.01 and 0.1, and size-weighted SCAFFOLD differed from 
 without DP (0.849 against 0.813, Holm $p=0.007$), with every adjusted $p$ under DP at least 0.148 (Supplementary
 Table S26).
 
+Grav++ changed accuracy only where client sizes differed (Table~\ref{tab:gravpp}). Under DP its round-1 weights
+matched shares proportional to $n_j^3$ within 0.010 in every partition, and the reputations were equal across clients
+(0.454 at round 1 on the IID partition), so the rule reduced to weighting by the cube of client size (Supplementary
+Table S28). With equal clients it matched FedAvg within 0.001, and on the mildly skewed Dirichlet 5.0 partition it
+gained 0.041 at $\varepsilon=8$ (Holm $p=0.046$). Where the largest client held 0.880 or more of the $n_j^3$ weight,
+accuracy fell by 0.332 to 0.420 (Holm $p\le0.003$), from 0.742 to 0.322 on the natural partition at $\varepsilon=8$,
+and none of these 20 runs predicted the no-tumour class. Without DP the weights did not follow $n_j^3$, with round-1 gaps of
+0.150 to 0.487 outside the IID partition, and Grav++ stayed within 0.026 of FedAvg except on Dirichlet 0.1 ($-0.142$,
+Holm $p=0.021$). The variance of the DP noise in the Grav++ aggregate was 0.40 to 1.00 times that under size weights, so
+the loss did not come from added noise (Supplementary Tables S27 and S28).
+
+\begin{table}[htbp]
+\caption{Grav++ minus FedAvg in balanced accuracy on the primary test set, paired over seeds 1 to 5 (Holm-adjusted $p$
+over 15 configurations). Largest $n/N$ and $n^3$, weight of the largest client under size weights and under weights
+proportional to $n_j^3$. Dir., Dirichlet partition with $K=10$.}\label{tab:gravpp}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrlll@{}}
+\toprule
+Partition & $n/N$ & $n^3$ & No DP & $\varepsilon=8$ & $\varepsilon=3$\\
+\midrule
+IID & 0.100 & 0.100 & $-0.001$ (1.000) & $-0.001$ (1.000) & $+0.000$ (1.000)\\
+Dir.\ 5.0 & 0.143 & 0.263 & $-0.001$ (1.000) & $+0.041$ (0.046) & $+0.031$ (0.223)\\
+Dir.\ 0.5 & 0.204 & 0.418 & $-0.026$ (0.116) & $+0.003$ (1.000) & $-0.039$ (0.237)\\
+Dir.\ 0.1 & 0.439 & 0.880 & $-0.142$ (0.021) & $-0.334$ ($<0.001$) & $-0.332$ ($<0.001$)\\
+Natural & 0.777 & 0.993 & $-0.008$ (1.000) & $-0.420$ (0.003) & $-0.357$ (0.001)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
 \subsection{Membership inference}
 Table~\ref{tab:lira} and Fig.~\ref{fig:lira} show that, without DP, LiRA found 11.4\% of training images at 1\% FPR
 (9.1\% with matched non-members) and separated 107 training from 34 test persons with AUC 0.824. Under DP the pooled
 TPR was 0.013 to 0.024, but the non-members differ from the members, with Br35H at 0.7\% against 8.8\% and no-tumour
 images at 9.3\% against 16.6\%. With matched non-members, the TPR was 0.006 to 0.013, none significantly above 0.010
 ($p\ge0.184$). Diverged models at chance reached 0.035 pooled, so rates of a few percent can arise without a usable
-classifier. Values at 0.1\% FPR lie below the resolution of $1/602$ (Supplementary Table S27).
+classifier. Values at 0.1\% FPR lie below the resolution of $1/602$ (Supplementary Table S29).
 
 \begin{table}[htbp]
 \caption{Online LiRA against FedAvg on the natural partition, mean (95\% CI) over five targets. TPR at 1\% FPR with all, composition-matched and Figshare-only non-members. Bal.\ acc., balanced accuracy.}\label{tab:lira}
@@ -701,11 +745,11 @@ above FedAvg at $\varepsilon=8$, yet the attack found 4.7\% of training images a
 0.761. Against central patient-level DP at $\varepsilon=16$, the patient AUC was 0.492 ($p=0.62$), and the image-level
 TPR was 0.018 both pooled and matched ($p=0.014$), whereas the Figshare-only TPR was 0.011 ($p=0.75$ matched), so the
 excess came from SARTAJ and Br35H images. Against the slice cap $m=2$, the matched TPR was 0.012 ($p=0.62$)
-(Supplementary Table S28).
+(Supplementary Table S30).
 
 Fig.~\ref{fig:canary} shows the canary audit. Without DP, 96 of 100 guesses were correct, a lower bound of
 $\varepsilon\ge2.32$. Record-level $\varepsilon=8$ gave 65 correct guesses and a bound of 0.26, patient-level
-$\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and 0.70 (Supplementary Table S29).
+$\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and 0.70 (Supplementary Table S31).
 
 \begin{figure}[htbp]
 \centering
@@ -721,9 +765,9 @@ top-15\% IoU was lower in 15 and significantly lower in 12, by at most 0.028 (pa
 IoU stayed at most 0.065 under DP, because the masks cover a small part of the image. Seven of the 16 matches missed the
 tolerance of 0.01, by up to 0.086, every IoU difference fell within the equivalence margin of 0.05, which is too wide to
 be informative for this metric, and averaging the maps of the last releases changed IoU by at most 0.006
-(Supplementary Tables S30 and S31). Within a per-patient budget of 32, patient-level $\varepsilon=32$, retrained for this comparison, was
+(Supplementary Tables S32 and S33). Within a per-patient budget of 32, patient-level $\varepsilon=32$, retrained for this comparison, was
 the only Pareto-optimal configuration (balanced accuracy 0.790, IoU 0.052, consistency 0.388), and no configuration had a per-patient
-$\varepsilon$ of 8 or less (Supplementary Table S32).
+$\varepsilon$ of 8 or less (Supplementary Table S34).
 
 \begin{figure}[htbp]
 \centering
@@ -785,6 +829,15 @@ the rate of 0.003 suggests. Its control
 variates must be averaged with the size weights of the model, or the correction fails on unequal clients
 (Supplementary Section S14).
 
+Robust aggregation interacts with client-side DP. Grav++ discounts long updates, but under DP the length of an update
+mainly measures its noise, whose standard deviation per step is $\sigma C/(qn_j)$, so $r_j^2\propto n_j^{-2}$ and
+Eq.~(\ref{eq:gravpp}) gives $p_j\propto n_j^3$ once the reputations are equal. The median-based reputation could not
+separate clients whose updates were mostly noise, and the resulting weights concentrated training on the largest
+client, which held 0 of 2029 no-tumour training images on the natural partition and 1 of 1146 on Dirichlet 0.1. Other rules that score
+updates by length or by agreement with other clients may face the same confound under DP, which was not tested here.
+Scoring the signal part of an update, for example a length corrected for the known noise level, is one direction for
+robust aggregation under DP.
+
 \subsection{Audits}
 The audits agree with the accounting without testing its tightness. Without DP, attacks flagged 11.4\% of training
 images and separated training persons with AUC 0.824, and the canary bound was 2.32. Under DP, matched attacks found at
@@ -819,7 +872,8 @@ Patient identity is reconstructed, since SARTAJ and Br35H carry no identifiers a
 Figshare stem is one patient, the screen misses most altered copies, the splits were kept so linked validation images
 still chose the released round, and the primary set holds only 4 Br35H images. The useful per-patient budgets of 16 to
 32 are large, tuning multiplies them, 5 patients spanning several units receive a weaker guarantee, the slice-cap
-comparison used trimmed data, and the federated runs were not retuned. The audits test only the released model, shadow
+comparison used trimmed data, and the federated runs were not retuned. Grav++ was evaluated without poisoning clients, so its intended robustness
+under DP was not tested. The audits test only the released model, shadow
 models were trained on about 1700 against 2610 images, patient and image TPR cannot be resolved below FPR of $1/34$ and
 $1/602$, and the canaries are synthetic. The explanation comparison rests on three seeds per configuration, with 7 of 16
 matches outside tolerance. All models are two-dimensional ResNet-18 classifiers on public data, and the federated
@@ -832,7 +886,9 @@ than the stated budget. Record-level DP at $\varepsilon=8$ leaves the median pat
 above 250, whereas sampling whole patients at $\varepsilon=32$ protected every single-unit patient at that level with no
 significant loss of balanced accuracy, once each configuration used its own learning rate. Capping slices per patient was
 a poor substitute. In federated training, the cost of privacy grew with the number of clients holding the same data,
-and drift correction did not offset it.
+and drift correction did not offset it. Under DP, the robust aggregation rule Grav++ reduced to weighting clients by
+the cube of their size, which left accuracy unchanged for equal clients and removed whole classes when one client
+dominated.
 
 The audits agreed with the accounting. Attacks and canaries exposed non-private models, found at most 1.8\% of training
 images at 1\% FPR in composition-matched attacks on the audited DP models, and showed that unclipped weight noise leaks

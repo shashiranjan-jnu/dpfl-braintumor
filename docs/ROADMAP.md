@@ -701,5 +701,5 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 
 - [x] Step 9.1 Grav++ implemented and piloted (D116, D118): fails under DP at epsilon 8, pull collapses to client size cubed
 - [x] Step 9.2 Grav++ full grid, seeds 1-5, no DP, epsilon 8 and 3, five partitions (D119): notebooks 41 (45 runs) and 42 (30 runs, rerun after the push fix, D121, D122)
-- [ ] Step 9.3 CPU notebook 43: Grav++ tables, supplement tables S27-S28, manifest v2.6, GPU hours (D122, D123)
+- [x] Step 9.3 CPU notebook 43: Grav++ tables, supplement tables S27-S28, manifest v2.6, GPU hours (D122, D123, D124)
 - [~] Step 9.4 Paper: Grav++ written in (D123, tables from notebook 43); slice-cap proposition (D117); supervisor revisions
