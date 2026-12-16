@@ -41,6 +41,8 @@ PHASE7_GRIDS = {
     "7.6 audits": ["week19_canary", "week19_patient16_targets", "week19_patient16_shadows", "week19_m2_targets",
                    "week19_m2_shadows"],
     "7.7 explanations": ["week20_xai_dp", "week20_xai_es", "week20_xai_frac"],
+    "9 Grav++ aggregation (seed 0 pilot and seeds 1 to 5, D116, D119)": [
+        "week26_gravpp_pilot", "week27_gravpp_seeds_a", "week27_gravpp_seeds_b"],
 }
 PHASE7_GLOBS = ["paper/supplement/tables/*.tex", "results/screen/*.csv", "results/screen/*.json", "results/screen/*.md", "results/screen/*.png",
                 "results/screen/*.gz", "results/screen/recal_img/*", "results/units_img/*", "configs/protocol_v2.yaml",
@@ -83,10 +85,10 @@ def build(version: str = "v1") -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--version", choices=["v1", "v2", "v2.1", "v2.2", "v2.3", "v2.4", "v2.5"], default="v1",
+    ap.add_argument("--version", choices=["v1", "v2", "v2.1", "v2.2", "v2.3", "v2.4", "v2.5", "v2.6"], default="v1",
                     help="v1 keeps FROZEN_MANIFEST.json; v2 writes FROZEN_MANIFEST_v2.json with the Phase 7 grids; v2.1 adds the "
                          "Phase 7 figures and the selection epsilon table (D91) in FROZEN_MANIFEST_v2.1.json; v2.2 adds the primary-set rescoring "
-                         "of D95; v2.4 regenerates the supplement tables and Phase 7 figures with neutral labels (D113); v2.5 corrects the rate labels of two supplement tables (D114)")
+                         "of D95; v2.4 regenerates the supplement tables and Phase 7 figures with neutral labels (D113); v2.5 corrects the rate labels of two supplement tables (D114); v2.6 adds the Grav++ grids and tables (D123)")
     a = ap.parse_args()
     suffix = "" if a.version == "v1" else f"_{a.version}"
     path = os.path.join(ROOT, "results", f"FROZEN_MANIFEST{suffix}.json")

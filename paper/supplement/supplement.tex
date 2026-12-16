@@ -111,7 +111,7 @@ source signal is already present in the images before training.
 \section{Privacy accounting and selection cost}
 Table~\ref{tab:s_eps} gives the accounted privacy loss of every private configuration. Federated learning rates were
 chosen among two candidates trained on the same records, and composing the guarantee over both candidates raises
-record-level $\varepsilon=8$ to 11.98, following the analysis of Papernot and Steinke for hyperparameter search.\textsuperscript{[43]} The
+record-level $\varepsilon=8$ to 11.98, following the analysis of Papernot and Steinke for hyperparameter search.\textsuperscript{[44]} The
 worst-unit $\varepsilon$ composes a patient-level guarantee over the clients that hold one unit.
 
 \input{tables/eps.tex}
@@ -213,12 +213,16 @@ Table~\ref{tab:s_holm} the two families of comparisons fixed before the runs.
 \input{tables/stem.tex}
 \input{tables/holm.tex}
 
-\section{Client count and drift correction on the primary test set}
+\section{Client count, drift correction and robust aggregation on the primary test set}
 Table~\ref{tab:s_slopes_primary} gives the client-count slopes on the clean and the primary test set, and
 Table~\ref{tab:s_scaffold_primary} compares size-weighted SCAFFOLD with FedAvg on the full and the primary test set.
+Table~\ref{tab:s_gravpp_primary} compares Grav++ with FedAvg and SCAFFOLD on the primary test set, and
+Table~\ref{tab:s_gravpp_mechanism} relates its aggregation weights to client size.
 
 \input{tables/slopes_primary.tex}
 \input{tables/scaffold_primary.tex}
+\input{tables/gravpp_primary.tex}
+\input{tables/gravpp_mechanism.tex}
 
 \section{Membership and canary audits on the primary test set}
 Table~\ref{tab:s_lira_primary} repeats the attack of Section S5 with the primary non-members, adds the TPR at 0.1\%
@@ -268,7 +272,7 @@ weaker guarantee for a person who contributes several such units, and the per-pe
 Every client runs DP-SGD on its own data, so each update it sends is already a private release. The guarantee
 therefore holds against an honest-but-curious server, against other clients and against anyone who sees the released
 model. Client sizes $n_j$ and $U_j$ and the server-held validation split are treated as public, and no secure
-aggregation or other cryptographic protection\textsuperscript{[33]} is used. A unit split across $m$ clients is protected by the composition of $m$ guarantees, and the worst
+aggregation or other cryptographic protection\textsuperscript{[34]} is used. A unit split across $m$ clients is protected by the composition of $m$ guarantees, and the worst
 case over units is reported. Client-level DP, which hides the participation of a whole hospital,\textsuperscript{[26]} was
 not evaluated, because with three to 15 clients the noise needed to mask one client would dominate the aggregate.
 
@@ -290,8 +294,8 @@ single run.
 
 \subsection*{Data curation}
 Three public collections were combined, namely Figshare (3064 T1-weighted contrast-enhanced slices from 233 patients
-with expert tumour masks),\textsuperscript{[34,35]} SARTAJ (3264 images)\textsuperscript{[36]} and Br35H (3861
-images).\textsuperscript{[37]} Glioma, meningioma, pituitary tumour and no-tumour labels were kept, which left 7828 labelled
+with expert tumour masks),\textsuperscript{[35,36]} SARTAJ (3264 images)\textsuperscript{[37]} and Br35H (3861
+images).\textsuperscript{[38]} Glioma, meningioma, pituitary tumour and no-tumour labels were kept, which left 7828 labelled
 images, and Algorithm~1 summarises the curation steps described next.
 
 Each image was clipped to its 0.5th and 99.5th intensity percentiles, scaled to 8 bits, padded to a square and resized
@@ -319,7 +323,7 @@ A second screen searched for copies that the NCC check cannot see, at five neste
 exact copy of the $128\times128$ array (SHA-1 hash). L1 adds resampling, contrast and brightness changes, Gaussian
 noise and JPEG compression, scored by NCC at $64\times64$ pixels. L2 adds the eight rotations and reflections of the
 dihedral group $D_4$, scored by the maximum NCC over the group. L3 adds rotation up to $10^\circ$, zoom, translation
-and cropping, scored by masked NCC\textsuperscript{[38]} over the overlap of the two frames, maximised over 880 search
+and cropping, scored by masked NCC\textsuperscript{[39]} over the overlap of the two frames, maximised over 880 search
 variants. L4 adds a gamma change, histogram equalisation or contrast-limited adaptive histogram equalisation, scored as
 the larger of the L3 score and the L3 score on blurred rank-normalised images. Scores are nested, so an image that
 matches at one level also matches at every higher level. L0 to L2 were applied to all pairs, and L3 and L4 to each
@@ -390,7 +394,7 @@ DP accounting\textsuperscript{[20]} in Opacus\textsuperscript{[21]} gives the ta
 $T\times S=1000$ steps. Record-level targets were $\varepsilon$ of 1, 3 and 8, central patient-level targets 3, 8,
 16, 32 and 64, and federated patient-level runs used $\varepsilon=8$. For slice caps, the privacy loss distribution
 (PLD) of the mixture $\min(J,m)$ under worst-case aligned gradients was composed over 1000 steps with the
-\texttt{dp\_accounting} library,\textsuperscript{[41,42]} and numerical R\'enyi accounting served
+\texttt{dp\_accounting} library,\textsuperscript{[42,43]} and numerical R\'enyi accounting served
 as a check. Per-patient targets were $\varepsilon$ of 16 and 32 for patient sampling and $m=1$, and 32 for the other
 arms. A clip-only ablation with $\sigma=0$ separates the cost of clipping from that of noise.
 
@@ -398,7 +402,7 @@ Learning rates were selected by a rule fixed before the runs. For each central D
 (0.02, 0.01, 0.003 and 0.001) were trained at seed 0, and the rate with the lowest best validation loss was rerun at
 seeds 1 to 5. The reported models and their four selection runs used the same private records. By sequential
 composition, the procedure that releases one reported model is therefore at most as private as five runs of the
-mechanism, since the choice of rate is post-processing of the four selection runs.\textsuperscript{[43]} Each result
+mechanism, since the choice of rate is post-processing of the four selection runs.\textsuperscript{[44]} Each result
 states the single-run $\varepsilon$, which is the guarantee of the mechanism, and the five-run $\varepsilon$, which
 bounds the whole procedure. Federated learning rates were chosen among $k=2$ candidates in the same way, and the
 $\varepsilon$ composed over both candidates is reported for them. A base grid trained every central configuration at a
@@ -411,13 +415,23 @@ Per-example gradients were computed in physical chunks of 32 examples, so memory
 number of parameters $P$, and one local step costs $O(|B|\,P)$. Central training is the one-client case on the pooled
 training set.
 
-\subsection*{Drift correction and the weight-noise comparator}
-FedProx\textsuperscript{[39]} adds a proximal term with weight $\mu$ to each local objective, and $\mu$ of 0.01, 0.1, 1 and 10
-was screened on validation loss at seed 0. SCAFFOLD\textsuperscript{[40]} uses option II control variates with two
+\subsection*{Drift correction, robust aggregation and the weight-noise comparator}
+FedProx\textsuperscript{[40]} adds a proximal term with weight $\mu$ to each local objective, and $\mu$ of 0.01, 0.1, 1 and 10
+was screened on validation loss at seed 0. SCAFFOLD\textsuperscript{[41]} uses option II control variates with two
 corrections that the present setting requires. The control-variate normaliser uses the displacement of heavy-ball
 momentum, $\eta\,M(L,\beta)$ with $M=\sum_{l=1}^{L}(1-\beta^l)/(1-\beta)$ over $L$ local steps, in place of $L\eta$,
 and the server control variate is averaged with the same size weights as the model. An ablation keeps the uniform
 average of the original algorithm.
+
+Grav++\textsuperscript{[33]} weights each update by a pull $p_j=n_j\rho_j^{\gamma}/(r_j^2+\kappa)$ (Eq.~(6) of the
+article). It was implemented from the published equations with $\gamma=2$, $\beta=0.8$ and $\kappa=10^{-6}$, reputations
+starting at 0.5, the coordinate-wise median with the mean of the two middle values for an even number of clients, and
+a fall-back to size weights if every pull is zero, which did not occur in any reported run. The weights and reputations
+of every round were stored with each run. Grav++ uses only the released noisy parameters and the public client sizes,
+so the accountant output is unchanged, which a unit test confirms. An eight-run pilot at seed 0 (natural and Dirichlet
+$\alpha=0.5$ partitions, without DP and at $\varepsilon=8$, learning rates 0.003 and 0.01) preceded the full grid and
+selected nothing. The full grid used the learning rate selected for FedAvg in each configuration, so Grav++ added no
+selection step and no privacy cost of selection.
 
 To test the mechanism of the closest prior work,\textsuperscript{[13]} Gaussian noise $\mathcal{N}(0,s^2)$ was added to
 each client's weights after local training, without clipping or accounting. The published value $s=0.5$ was kept, and
@@ -474,14 +488,14 @@ audit covered central training without DP, record-level $\varepsilon=8$ and pati
 units, and FedAvg with weight noise $s=0.003$.
 
 \subsection*{Explanation evaluation}
-Grad-CAM\textsuperscript{[44]} on the last residual block, Grad-CAM++\textsuperscript{[45]} and Integrated Gradients
-(IG)\textsuperscript{[46]} with a black baseline and 32 steps were computed for the true class of the 645 Figshare
+Grad-CAM\textsuperscript{[45]} on the last residual block, Grad-CAM++\textsuperscript{[46]} and Integrated Gradients
+(IG)\textsuperscript{[47]} with a black baseline and 32 steps were computed for the true class of the 645 Figshare
 test tumour images that have expert masks. At $128\times128$ input the last block has $4\times4$ resolution, and maps
 are upsampled bilinearly. Localisation used the pointing game with a 3-pixel tolerance, the intersection over union
 (IoU) of the top 15\% of pixels with the mask and the share of saliency inside the mask, on correctly classified
 images.
 
-Faithfulness used deletion and insertion curves over 20 steps.\textsuperscript{[47]} A model-parameter randomisation
+Faithfulness used deletion and insertion curves over 20 steps.\textsuperscript{[48]} A model-parameter randomisation
 test\textsuperscript{[31]} on 64 images compared maps of each trained model with those of a fully re-initialised network.
 The share of Grad-CAM mass on the outer 8-pixel rim of the brain tested for skull-border artefacts. Consistency
 across seeds adapts the metric of Gupta et al.,\textsuperscript{[13]} with the seeds of one configuration in place of
@@ -507,7 +521,7 @@ recovers explanation quality.
 Table~1 gives the data per source. The natural partition assigns each source to one client, giving
 clients of 2029 (Figshare), 351 (SARTAJ) and 230 (Br35H) training images with strong label skew, since no-tumour
 images come only from SARTAJ and Br35H. Synthetic partitions split the same 2610 images into 10 clients uniformly at
-random or by a Dirichlet prior over class proportions with $\alpha$ of 0.1, 0.5 or 5.0.\textsuperscript{[48]} The
+random or by a Dirichlet prior over class proportions with $\alpha$ of 0.1, 0.5 or 5.0.\textsuperscript{[49]} The
 $\alpha=0.5$ partition was also built with $K$ of 3, 5 and 15 clients, and a Dirichlet partition over whole units
 ($\alpha=0.5$, $K=10$) serves patient-level DP.
 
@@ -519,13 +533,13 @@ mechanism of the closest prior work, and record-level DP-SGD calibrated to a per
 the slice caps. Balanced accuracy is the primary utility metric because the four classes are imbalanced across
 sources, and Table~2 lists the training settings.
 
-The classifier is an ImageNet-pretrained\textsuperscript{[49]} ResNet-18\textsuperscript{[50]} whose first convolution sums the three colour filters
+The classifier is an ImageNet-pretrained\textsuperscript{[50]} ResNet-18\textsuperscript{[51]} whose first convolution sums the three colour filters
 into one input channel. Batch normalisation layers stay in inference mode with their pretrained statistics, so the
 network treats every example independently and per-example clipping remains valid, while their affine parameters are
 trained.
 
 
-All models were trained in PyTorch\textsuperscript{[51]} 2.11.0 with CUDA 12.8 and per-example gradients from \texttt{torch.func}, with the
+All models were trained in PyTorch\textsuperscript{[52]} 2.11.0 with CUDA 12.8 and per-example gradients from \texttt{torch.func}, with the
 R\'enyi accountant of Opacus 1.6.0 and the PLD accountant of \texttt{dp\_accounting} 0.6.0, on Kaggle machines with two
 NVIDIA T4 GPUs. Training the 938 distinct runs of the study took 174.1 GPU hours, the sum of the per-run training times
 (some runs serve more than one analysis, so the experiment grids list 987 entries). The time for screening, audit
@@ -535,16 +549,16 @@ regenerated on Kaggle from the stored run files and frozen with SHA-256 hashes b
 \subsection*{Statistical analysis}
 Every setting was trained with seeds 1 to 5, and seed 0 was reserved for learning-rate and $\mu$ selection. Results
 are seed means with $t$-based 95\% confidence intervals from the sample standard deviation. Two families of
-comparisons were fixed in advance and corrected with the Holm method,\textsuperscript{[52]} namely every slice cap and record-level DP
+comparisons were fixed in advance and corrected with the Holm method,\textsuperscript{[53]} namely every slice cap and record-level DP
 against patient sampling at per-patient $\varepsilon=32$, and patient sampling at $\varepsilon$ of 16, 32 and 64
-against record-level $\varepsilon=8$, both by Welch $t$-tests over seeds. SCAFFOLD was compared with FedAvg by paired
-$t$-tests over seeds with Holm correction across 15 configurations. The client-count effect is the least-squares slope
+against record-level $\varepsilon=8$, both by Welch $t$-tests over seeds. SCAFFOLD and Grav++ were each compared with
+FedAvg by paired $t$-tests over seeds with Holm correction across 15 configurations. The client-count effect is the least-squares slope
 of balanced accuracy on $\ln K$ over 20 runs per setting.
 
 Explanation metrics carry 95\% intervals from 2000 bootstrap resamples of test persons. A difference between a DP
 configuration and its matched control has a two-sided bootstrap $p$-value, Holm-adjusted within each combination of
 metric and control, and the two are called equivalent when the 90\% interval lies within $\pm0.05$, the two one-sided
-tests (TOST) margin fixed before the runs.\textsuperscript{[53]} A configuration is Pareto-optimal within a per-patient $\varepsilon$ budget
+tests (TOST) margin fixed before the runs.\textsuperscript{[54]} A configuration is Pareto-optimal within a per-patient $\varepsilon$ budget
 when no other configuration within that budget is at least as good in balanced accuracy, IoU and consistency and
 better in one. For the base grid, the relation between explanation quality and privacy was tested with the Pearson
 correlation between each metric and balanced accuracy, and with an ordinary least-squares fit on accuracy and
@@ -594,6 +608,15 @@ configuration differed from FedAvg, with the smallest adjusted $p=0.064$
 unequal clients, reaching 0.590 against 0.825 for size-weighted SCAFFOLD on the natural partition at $\varepsilon=8$
 (full test set, Table~\ref{tab:s_scaffold}). Control variates must therefore be averaged with the same weights as the
 model, or the correction harms the unequal and noisy settings in which it is most needed.
+
+Grav++ behaved as weighting by the cube of client size under DP (Tables~\ref{tab:s_gravpp_primary}
+and~\ref{tab:s_gravpp_mechanism}). Its reputations were the same for every client in each DP run, for example 0.454 at
+round 1 and 0.269 at round 100 on the uniform partition, so they did not distinguish clients. On the uniform partition
+the weights stayed uniform within 0.0005 and the predictions matched FedAvg exactly at 4 of 5 seeds at $\varepsilon=8$
+and at 5 of 5 at $\varepsilon=3$. Without DP, Grav++ gave the largest client less weight than size weighting on the
+natural partition (0.203 against 0.777), and training was unstable on the two most skewed partitions. The validation
+loss exceeded 5 in 7 to 20 of the 100 rounds of every natural-partition run and in 31 to 44 rounds of every Dirichlet
+0.1 run, with peaks of 12.3 to 23.1. Model selection on validation loss kept a round outside these episodes.
 
 \subsection*{Membership inference}
 TPR at 0.1\% FPR was 0.033 without DP and 0.002 to 0.006 under DP, but with 602 non-members the smallest non-zero FPR

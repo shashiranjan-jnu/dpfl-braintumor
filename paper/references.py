@@ -8,9 +8,14 @@ checked against the NeurIPS 2023 proceedings page and the IEEE TIP record (volum
 lioluwadare2026, koskela2020, doroshenko2022, deng2009, paszke2019 and holm1979 were added and checked against the
 authors' PDFs and the arXiv, PMLR, PoPETs, IEEE and NeurIPS records, and paul2026 gained its article number (PubMed
 PMID 42236849). schuirmann1987 was added the same day from the Springer record (volume 15, issue 6, pages 657-680).
+ranjan2025 was added on 16 Dec 2026 from the authors' accepted version (Procedia Computer Science, ICMLDE 2025).
 LaTeX markup is allowed. Journal abbreviations follow the NLM catalogue.
 """
 REFS = {
+    "ranjan2025": "Ranjan S, N P. Robust federated aggregation for untrusted data using direction-aware gravitational "
+                  "weighting. \\textit{Procedia Comput Sci}. 2025. [CHECK: volume, pages and DOI once published; "
+                  "entry taken from the authors' accepted version, International Conference on Machine Learning and "
+                  "Data Engineering]",
     "schuirmann1987": "Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for "
                       "assessing the equivalence of average bioavailability. \\textit{J Pharmacokinet Biopharm}. "
                       "1987;15(6):657-680. doi:10.1007/BF01068419",

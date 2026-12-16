@@ -549,6 +549,41 @@ def s_scaffold_primary() -> str:
                   "Primary diff.", "$p$ Holm"], rows, align="llrrrrrrr", resize=True)
 
 
+def s_gravpp_primary() -> str:
+    d = pd.read_csv(os.path.join(T, "week27_gravpp_primary.csv"))
+    rows = [[scen(r["partition"]), regime(r["regime"]), f"{r['lr']:g}", f"{r['n_largest_share']:.3f}",
+             f"{r['n3_largest_share']:.3f}", f3(r["fedavg"]), f3(r["scaffold"]),
+             f"{r['gravpp']:.3f} ({r['gravpp_lo']:.3f}, {r['gravpp_hi']:.3f})", f"{r['primary_diff']:+.3f}",
+             pv(r["primary_p_holm"]), f"{int(r['gravpp_runs_zero_recall'])}/5"] for _, r in d.iterrows()]
+    return table("tab:s_gravpp_primary", "Grav++ against FedAvg and size-weighted SCAFFOLD on the primary test set, "
+                 "seeds 1 to 5 at the FedAvg learning rate. Largest $n/N$ and $n^3$, share of the largest client under "
+                 "size weights and under weights proportional to $n_j^3$. Grav++ mean (95\\% CI); difference, Grav++ "
+                 "minus FedAvg paired over seeds, Holm correction over 15 configurations. Zero recall, runs with a "
+                 "class never predicted on the primary set.",
+                 ["Partition", "Regime", "lr", "Largest $n/N$", "Largest $n^3$", "FedAvg", "SCAFFOLD", "Grav++",
+                  "Diff.", "$p$ Holm", "Zero recall"], rows, align="llrrrrrrrrr", resize=True)
+
+
+def s_gravpp_mechanism() -> str:
+    d = pd.read_csv(os.path.join(T, "week27_gravpp_mechanism.csv"))
+    g = d.groupby(["scenario", "regime"], sort=False).agg(
+        w1=("w1_vs_n3_maxdiff", "max"), big=("w_largest_mean", "mean"), n=("n_largest_share", "first"),
+        n3=("n3_largest_share", "first"), s2=("sum_w2_mean", "mean"), s2f=("sum_w2_fedavg", "first"),
+        nv=("noise_var_ratio", "mean")).reset_index()
+    order = {s: i for i, s in enumerate(["natural3", "iid_k10", "dir0.1_k10", "dir0.5_k10", "dir5.0_k10"])}
+    rk = {"no DP": 0, "eps 8": 1, "eps 3": 2}
+    g = g.assign(_a=g.scenario.map(order), _b=g.regime.map(rk)).sort_values(["_a", "_b"])
+    rows = [[scen(r.scenario), regime(r.regime), f"{r.n:.3f}", f"{r.n3:.3f}", f"{r.big:.3f}", f"{r.w1:.3f}",
+             f"{r.s2f:.3f}", f"{r.s2:.3f}", "--" if pd.isna(r.nv) else f"{r.nv:.3f}"] for r in g.itertuples()]
+    return table("tab:s_gravpp_mechanism", "Grav++ aggregation weights against client size, seeds 1 to 5. Largest "
+                 "$n/N$ and $n^3$ as in Table~\\ref{tab:s_gravpp_primary}; mean Grav++ weight of the largest client over "
+                 "100 rounds; largest absolute gap between the round-1 Grav++ weights and the $n_j^3$ shares (maximum "
+                 "over clients and seeds); $\\sum_j w_j^2$ under size weights and under Grav++ (mean over rounds); and "
+                 "the variance of the DP noise in the aggregate under Grav++ relative to size weights.",
+                 ["Partition", "Regime", "Largest $n/N$", "Largest $n^3$", "Grav++ largest", "Gap to $n^3$",
+                  "$\\sum w^2$ size", "$\\sum w^2$ Grav++", "Noise var.\\ ratio"], rows, align="llrrrrrrr",
+                 resize=True)
+
 def s_lira_primary() -> str:
     d = pd.read_csv(os.path.join(T, "week23_mia_primary.csv"))
     names = {"pooled": "all", "matched": "matched", "figshare": "Figshare"}
@@ -660,6 +695,7 @@ def s_mediation_primary() -> str:
 SECTIONS_V2 = [("screen", s_screen), ("primary_all", s_primary_all), ("class_primary", s_class_primary),
                ("selection", s_selection), ("tuned", s_tuned), ("selection_eps", s_selection_eps), ("stem", s_stem),
                ("holm", s_holm), ("slopes_primary", s_slopes_primary), ("scaffold_primary", s_scaffold_primary),
+               ("gravpp_primary", s_gravpp_primary), ("gravpp_mechanism", s_gravpp_mechanism),
                ("lira_primary", s_lira_primary), ("lira_p7", s_lira_p7), ("canary", s_canary),
                ("xai_matched", s_xai_matched), ("xai_arms", s_xai_arms), ("pareto", s_pareto),
                ("xai_primary", s_xai_primary), ("mediation_primary", s_mediation_primary)]
