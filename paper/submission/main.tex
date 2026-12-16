@@ -593,17 +593,17 @@ worse rate for record-level clip-only training (0.783 against 0.817).
 \toprule
 Setting & Central, image & Central, patient & FedAvg, natural\\
 \midrule
-No DP & 0.881 (0.862, 0.899) & 0.881 (0.862, 0.899) & 0.813 (0.805, 0.822)\\
-Clip only & 0.783 (0.742, 0.825) & 0.843 (0.827, 0.860) & n.r.\\
-$\varepsilon=1$ & 0.621 (0.569, 0.673) & n.r. & 0.513 (0.459, 0.568)\\
-$\varepsilon=3$ & 0.727 (0.700, 0.755) & 0.473 (0.436, 0.510) & 0.656 (0.645, 0.666)\\
-$\varepsilon=8$ & 0.757 (0.730, 0.783) & 0.648 (0.599, 0.697) & 0.742 (0.712, 0.772)\\
-$\varepsilon=16$ & n.r. & 0.743 (0.673, 0.814) & n.r.\\
-$\varepsilon=32$ & n.r. & 0.792 (0.748, 0.836) & n.r.\\
-$\varepsilon=64$ & n.r. & 0.804 (0.773, 0.835) & n.r.\\
+No DP & 0.881 & 0.881 & 0.813\\
+Clip only & 0.783 & 0.843 & n.r.\\
+$\varepsilon=1$ & 0.621 & n.r. & 0.513\\
+$\varepsilon=3$ & 0.727 & 0.473 & 0.656\\
+$\varepsilon=8$ & 0.757 & 0.648 & 0.742\\
+$\varepsilon=16$ & n.r. & 0.743 & n.r.\\
+$\varepsilon=32$ & n.r. & 0.792 & n.r.\\
+$\varepsilon=64$ & n.r. & 0.804 & n.r.\\
 \bottomrule
 \end{tabular*}
-\par\smallskip{\scriptsize Mean (95\% CI) over five seeds at the selected learning rates. Image and patient denote the privacy unit. n.r., not run.}
+\par\smallskip{\scriptsize Mean over five seeds at the selected learning rates, with 95\% CIs in Supplementary Table S19. Image and patient denote the privacy unit. n.r., not run.}
 \end{table}
 
 Patient-level DP reached 0.743 at $\varepsilon=16$, 0.792 at $\varepsilon=32$ and 0.804 at $\varepsilon=64$. Against
