@@ -12,9 +12,27 @@ ranjan2025 was added on 16 Dec 2026 from the authors' accepted version (Procedia
 On 16 Dec 2026 ganesh2024, charles2024, choquettechoo2024, zhu2022, feldman2021, chua2024, wu2019, ganesh2025,
 schuchardt2025 and knolle2026b were added for Proposition 1 and checked against the arXiv, ICLR, PMLR, NeurIPS, COLM
 and CVF records (knolle2026b against its PDF, v1 of 15 Sep 2026).
+On 16 Dec 2026 swati2019, deepak2019, tahosin2026 (from the authors' published PDF, IEEE JBHI), blanchard2017,
+yin2018 and guerraoui2021 were added for the Introduction and checked against the publisher, NeurIPS, PMLR and EPFL/dblp records.
 LaTeX markup is allowed. Journal abbreviations follow the NLM catalogue.
 """
 REFS = {
+    "swati2019": "Swati ZNK, Zhao Q, Kabir M, et al. Brain tumor classification for MR images using transfer learning and "
+                 "fine-tuning. \\textit{Comput Med Imaging Graph}. 2019;75:34-46. doi:10.1016/j.compmedimag.2019.05.001",
+    "deepak2019": "Deepak S, Ameer PM. Brain tumor classification using deep CNN features via transfer learning. "
+                  "\\textit{Comput Biol Med}. 2019;111:103345. doi:10.1016/j.compbiomed.2019.103345",
+    "tahosin2026": "Tahosin MS, Sheakh MA, Alam MJ, et al. FedVGM: enhancing federated learning performance on "
+                   "multi-dataset medical images with XAI. \\textit{IEEE J Biomed Health Inform}. 2026;30(2):1272-1285. "
+                   "doi:10.1109/JBHI.2025.3600361",
+    "blanchard2017": "Blanchard P, El Mhamdi EM, Guerraoui R, Stainer J. Machine learning with adversaries: Byzantine "
+                     "tolerant gradient descent. In: \\textit{Advances in Neural Information Processing Systems 30}. "
+                     "2017:119-129.",
+    "yin2018": "Yin D, Chen Y, Ramchandran K, Bartlett P. Byzantine-robust distributed learning: towards optimal "
+               "statistical rates. In: \\textit{Proceedings of the 35th International Conference on Machine Learning}. "
+               "PMLR; 2018;80:5650-5659.",
+    "guerraoui2021": "Guerraoui R, Gupta N, Pinot R, Rouault S, Stephan J. Differential privacy and Byzantine resilience "
+                     "in SGD: do they add up? In: \\textit{Proceedings of the 2021 ACM Symposium on Principles of "
+                     "Distributed Computing}. ACM; 2021:391-401. doi:10.1145/3465084.3467919",
     "ganesh2024": "Ganesh A. Tight group-level DP guarantees for DP-SGD with sampling via mixture of Gaussians "
                   "mechanisms. \\textit{arXiv}. Preprint posted online 2024. arXiv:2401.10294",
     "charles2024": "Charles Z, Ganesh A, McKenna R, et al. Fine-tuning large language models with user-level "
