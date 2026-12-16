@@ -589,9 +589,9 @@ worse rate for record-level clip-only training (0.783 against 0.817).
 \begin{table}[htbp]
 \caption{Balanced accuracy on the primary test set.}\label{tab:utility}
 \footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{0.22\linewidth}p{0.22\linewidth}p{0.26\linewidth}@{}}
 \toprule
-Setting & Central, image & Central, patient & FedAvg, natural\\
+Setting & Central,\newline record-level DP & Central,\newline patient-level DP & FedAvg (natural),\newline record-level DP\\
 \midrule
 No DP & 0.881 & 0.881 & 0.813\\
 Clip only & 0.783 & 0.843 & n.r.\\
@@ -603,7 +603,7 @@ $\varepsilon=32$ & n.r. & 0.792 & n.r.\\
 $\varepsilon=64$ & n.r. & 0.804 & n.r.\\
 \bottomrule
 \end{tabular*}
-\par\smallskip{\scriptsize Mean over five seeds at the selected learning rates, with 95\% CIs in Supplementary Table S19. Image and patient denote the privacy unit. n.r., not run.}
+\par\smallskip{\scriptsize Mean over five seeds at the selected learning rates, with 95\% CIs in Supplementary Table S19. n.r., not run.}
 \end{table}
 
 Patient-level DP reached 0.743 at $\varepsilon=16$, 0.792 at $\varepsilon=32$ and 0.804 at $\varepsilon=64$. Against
