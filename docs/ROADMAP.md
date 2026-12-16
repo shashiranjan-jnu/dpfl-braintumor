@@ -700,6 +700,6 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [ ] Choose a fallback venue, such as Computers in Biology and Medicine or IEEE JBHI
 
 - [x] Step 9.1 Grav++ implemented and piloted (D116, D118): fails under DP at epsilon 8, pull collapses to client size cubed
-- [ ] Step 9.2 Grav++ full grid, seeds 1-5, no DP, epsilon 8 and 3, five partitions (D119): notebooks 41 (45 runs) and 42 (30 runs)
-- [ ] Step 9.3 CPU notebook: primary rescore of Grav++ runs, mechanism table, Grav++ rows in the aggregation tables
+- [x] Step 9.2 Grav++ full grid, seeds 1-5, no DP, epsilon 8 and 3, five partitions (D119): notebooks 41 (45 runs) and 42 (30 runs, rerun after the push fix, D121, D122)
+- [~] Step 9.3 CPU notebook 43: Grav++ primary comparison and mechanism tables (D122); Grav++ rows in the paper tables in Step 9.4
 - [ ] Step 9.4 Paper: Grav++ in Methods, Results, Discussion; slice-cap proposition (D117); supervisor revisions
