@@ -740,7 +740,7 @@ Natural & 0.777 & 0.993 & $-0.008$ (1.000) & $-0.420$ (0.003) & $-0.357$ (0.001)
 
 \subsection{Membership inference}
 Table~\ref{tab:lira} and Fig.~\ref{fig:lira} show that, without DP, LiRA found 11.4\% of training images at 1\% FPR
-(9.1\% with matched non-members) and separated 107 training from 34 test persons with AUC 0.824. The ROC curves average five targets, and the shading marks FPRs below the resolution of the non-member set. Under DP the pooled
+(9.1\% with matched non-members) and separated 107 training from 34 test persons with AUC 0.824 (95\% CI 0.773 to 0.875). The ROC curves average five targets, and the shading marks FPRs below the resolution of the non-member set. Under DP the pooled
 TPR was 0.013 to 0.024, but the non-members differ from the members, with Br35H at 0.7\% against 8.8\% and no-tumour
 images at 9.3\% against 16.6\%. With matched non-members, the TPR was 0.006 to 0.013, none significantly above 0.010
 ($p\ge0.184$). Diverged models at chance reached 0.035 pooled, so rates of a few percent can arise without a usable
@@ -754,21 +754,14 @@ classifier. Values at 0.1\% FPR lie below the resolution of $1/602$ (Supplementa
 Target & Bal. acc. & Image AUC & TPR & Matched & Figshare & Patient AUC\\
 \midrule
 No DP & 0.813 & 0.684 & 0.114 & 0.091 & 0.106 & 0.824\\
- &  & {\scriptsize (0.646, 0.723)} & {\scriptsize (0.080, 0.148)} & {\scriptsize (0.079, 0.104)} & {\scriptsize (0.075, 0.137)} & {\scriptsize (0.773, 0.875)}\\[2pt]
 $\varepsilon=8$ & 0.742 & 0.474 & 0.021 & 0.006 & 0.024 & 0.446\\
- &  & {\scriptsize (0.459, 0.489)} & {\scriptsize (0.010, 0.031)} & {\scriptsize ($-$0.002, 0.014)} & {\scriptsize (0.004, 0.043)} & {\scriptsize (0.416, 0.475)}\\[2pt]
 $\varepsilon=3$ & 0.656 & 0.558 & 0.024 & 0.013 & 0.022 & 0.559\\
- &  & {\scriptsize (0.531, 0.585)} & {\scriptsize (0.013, 0.035)} & {\scriptsize ($-$0.001, 0.026)} & {\scriptsize (0.010, 0.034)} & {\scriptsize (0.521, 0.597)}\\[2pt]
 $\varepsilon=1$ & 0.513 & 0.487 & 0.013 & 0.006 & 0.011 & 0.458\\
- &  & {\scriptsize (0.471, 0.503)} & {\scriptsize (0.005, 0.021)} & {\scriptsize ($-$0.001, 0.013)} & {\scriptsize (0.003, 0.019)} & {\scriptsize (0.397, 0.519)}\\[2pt]
 Weight noise & 0.780 & 0.603 & 0.047 & 0.047 & 0.055 & 0.761\\
- &  & {\scriptsize (0.579, 0.626)} & {\scriptsize (0.036, 0.057)} & {\scriptsize (0.039, 0.055)} & {\scriptsize (0.049, 0.061)} & {\scriptsize (0.711, 0.812)}\\[2pt]
 Diverged & 0.255 & 0.504 & 0.035 & 0.028 & 0.038 & 0.531\\
- &  & {\scriptsize (0.446, 0.562)} & {\scriptsize (0.027, 0.043)} & {\scriptsize (0.012, 0.045)} & {\scriptsize (0.037, 0.038)} & {\scriptsize (0.496, 0.565)}\\[2pt]
-
 \bottomrule
 \end{tabular*}
-\par\smallskip{\scriptsize Mean (95\% CI) over five targets. TPR at 1\% FPR with all, composition-matched and Figshare-only non-members. Bal.\ acc., balanced accuracy.}
+\par\smallskip{\scriptsize Mean over five targets. Supplementary Table S29 gives the 95\% CIs of the image-level columns, except for the diverged models. TPR at 1\% FPR with all, composition-matched and Figshare-only non-members. Bal.\ acc., balanced accuracy.}
 \end{table}
 
 \begin{figure}[htbp]
