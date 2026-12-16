@@ -14,6 +14,8 @@
 \usepackage[switch]{lineno}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{proposition}{Proposition}
+% Run-in theme heading of the Related work, ending with a colon (the class's \paragraph adds a full stop).
+\newcommand{\theme}[1]{\elsparagraph*{#1:}}
 \graphicspath{{figures/}}
 \biboptions{super,sort&compress}
 \setlength{\emergencystretch}{3em}
@@ -145,7 +147,7 @@ copies and for patients shared with training, and every private configuration us
 with the privacy cost of that selection stated.
 
 \subsection{Related work}
-\paragraph{Deep and federated learning for brain tumour MRI} Classification on the Figshare collection moved from
+\theme{Deep and federated learning for brain tumour MRI} Classification on the Figshare collection moved from
 hand-crafted features\cite{cheng2015} to transfer learning, either by fine-tuning a pretrained VGG19 block by
 block\cite{swati2019} or by classifying features of a pretrained GoogLeNet for glioma, meningioma and pituitary
 tumours.\cite{deepak2019} Federated learning for brain tumours began with multi-institutional segmentation, where
@@ -158,7 +160,7 @@ aggregation the most effective of three rules, without a formal privacy guarante
 classification studies states such a guarantee or checks its splits for duplicate image content. They also do not
 measure how the number of clients changes the cost of privacy, which the present study does for 3 to 15 clients.
 
-\paragraph{Differential privacy and the privacy unit} DP has been applied to medical imaging with dedicated DP-SGD
+\theme{Differential privacy and the privacy unit} DP has been applied to medical imaging with dedicated DP-SGD
 libraries and accounting tools.\cite{ziller2021,mironov2017,yousefpour2021} Kaissis et al.\ trained a three-site
 federated chest radiograph model at $\varepsilon=6$,\cite{kaissis2021} and Adnan et al.\ studied private federated
 histopathology with varying numbers of providers.\cite{adnan2022} Tayebi Arasteh et al.\ found that private training
@@ -172,7 +174,7 @@ record-level DP-SGD,\cite{ganesh2024,charles2024} but the cost of patient-level 
 cheaper per-patient caps has not been measured for slice-based medical images. The present study makes that
 comparison at matched per-patient guarantees and proves the guarantee of a per-step slice cap.
 
-\paragraph{Robust aggregation under privacy} Robust aggregation rules limit the influence of faulty or malicious
+\theme{Robust aggregation under privacy} Robust aggregation rules limit the influence of faulty or malicious
 clients, for example by selecting the update closest to its neighbours\cite{blanchard2017} or by a coordinate-wise median
 or trimmed mean.\cite{yin2018} Grav++ weights each client by its data size, the length of its update and a reputation
 built from agreement with a median reference.\cite{ranjan2025} Guerraoui et al.\ showed in theory and in experiments
@@ -181,7 +183,7 @@ SGD.\cite{guerraoui2021} Medical federated studies adopt robust rules such as th
 such rules weight clients once each client's update carries DP noise has not been measured on medical images. The
 present study measures it for Grav++ under client-side DP-SGD.
 
-\paragraph{Membership inference and privacy auditing} Membership inference measures privacy empirically, and the
+\theme{Membership inference and privacy auditing} Membership inference measures privacy empirically, and the
 likelihood-ratio attack (LiRA) compares a target model's confidence on an example with that of shadow models trained
 with and without it.\cite{carlini2022} Knolle et al.\ reported that patients with several similar records can face
 near-perfect attack success even when aggregate success looks random.\cite{knolle2026} The closest federated brain
@@ -191,42 +193,34 @@ bound on $\varepsilon$ from a single training run.\cite{steinke2023} The present
 patients by membership inference, matches non-members to members in composition, and adds a canary audit with
 synthetic patients.
 
-\paragraph{Explanations under privacy} Private training also changes explanations, as Saifullah et al.\ and Manna and
+\theme{Explanations under privacy} Private training also changes explanations, as Saifullah et al.\ and Manna and
 Sett reported across many datasets and methods,\cite{saifullah2024,manna2024} and some saliency methods ignore the
 learned weights.\cite{adebayo2018} Neither DP study evaluated brain MRI or compared private models with non-private
 models of the same accuracy, which the present study does against expert tumour masks.
 
-\paragraph{Benchmark contamination} Vangala et al.\ found that 28.8\% of a widely used Kaggle test split has a
+\theme{Benchmark contamination} Vangala et al.\ found that 28.8\% of a widely used Kaggle test split has a
 near-twin in training.\cite{vangala2026} Checks in the stored orientation, including perceptual hashing, miss a copy
 flipped left to right, and Figshare identifiers that differ only in a trailing letter may denote one
 patient.\cite{lioluwadare2026} The present study screens for flipped, rotated, shifted and contrast-altered copies and
 treats such identifiers as one patient.
 
-\paragraph{Research gap} To the authors' knowledge, no study has measured, for brain tumour MRI on data screened for copies and shared
-patients, the accuracy of record-level DP, patient-level DP and per-patient slice caps at tuned learning rates and
-matched per-patient guarantees. The dependence of that accuracy on the number of federated clients and on the
-aggregation rule, the audited leakage and the effect on explanations at equal accuracy have also not been reported for
-this setting.
+\theme{Research gap} Studies of brain tumour MRI either train without a formal privacy guarantee or protect single
+images rather than patients, and they rarely screen merged collections for duplicate images and shared patients. It
+therefore remains unknown how much accuracy patient-level DP costs against image-level DP on clean data, how that cost
+changes with the number of federated clients and the aggregation rule, whether audits confirm the guarantee, and how
+privacy changes explanations.
 
 \subsection{Contributions}
-The contributions of this work are as follows.
-\begin{enumerate}
-\item \textbf{Integration and curation of three public brain tumour MRI collections.} Figshare, SARTAJ and Br35H are
-combined with a five-level duplicate-detection and patient-grouping strategy that minimises data leakage between
-training and test images. The result is a primary test set free of detected copies and of patients shared with
-training.
-\item \textbf{A classification model with record-level, patient-level and slice-capped DP under matched per-patient
-guarantees.} The three privacy units are built on DP-SGD at each client and compared at equal per-patient privacy. Every
-private configuration uses its own selected learning rate, and the privacy cost of that selection is included in the
-reported guarantee. The patient-level guarantee of the slice cap is stated and proved as Proposition~\ref{prop:cap}.
-\item \textbf{An investigation of federated accuracy under DP and of information leakage.} Accuracy under DP is
-measured for 3 to 15 clients and for natural and Dirichlet data distributions with FedAvg, FedProx, SCAFFOLD and the
-robust rule Grav++.\cite{ranjan2025} Image-level and patient-level leakage is assessed with membership inference
-attacks and a canary-based audit.
-\item \textbf{A privacy-aware explainability analysis.} Grad-CAM maps are scored against expert tumour masks and for
-consistency across training seeds, and each private model is compared with non-private controls of the same
-validation accuracy.
-\end{enumerate}
+The main contributions of this work are as follows.
+\begin{itemize}
+\item A curated brain tumour MRI benchmark from Figshare, SARTAJ and Br35H, with five-level duplicate detection and
+patient grouping to minimise data leakage.
+\item A comparison of record-level, patient-level and slice-capped DP-SGD at matched per-patient guarantees, with a
+proved guarantee for the slice cap (Proposition~\ref{prop:cap}).
+\item An evaluation of federated accuracy under DP across client numbers, data distributions and four aggregation
+rules (FedAvg, FedProx, SCAFFOLD and Grav++\cite{ranjan2025}), with image-level and patient-level leakage audits.
+\item A privacy-aware Grad-CAM analysis against expert tumour masks and across training seeds, at matched accuracy.
+\end{itemize}
 
 Section~\ref{sec:methods} describes the methods, Section~\ref{sec:results} reports the results,
 Section~\ref{sec:discussion} interprets them with their limitations, and Section~\ref{sec:conclusions} concludes.

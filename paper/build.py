@@ -137,6 +137,7 @@ def docx_tex(tex: str, order: list[str]) -> str:
         labels[name] = str(sum(1 for p in sections if p < pos))
     body = re.sub(r"\\ref\{([^}]*)\}", lambda m: labels[m.group(1)], body)
     body = re.sub(r"\\begin\{algorithm\}.*?\\end\{algorithm\}", algorithm_text, body, flags=re.S)
+    body = re.sub(r"\\theme\{([^}]*)\}", r"\\textit{\1:}", body)  # run-in Related work headings
     npr = iter(range(1, 100))  # propositions as bold-labelled italic paragraphs (pandoc drops theorem environments)
     body = re.sub(r"\\begin\{proposition\}(.*?)\\end\{proposition\}",
                   lambda m: f"\\textbf{{Proposition {next(npr)}.}} \\textit{{{m.group(1).strip()}}}", body, flags=re.S)
