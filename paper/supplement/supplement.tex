@@ -51,7 +51,8 @@ can be traced to a hashed table or to a run of a frozen grid. The base grid trai
 fixed learning rate of 0.02 and every federated configuration at its selected rate (Section S13). Sections S1 to S6
 report base-grid analyses on the 747-image clean or the 813-image full test set that have no primary-set counterpart,
 and Sections S7 to S12 report the analyses on the 602-image primary test set. Seeds 1 to 5 give every reported mean, seed 0 serves only for selection, and intervals are two-sided
-95\% $t$-intervals over seeds unless a caption states otherwise.
+95\% $t$-intervals over seeds unless a caption states otherwise. These intervals are not truncated to $[0,1]$, so
+intervals of rates near 0 or 1 can extend beyond that range.
 
 The sections follow the order of the article. Section S1 documents the duplicate check that defines the clean test set,
 Section S2 gives the local-only baselines and the source controls, Section S3 the privacy accounting and the
@@ -95,16 +96,12 @@ most 0.625, below every non-private federated model.
 \input{tables/local.tex}
 
 The per-source controls in Table~\ref{tab:s_sources} separate source composition from diagnostic skill, with
-specificity defined as no-tumour recall within one source. SARTAJ is the
-only source with all four classes, and its four-class balanced accuracy stays below the pooled value in every setting
-that learns more than chance. The pooled number therefore benefits from sources that hold only one or two classes.
+specificity defined as no-tumour recall within one source, and Section S14 interprets them.
 
 \input{tables/sources.tex}
 
 The probe in Table~\ref{tab:s_probe} tests whether penultimate features reveal the source collection within one class,
-Figshare against SARTAJ among tumour images and SARTAJ against Br35H among no-tumour images.
-Trained models decode the source only slightly better than an ImageNet-initialised network and a random network, so the
-source signal is already present in the images before training.
+Figshare against SARTAJ among tumour images and SARTAJ against Br35H among no-tumour images (Section S14).
 
 \input{tables/probe.tex}
 
@@ -130,15 +127,14 @@ no trend.
 
 \input{tables/h5.tex}
 
-FedProx screening at seed 0 (Table~\ref{tab:s_fedprox}) shows that proximal weights of 0.01 and 0.1 change validation
-loss by at most 0.0098. Larger weights lowered the loss in a few private settings and raised it elsewhere, without a
-consistent pattern that would justify carrying FedProx to the seed runs.
+Table~\ref{tab:s_fedprox} gives the FedProx screening at seed 0, which Section S14 summarises. No proximal weight
+changed the loss consistently enough to justify carrying FedProx to the seed runs.
 
 \input{tables/fedprox.tex}
 
-Table~\ref{tab:s_scaffold} compares size-weighted SCAFFOLD with FedAvg. No difference survives Holm correction, and the
-uniform server average of the original algorithm collapses on unequal clients under privacy, most visibly on the
-natural partition, where one client holds 2029 of the 2610 training images (77.7\%).
+Table~\ref{tab:s_scaffold} compares size-weighted SCAFFOLD and the uniform server average of the original algorithm
+with FedAvg on the full test set. On the natural partition one client holds 2029 of the 2610 training images (77.7\%),
+and Section S14 reports the comparison.
 
 \input{tables/scaffold.tex}
 
@@ -181,7 +177,8 @@ settings.
 
 Table~\ref{tab:s_border} tests for skull-border and background artefacts, adds Grad-CAM from the third residual block
 at twice the resolution and lists the cross-seed consistency used in the article. Grad-CAM places less mass on the
-brain rim and outside the brain than their area shares, so neither artefact explains the localisation results.
+brain rim (0.174 to 0.181 of its mass against an area share of 0.308 to 0.351 on the clean set) and outside the brain than their area
+shares, so neither artefact explains the localisation results.
 
 \input{tables/border.tex}
 
@@ -255,7 +252,7 @@ numbers without the prefix S to the article.
 Consider $K$ clients, where client $j$ holds a dataset $D_j$ of $n_j$ images grouped into $U_j$ units, and
 $N=\sum_j n_j=2610$ training images form $U=\sum_j U_j=634$ units. A unit is one Figshare patient, or a group of
 near-identical SARTAJ or Br35H images, because those two collections carry no patient identifiers. A person is the
-patient identity used for evaluation and accounting, defined in Section~2.3 from units and Figshare
+patient identity used for evaluation and accounting, defined in Section~2.2 from units and Figshare
 identifier stems. A server runs $T=100$ rounds, and in each round every client runs $S=10$ local steps on a model
 $f_\theta$ with parameters $\theta$.
 
@@ -285,10 +282,10 @@ guarantee, the leakage that remains measurable, and the change in explanation qu
 
 The code enforces clipping, noise, sampling and accounting, whereas three elements rest on assumptions. Patient
 identity is reconstructed, because only Figshare records patient identifiers, so the patient-level guarantee holds
-for Figshare persons as defined in Section~2.3 and for SARTAJ and Br35H look-alike groups only as far as
+for Figshare persons as defined in Section~2.2 and for SARTAJ and Br35H look-alike groups only as far as
 the grouping is correct. The round with the lowest validation loss is selected on the validation split, which is
 treated as public. Learning rates were chosen on that split among candidates trained on the same private records,
-and Section~2.4 states the $\varepsilon$ of the whole selection procedure next to the $\varepsilon$ of a
+and Section~2.3 states the $\varepsilon$ of the whole selection procedure next to the $\varepsilon$ of a
 single run.
 
 
@@ -309,7 +306,7 @@ SARTAJ and Br35H images linked within Hamming distance 6. Units were assigned to
 in the proportions 70, 10 and 20\%, stratified by dominant source and label with seed 2026. The result was 2610
 training, 422 validation and 813 test images in 821 training and test units and 103 validation units, with no
 recorded Figshare patient identifier in two splits (Table~1). These splits are kept unchanged throughout,
-and leakage that the split did not prevent is removed from the test set instead (Section~2.3).
+and leakage that the split did not prevent is removed from the test set instead (Section~2.2).
 
 Perceptual hashes do not match mirrored copies, so every pair of curated images was first compared by normalised
 cross-correlation (NCC) at $64\times64$ pixels, both as stored and with one image flipped left to right. A test image
@@ -338,7 +335,7 @@ per-image false-match rate is therefore 0.1\% on Figshare images. Recall was mea
 level (seed 2026), drawn from the transformation family of that level and searched through the same shortlist.
 
 Figshare identifiers that differ only in a trailing letter were treated as one identifier stem,\textsuperscript{[48]} because image pairs within a stem match far more often than pairs across stems
-(Section~3). A person is a connected component of the graph that joins split units sharing a stem, so
+(Section~3.1). A person is a connected component of the graph that joins split units sharing a stem, so
 that the 233 recorded identifiers fall into 209 stems and the training split holds 115 Figshare persons. Person identity enters the study in
 three places. The primary test set of 602 images removes every test image with a match up to L4 in another split and
 every Figshare test image whose stem also occurs in another split. Per-person $\varepsilon$ is computed for persons
@@ -467,7 +464,7 @@ and the server control variate is averaged with the same size weights as the mod
 average of the original algorithm.
 
 Grav++\textsuperscript{[41]} weights each update by a pull $p_j=n_j\rho_j^{\gamma}/(r_j^2+\kappa)$ (Eq.~(6) of the
-article). It was implemented from the published equations with $\gamma=2$, $\beta=0.8$ and $\kappa=10^{-6}$, reputations
+article). It was implemented from the published equations with $\gamma=2$, $\lambda=0.8$ and $\kappa=10^{-6}$, reputations
 starting at 0.5, the coordinate-wise median with the mean of the two middle values for an even number of clients, and
 a fall-back to size weights if every pull is zero, which did not occur in any reported run. The weights and reputations
 of every round were stored with each run. Grav++ uses only the released noisy parameters and the public client sizes,
@@ -656,7 +653,9 @@ Grav++ behaved as weighting by the cube of client size under DP (Tables~\ref{tab
 and~\ref{tab:s_gravpp_mechanism}). Its reputations were the same for every client in each DP run, for example 0.454 at
 round 1 and 0.269 at round 100 on the uniform partition, so they did not distinguish clients. On the uniform partition
 the weights stayed uniform within 0.0005 and the predictions matched FedAvg exactly at 4 of 5 seeds at $\varepsilon=8$
-and at 5 of 5 at $\varepsilon=3$. Without DP, Grav++ gave the largest client less weight than size weighting on the
+and at 5 of 5 at $\varepsilon=3$. Under DP the variance of the noise in the Grav++ aggregate was 0.40 to 1.00 times that under size weights, so the
+loss of accuracy did not come from added noise (Table~\ref{tab:s_gravpp_mechanism}). Without DP the weights did not
+follow $n_j^3$, with round-1 weight gaps of 0.150 to 0.487 outside the uniform partition. Grav++ gave the largest client less weight than size weighting on the
 natural partition (0.203 against 0.777), and training was unstable on the two most skewed partitions. The validation
 loss exceeded 5 in 7 to 20 of the 100 rounds of every natural-partition run and in 31 to 44 rounds of every Dirichlet
 0.1 run, with peaks of 12.3 to 23.1. Model selection on validation loss kept a round outside these episodes.
@@ -675,9 +674,7 @@ explain part of this shift, and a weak average-case signal at $\varepsilon=3$ ca
 At the published value $s=0.5$, training of the weight-noise comparator diverged in all 21 runs (five targets and 16
 shadows) of this reproduction. At $s=0.003$ the attack found 4.7\% of training images at 1\% FPR (4.7\% matched).
 Details such as model size and normalisation may differ from the original implementation, but neither setting
-supports a stated $\varepsilon$ for that mechanism.\textsuperscript{[22]} The loss-threshold attack, which was not
-re-scored, was weak even without DP on the clean set, with pooled AUC from 0.521 to 0.550, and its within-stratum AUC
-under DP ranged from 0.458 to 0.507 (Table~\ref{tab:s_loss_mia}).
+supports a stated $\varepsilon$ for that mechanism.\textsuperscript{[22]}
 
 Against central patient-level DP at $\varepsilon=16$, the Figshare-only TPR at 1\% FPR was 0.011 ($p=0.80$, and
 $p=0.75$ matched), so the excess of the image-level attack came from SARTAJ and Br35H images. Against the slice cap
@@ -727,19 +724,14 @@ consistency ($p=0.381$) or IoU ($p=0.313$). Per model the correlations were $r=0
 (Table~\ref{tab:s_mediation_primary}). The matched comparison refines this result, since at equal accuracy DP still
 lowered consistency.
 
-IG failed the randomisation test, since maps from a fully re-initialised network kept a Spearman correlation of 0.683
-to 0.712 with the trained maps. Grad-CAM depended far more on the learned weights, with correlations from $-0.047$ to
-0.388, so its numbers are the ones interpreted in the article. No absolute pass threshold exists for the test, and the
-comparison between methods is what it supports. Grad-CAM placed 0.174 to 0.181 of its mass on the outer brain rim,
-below the rim's area share of 0.308 to 0.351 on the clean set, which indicates no skull-border artefact
-(Table~\ref{tab:s_border}).
 
 \subsection*{Source controls}
 The source collection was linearly decodable from penultimate features in every setting. Among tumour images, a probe
 separated Figshare from SARTAJ with balanced accuracy 0.913 for the central model without DP and 0.851 at
 $\varepsilon=1$. The ImageNet initialisation reached 0.871 and a random network 0.846, so training added only 0.042
-($0.913-0.871$). Accuracy on SARTAJ alone, the one source with all four classes, was 0.663 for central models without
-DP on the full test set, against 0.919 pooled (Table~\ref{tab:s_sources}).
+($0.913-0.871$) and the source signal is present in the images before training. Accuracy on SARTAJ alone, the one source with all four classes, was 0.663 for central models without
+DP on the full test set, against 0.919 pooled (Table~\ref{tab:s_sources}), so the pooled number benefits from sources
+that hold only one or two classes.
 
 \subsection*{Further limitations}
 The splits were kept and only the test set was cleaned, so validation images linked to training images, including the

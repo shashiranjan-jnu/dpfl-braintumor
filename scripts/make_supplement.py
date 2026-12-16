@@ -449,6 +449,14 @@ def s_class_primary() -> str:
     rows = [["selected" if r["source"].startswith("tuned") else "base grid",
              arm(r["regime"].replace("Central, ", "C, ").replace("FedAvg natural, ", "FA, ").replace("FedAvg, ", "FA, "))]
             + [ci(r, c) for c in cols] for _, r in d.iterrows()]
+
+    def order(row):  # selected rate first; central before FedAvg; record before patient; no DP, clip only, then eps down
+        rate, setting = row[0], row[1]
+        eps = re.search(r"varepsilon=(\d+)", setting)
+        level = (0 if "no DP" in setting else 1 if "clip only" in setting else 2 if "weight noise" in setting else 3,
+                 -int(eps.group(1)) if eps else 0)
+        return (rate != "selected", setting.startswith("FA"), "patient" in setting, level)
+    rows.sort(key=order)
     return table("tab:s_class_primary", "Per-class sensitivity on the primary test set, mean (95\\% CI) over five seeds.",
                  ["Rate", "Setting", "Glioma", "Meningioma", "No tumour", "Pituitary", "Missed", "Bal. acc."], rows,
                  align="llrrrrrr", resize=True, note="C, central. FA, FedAvg on the natural partition. Base grid, central rate 0.02 and the selected federated "

@@ -67,7 +67,7 @@ Grad-CAM consistency across seeds by 0.058 to 0.282.
 
 \noindent\textbf{Conclusions.} For slice-based MRI, sampling whole patients gives a per-patient guarantee without a
 significant loss of balanced accuracy against record-level DP. Budgets remain large, learning-rate tuning multiplies them by 2.41 to 3.29, and patient identity
-was reconstructed from public data.
+was inferred from public file identifiers.
 \end{abstract}
 
 \begin{graphicalabstract}
@@ -93,25 +93,21 @@ Brain tumour \sep Privacy \sep Deduplication \sep Integration \sep Grad-CAM \sep
 \section{Introduction}
 Artificial intelligence assists in detecting, grading and monitoring brain tumours on magnetic resonance imaging (MRI),
 and deep learning now segments even small brain metastases.\cite{ahmed2026,jung2026} For tumour classification, the
-three-class Figshare collection was first analysed with hand-crafted features\cite{cheng2015} and then became a
-standard benchmark for convolutional networks trained by transfer learning from natural
-images.\cite{swati2019,deepak2019} The clinical value of such models depends on training data drawn from many
+three-class Figshare collection\cite{cheng2015} became a standard benchmark for convolutional
+networks.\cite{swati2019,deepak2019} The clinical value of such models depends on training data drawn from many
 hospitals.\footnote{Abbreviations.
 AUC, area under the receiver operating characteristic curve. CI, confidence interval. DP, differential privacy. DP-SGD, differentially
 private stochastic gradient descent. FedAvg, federated averaging. FL, federated learning. FPR, false-positive rate. Grad-CAM,
 gradient-weighted class activation mapping. IoU, intersection over union. LiRA,
 likelihood-ratio attack. MRI, magnetic resonance imaging. NCC, normalised cross-correlation. PLD, privacy loss distribution. ROC, receiver operating
 characteristic. TOST, two one-sided tests. TPR, true-positive rate.} Federated learning (FL) lets those hospitals
-train one shared model without moving scans, and early brain tumour studies showed that federated models approach the
-accuracy of centrally trained ones.\cite{sheller2019,sheller2020,pati2022} Recent federated frameworks address
+train one shared model without moving scans.\cite{sheller2019,sheller2020,pati2022} Recent federated frameworks address
 privacy regulations and data fragmented across institutions by training on several public collections at
 once.\cite{tahosin2026}
 
 Public brain tumour collections are small and label different classes, so classification studies combine them. The
 widely used four-class compilation joins Figshare, SARTAJ and Br35H,\cite{chengdata,sartajdata,br35hdata} which
-together hold 10,189 raw files (Table~\ref{tab:data}). Combining collections increases the number of patients and
-classes available for training, but it also brings together overlapping sources and many slices from the same
-patient, which must be handled before any result can be trusted.
+together hold 10,189 raw files (Table~\ref{tab:data}).
 
 Transparency and privacy preservation are both named as conditions for the clinical use of medical artificial
 intelligence.\cite{cai2025} Differential privacy (DP) bounds formally what a trained model reveals about its training
@@ -122,16 +118,14 @@ Figshare collection holds 3064 slices from 233 patients, and one Figshare patien
 guarantee stated per image covers that patient only through group privacy,\cite{dwork2014} whose bound weakens with
 every added slice.
 
-Three observations motivate the present study. First, MRI collections contain several correlated images from each
-patient, and membership risk concentrates on patients with several similar records.\cite{knolle2026} Second, image-level privacy does not give the same guarantee at patient level,
-because the per-patient budget of record-level DP-SGD grows with the number of a patient's slices.\cite{ganesh2024}
-Third, FL alone does not ensure patient privacy. Model updates and released models can still reveal whether a person
+Two observations motivate the present study. First, MRI collections contain several correlated images from each
+patient, membership risk concentrates on patients with several similar records,\cite{knolle2026} and the per-patient
+budget of record-level DP-SGD grows with the number of a patient's slices.\cite{ganesh2024} Second, FL alone does not ensure patient privacy. Model updates and released models can still reveal whether a person
 contributed data,\cite{pati2024,knolle2026} so keeping scans at the hospital protects the scans but not the patients
 who appear in them.
 
-Two further problems weaken the published evidence for private brain tumour classifiers. The public four-class
-collections assembled from Figshare, SARTAJ and Br35H overlap, so test images can have near-copies, and slices of the
-same patient, in training.\cite{vangala2026} The privacy budget and the protected unit are also often not reported in
+Two further problems weaken the published evidence for private brain tumour classifiers. The merged collections
+overlap, so test images can have near-copies, and slices of the same patient, in training.\cite{vangala2026} The privacy budget and the protected unit are also often not reported in
 a form that can be checked. One recent federated brain tumour study leaves the values of $\varepsilon$ and $\delta$
 blank in its published text.\cite{lakshmi2026} Another, with brain tumour MRI as one of three federated tasks, reports the noise
 multiplier and clipping norm without $\varepsilon$, $\delta$ or the sampling rate,\cite{qazi2026} and a third states an $\varepsilon$ that its unclipped
@@ -226,10 +220,10 @@ Supplementary Sections S13 and S14 give the methodological detail and the second
 summarises.
 
 \section{Material and methods}\label{sec:methods}
-The methods follow the four stages of the evaluation framework (Fig.~\ref{fig:framework}), namely benchmark curation with
-leakage screening, private central and federated training, the membership and canary audits, and the explanation audit.
-The threat model and the formal guarantee are stated first, because every later stage relies on them. The final two
-subsections give the experimental settings and the statistical conventions applied to all results.
+The methods follow the four stages of the evaluation framework in Fig.~\ref{fig:framework}, namely curation and
+leakage screening (modules A and B), private central and federated training with privacy accounting (C to E), the
+leakage audit (F) and the explanation audit (G), whose results are compared in module H. The threat model and the
+formal guarantee are stated first, because every later stage relies on them.
 
 \subsection{Problem formulation and threat model}\label{sec:threat}
 Consider $K$ clients, where client $j$ holds a dataset $D_j$ of $n_j$ images grouped into $U_j$ units, and
@@ -247,16 +241,12 @@ $1/N$.
 
 Every client runs DP-SGD on its own data, so the guarantee holds against an honest-but-curious server, other clients
 and anyone who sees the released model. Client sizes and the validation split are treated as public, no secure
-aggregation or other cryptographic protection of the updates\cite{li2026} is used, and a unit held by $m$ clients is protected by the composition of $m$ guarantees.
-Client-level DP\cite{mcmahan2018} was not evaluated, because with three to 15 clients the noise needed to hide one
+aggregation or other cryptographic protection of the updates\cite{li2026} is used, and a unit held by several clients is protected by the composition of their guarantees.
+Client-level DP\cite{mcmahan2018} was not evaluated, because with 3 to 15 clients the noise needed to hide one
 client would dominate the aggregate. The audit adversary queries the logits of the released model, knows the training
 recipe and can train shadow models on the same population, and tries to decide whether an image or a patient was used
 in training. The code enforces clipping, noise, sampling and accounting, whereas patient identity, the public status of
 the validation split and the grouping of SARTAJ and Br35H images rest on assumptions (Supplementary Section S13).
-
-\subsection{Evaluation framework}
-Fig.~\ref{fig:framework} summarises the inputs and outputs of each stage, from the curated images to the audited
-models and their explanations.
 
 \begin{figure}[htbp]
 \centering
@@ -284,10 +274,10 @@ mirrored or near-identical copies in another split, which defines the 747-image 
 \State compute a 64-bit perceptual hash $h_i$ for every image
 \State $\mathcal{K}\gets\emptyset$
 \For{each image $i$ in source order Figshare, SARTAJ, Br35H, then file path}
-  \If{no $k\in\mathcal{K}$ has Hamming distance $d_H(h_i,h_k)\le4$}
+  \If{no $i'\in\mathcal{K}$ has Hamming distance $d_H(h_i,h_{i'})\le4$}
     \State add $i$ to $\mathcal{K}$
-  \ElsIf{the labels of $i$ and $k$ differ and $k$ is not from Figshare}
-    \State remove $k$ from $\mathcal{K}$ and discard $i$ \Comment{label conflict}
+  \ElsIf{the labels of $i$ and $i'$ differ and $i'$ is not from Figshare}
+    \State remove $i'$ from $\mathcal{K}$ and discard $i$ \Comment{label conflict}
   \Else
     \State discard $i$ \Comment{duplicate, or copy of a Figshare slice}
   \EndIf
@@ -387,14 +377,14 @@ unclipped noise $\mathcal{N}(0,s^2)$ to client weights, with the published $s=0.
 
 Grav++\cite{ranjan2025} served as a robust aggregation rule. In each round, client $j$ returns the update
 $\Delta_j=\theta_j-\theta$ of length $r_j=\lVert\Delta_j\rVert_2$. The coordinate-wise median of the updates is the
-reference direction, each client keeps a reputation $\rho_j\gets\beta\rho_j+(1-\beta)\max\{0,\cos(\Delta_j,\mathrm{ref})\}$
+reference direction, each client keeps a reputation $\rho_j\gets\lambda\rho_j+(1-\lambda)\max\{0,\cos(\Delta_j,\mathrm{ref})\}$
 that starts at 0.5, and the server applies
 \begin{equation}
-\theta \gets \theta+\sum_j \frac{p_j}{\sum_k p_k}\,\frac{\tilde r}{r_j}\,\Delta_j,\qquad
+\theta \gets \theta+\sum_j \frac{p_j}{\sum_{j'} p_{j'}}\,\frac{\tilde r}{r_j}\,\Delta_j,\qquad
 p_j=\frac{n_j\,\rho_j^{\gamma}}{r_j^2+\kappa},
 \label{eq:gravpp}
 \end{equation}
-where $\tilde r$ is the median of the $r_j$, with the published $\gamma=2$, $\beta=0.8$ and $\kappa=10^{-6}$. Grav++
+where $\tilde r$ is the median of the $r_j$, with the published $\gamma=2$, $\lambda=0.8$ and $\kappa=10^{-6}$. Grav++
 reads only the released parameters and the client sizes, so under client-side DP it is post-processing and leaves
 $\varepsilon$ unchanged.
 
@@ -450,8 +440,8 @@ mirror ($a=1,2$), Gaussian fits over the shadows that included (IN) or excluded 
 \label{eq:lira}
 \end{equation}
 summed over a patient's slices for the patient-level attack. Members are the training images and non-members the 602
-primary test images, and the patient-level attack compares the Figshare persons whose images lie entirely in the
-training split with those entirely in the primary test set, and the true-positive rate (TPR) at 1\% false-positive rate (FPR) is the primary measure. Because
+primary test images. The patient-level attack compares the Figshare persons whose images lie entirely in the
+training split with those entirely in the primary test set. The true-positive rate (TPR) at 1\% false-positive rate (FPR) is the primary measure. Because
 the two groups differ in source and class, the TPR is also computed with non-members reweighted to the members' mix,
 and diverged weight-noise models give an empirical floor.
 
@@ -461,8 +451,8 @@ and diverged weight-noise models give an empirical floor.
 \begin{algorithmic}[1]
 \Require target models, 16 shadow models with membership masks, labels $y$, Figshare units
 \Ensure image-level and patient-level TPR at fixed FPR, and AUC
-\For{each shadow model $m$ and each example $i$}
-  \State $\phi_{m,i,a}\gets z_y-\log\sum_{c\ne y}e^{z_c}$ for the image ($a=1$) and its mirror ($a=2$)
+\For{each shadow model $b$ and each example $i$}
+  \State $\phi_{b,i,a}\gets z_y-\log\sum_{c\ne y}e^{z_c}$ for the image ($a=1$) and its mirror ($a=2$)
 \EndFor
 \State fit $\mu^{\mathrm{in}}_{i,a}$ and $\mu^{\mathrm{out}}_{i,a}$ per example and pooled $\sigma^{\mathrm{in}}_a$ and $\sigma^{\mathrm{out}}_a$
 \For{each target model}
@@ -534,7 +524,7 @@ Optimiser & SGD, momentum 0.9, no weight decay, cosine decay over rounds\\
 Learning rate & central DP and clip-only, selected per configuration from 0.02, 0.01, 0.003 and 0.001 at seed 0\\
 & central without DP, 0.02\\
 & federated, 0.003 or 0.01 (selected at seed 0), Grav++ at the FedAvg rate\\
-Grav++ & $\gamma=2$, $\beta=0.8$, $\kappa=10^{-6}$, initial reputation 0.5\\
+Grav++ & $\gamma=2$, $\lambda=0.8$, $\kappa=10^{-6}$, initial reputation 0.5\\
 Rounds and local steps & $T=100$, $S=10$ (one local epoch at $q=0.1$)\\
 Clipping & $C=1$ per example or unit under DP, global norm 1.0 without DP\\
 Noise multiplier $\sigma$ & 12.885, 4.832, 2.179, 1.353, 0.922, 0.673 for $\varepsilon$ of 1, 3, 8, 16, 32, 64\\
@@ -699,9 +689,9 @@ Grav++ changed accuracy only where client sizes differed (Table~\ref{tab:gravpp}
 (0.454 at round 1 on the IID partition), so the rule reduced to weighting by the cube of client size (Supplementary
 Table S28). With equal clients it matched the balanced accuracy of FedAvg within 0.001, and on the mildly skewed Dirichlet 5.0 partition it gained 0.041 at $\varepsilon=8$ (Holm $p=0.046$). Where the largest client held 0.880 or more of the $n_j^3$ weight,
 balanced accuracy fell by 0.332 to 0.420 (Holm $p\le0.003$), from 0.742 to 0.322 on the natural partition at $\varepsilon=8$,
-and none of these 20 runs predicted the no-tumour class. Without DP the weights did not follow $n_j^3$, with round-1 weight gaps of 0.150 to 0.487 outside the IID partition. Grav++ then stayed within 0.026 of FedAvg in balanced accuracy except on Dirichlet 0.1 ($-0.142$,
-Holm $p=0.021$). The variance of the DP noise in the Grav++ aggregate was 0.40 to 1.00 times that under size weights, so
-the loss did not come from added noise (Supplementary Tables S27 and S28).
+and none of these 20 runs predicted the no-tumour class. Without DP, Grav++ stayed within 0.026 of FedAvg in balanced accuracy except on Dirichlet 0.1 ($-0.142$,
+Holm $p=0.021$). The DP noise in the Grav++ aggregate was not larger than under size weights, so the loss did not come
+from added noise (Supplementary Tables S27 and S28 and Section S14).
 
 \begin{table}[htbp]
 \caption{Grav++ minus FedAvg in balanced accuracy.}\label{tab:gravpp}
@@ -770,11 +760,12 @@ $\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and
 
 \subsection{Explanations}
 Fig.~\ref{fig:xaimatched} compares each DP configuration with accuracy-matched non-private controls on 504 images of 35
-persons. Consistency across seeds was lower under DP in all 16 comparisons, by 0.058 to 0.282 (Holm $p<0.001$), and
+persons. Consistency across seeds was lower under DP in all 16 comparisons, by 0.058 to 0.282 (Holm $p<0.001$),
+including the 9 within the accuracy tolerance (0.069 to 0.282), and
 top-15\% IoU was lower in 15 and significantly lower in 12, by at most 0.028 (patient-level $\varepsilon=16$). Absolute
-IoU stayed at most 0.065 under DP, because the masks cover a small part of the image. Seven of the 16 matches missed the validation balanced accuracy tolerance of 0.01, by up to 0.086, every IoU difference fell within the equivalence margin of 0.05, which is too wide to
+IoU stayed at most 0.065 under DP, because the masks cover a small part of the image. Seven of the 16 matches missed the validation balanced accuracy tolerance of 0.01, by up to 0.086. Every IoU difference fell within the equivalence margin of 0.05, which is too wide to
 be informative for this metric, and averaging the maps of the last releases changed IoU by at most 0.006
-(Supplementary Tables S32 and S33). Within a per-patient budget of 32, patient-level $\varepsilon=32$, retrained for this comparison, was
+(Supplementary Tables S32 and S33). Within a per-patient budget of 32, patient-level $\varepsilon=32$, retrained at seeds 1 to 3 for this comparison, was
 the only Pareto-optimal configuration (balanced accuracy 0.790, IoU 0.052, consistency 0.388), and no configuration had a per-patient
 $\varepsilon$ of 8 or less (Supplementary Table S34).
 
@@ -787,21 +778,17 @@ $\varepsilon$ of 8 or less (Supplementary Table S34).
 Across all 31 configurations of the base grid, consistency and IoU tracked balanced accuracy ($r=0.829$ and
 0.904), and $\sigma$ added no explanatory power once accuracy was known (Supplementary Section S14). Grad-CAM remained
 above chance but imprecise, with a pointing-game hit rate of 0.171 without DP, and Fig.~\ref{fig:examples} illustrates
-the maps on one image per tumour class. The maps come from central seed-1 models of the base grid (learning rate 0.02),
-with the expert mask outlined in cyan and wrong predictions labelled in red.
+the maps on one image per tumour class.
 
 \begin{figure}[htbp]
 \centering
 \figorplaceholder{Figure8.pdf}{0.9\linewidth}
-\caption{Grad-CAM maps without DP, with clipping only and with record-level DP.}\label{fig:examples}
+\caption{Grad-CAM maps without DP, with clipping only and with record-level DP. Maps come from central seed-1 models of
+the base grid (learning rate 0.02), one image per tumour class, with the expert mask outlined in cyan and wrong
+predictions labelled in red.}\label{fig:examples}
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
-The discussion interprets the main results in turn. It considers what each guarantee
-protects for a patient, how federated training changes the cost of privacy, what the audits show and do not show, how
-privacy alters explanations and what the screening implies for published benchmarks, and it closes with the limitations
-of the evaluation.
-
 \subsection{Protection per patient}
 For slice-based MRI, the privacy unit decides more than the size of $\varepsilon$. Record-level DP at $\varepsilon=8$ left the median
 Figshare patient a per-patient $\varepsilon$ of 250.70, against 29.57 under patient sampling at $\varepsilon=32$
@@ -832,7 +819,7 @@ large sites lose least, and that a learning rate tuned for one client count can 
 of 0.003 did. Drift correction did not recover utility under DP, and SCAFFOLD helped only without DP on the most skewed
 partition, consistent with noise rather than client drift dominating the error of private training. The federated configurations
 were tuned among two learning rates only, so these federated costs may be overestimates, as the non-significant slope at
-the rate of 0.003 suggests. Its control
+the rate of 0.003 suggests. SCAFFOLD's control
 variates must be averaged with the size weights of the model, or the correction fails on unequal clients
 (Supplementary Section S14).
 
@@ -840,15 +827,13 @@ Robust aggregation interacts with client-side DP. Grav++ discounts long updates,
 mainly measures its noise, whose standard deviation per step is $\sigma C/(qn_j)$, so $r_j^2\propto n_j^{-2}$ and
 Eq.~(\ref{eq:gravpp}) gives $p_j\propto n_j^3$ once the reputations are equal. The median-based reputation could not
 separate clients whose updates were mostly noise, and the resulting weights concentrated training on the largest
-client, which held 0 of 2029 no-tumour training images on the natural partition and 1 of 1146 on Dirichlet 0.1. Other rules that score
+client, whose 2029 training images on the natural partition included no no-tumour image (1 of 1146 on Dirichlet 0.1). Other rules that score
 updates by length or by agreement with other clients may face the same confound under DP, which was not tested here.
 Scoring the signal part of an update, for example a length corrected for the known noise level, is one direction for
 robust aggregation under DP.
 
 \subsection{Audits}
-The audits agree with the accounting without testing its tightness. Attacks and canaries exposed the non-private
-models, whereas under DP the matched attacks stayed near the nominal rate and the canary bounds stayed within the
-accounted budgets (Section~\ref{sec:mia}). The unmatched rate at $\varepsilon=8$ shows that a composition gap can mimic leakage,
+The audits agree with the accounting without testing its tightness (Section~\ref{sec:mia}). The unmatched rate at $\varepsilon=8$ shows that a composition gap can mimic leakage,
 so audits on merged collections should match members and non-members. Against patient-level DP at $\varepsilon=16$, a small
 image-level signal remained after matching and came from SARTAJ and Br35H, whose patients are only groups of similar
 images. Its cause was not established, and it lies far within what $\varepsilon=16$ permits. The unclipped weight-noise
@@ -857,7 +842,8 @@ mechanism kept accuracy but left training persons identifiable, so no stated $\v
 \subsection{Explanations under privacy}
 DP degraded Grad-CAM localisation and consistency, in line with reports on attribution methods in
 general.\cite{saifullah2024,manna2024} Across configurations the degradation tracked accuracy, but at equal validation
-accuracy DP models were still less consistent across seeds in all 16 comparisons, so noise changes which features a
+accuracy DP models were still less consistent across seeds in all 16 comparisons, including the 9 that met the accuracy
+tolerance, so noise changes which features a
 model relies on beyond its accuracy cost. For a clinician, two private models trained on the same data may then
 highlight different regions for the same scan, which argues for reporting explanation stability next to accuracy. The
 low absolute localisation is consistent with the $4\times4$ resolution of the last ResNet block at 128-pixel input, and
@@ -872,8 +858,8 @@ reported on these collections\cite{albalawi2024,mastoi2025,muntaqim2025,paul2026
 performance.
 
 \subsection{Limitations}
-Patient identity is reconstructed, since SARTAJ and Br35H carry no identifiers and the archive cannot confirm that a
-Figshare stem is one patient, the screen misses most altered copies, the splits were kept so linked validation images
+Patient identity is inferred, since SARTAJ and Br35H carry no identifiers and the archive cannot confirm that a
+Figshare stem is one patient. The screen misses most altered copies, the splits were kept so linked validation images
 still chose the released round, and the primary set holds only 4 Br35H images. The useful per-patient budgets of 16 to
 32 are large, tuning multiplies them, 5 patients spanning several units receive a weaker guarantee, the slice-cap
 comparison used trimmed data, and the federated runs were not retuned. Grav++ was evaluated without poisoning clients, so its intended robustness
@@ -894,9 +880,8 @@ and drift correction did not offset it. Under DP, the robust aggregation rule Gr
 the cube of their size, which left accuracy unchanged for equal clients and removed whole classes when one client
 dominated.
 
-The audits agreed with the accounting. Attacks and canaries exposed non-private models, found at most 1.8\% of training
-images at 1\% FPR in composition-matched attacks on the audited DP models, and showed that unclipped weight noise leaks
-without a guarantee. Under DP, explanations became less consistent across training runs even at the accuracy of
+The audits agreed with the accounting, finding at most 1.8\% of training images at 1\% FPR in composition-matched
+attacks under DP, whereas unclipped weight noise leaked without a guarantee. Under DP, explanations became less consistent across training runs even at the accuracy of
 non-private controls, so explanation stability should be reported next to accuracy.
 
 Future work should repeat the comparison on multi-site data with recorded patient identifiers and on three-dimensional
