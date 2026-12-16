@@ -1,41 +1,67 @@
+% Graphical abstract (D137). Journal: minimum 531 x 1328 px (h x w), legible at 5 x 13 cm at 96 dpi.
+% Drawn at 20 x 8 cm (ratio 2.5) with 10 to 12 pt text and few words. Compiled by paper/build.py.
 \documentclass[border=0pt]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage{mathptmx}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,calc}
-\definecolor{ink}{HTML}{1F2937}
-\definecolor{dataC}{HTML}{E8F1FB}
-\definecolor{trainC}{HTML}{EAF6EC}
-\definecolor{auditC}{HTML}{FDF0E6}
-\definecolor{xaiC}{HTML}{F1ECFA}
+\input{fig1style.tex}
+\newcommand{\stage}[6]{% x0, x1, number, title, fill, dark
+  \draw[draw=#6!70, fill=#5!45, rounded corners=5pt, line width=0.9pt] (#1,2.7) rectangle (#2,7.15);
+  \fill[#6, rounded corners=5pt] (#1,6.5) rectangle (#2,7.15); \fill[#6] (#1,6.5) rectangle (#2,6.7);
+  \node[text=white, font=\large\bfseries] at ({(#1+#2)/2},6.83) {#3\;#4};}
+\newcommand{\tile}[5]{% x0, x1, dark, big, text
+  \draw[draw=#3!70, fill=white, rounded corners=5pt, line width=0.9pt] (#1,0) rectangle (#2,2.4);
+  \node[text=#3, font=\huge\bfseries] at ({(#1+#2)/2},1.62) {#4};
+  \node[align=center, font=\normalsize] at ({(#1+#2)/2},0.62) {#5};}
 \begin{document}
-\begin{tikzpicture}[x=1cm,y=1cm, text=ink, >={Stealth[length=2mm]},
-  panel/.style={draw=ink!60, rounded corners=3pt, minimum width=3.05cm, minimum height=4.3cm, anchor=north west},
-  head/.style={font=\bfseries\small, anchor=north, align=center, text width=2.9cm},
-  body/.style={font=\scriptsize, anchor=north, align=center, text width=2.9cm}]
-\useasboundingbox (0,0) rectangle (13,5);
-\node[font=\bfseries\normalsize, anchor=north] at (6.5,4.98) {Protecting patients, not slices, in brain tumour MRI classification};
-\node[panel, fill=dataC] (p1) at (0.1,4.45) {};
-\node[head] at ($(p1.north)+(0,-0.08)$) {Screened benchmark};
-\node[body] at ($(p1.north)+(0,-0.62)$) {Figshare, SARTAJ, Br35H\\3845 images after hashing\\[3pt]
-  five-level copy screen,\\identifier stems as patients\\$\downarrow$\\211 leaked test images\\removed\\$\downarrow$\\602 primary test images};
-\node[panel, fill=trainC] (p2) at (3.33,4.45) {};
-\node[head] at ($(p2.north)+(0,-0.08)$) {Privacy per patient};
-\node[body] at ($(p2.north)+(0,-0.62)$) {balanced accuracy, tuned lr\\[3pt]
-  per image, $\varepsilon=8$: 0.757\\median patient $\varepsilon$ 250.70\\[3pt]
-  per patient, $\varepsilon=32$: 0.792\\single-unit patients\\$\varepsilon$ 29.57\\[3pt]
-  slice caps lose\\0.125 to 0.210};
-\node[panel, fill=auditC] (p3) at (6.56,4.45) {};
-\node[head] at ($(p3.north)+(0,-0.08)$) {Leakage audit};
-\node[body] at ($(p3.north)+(0,-0.62)$) {attack TPR at 1\% FPR,\\matched non-members\\[3pt]
-  no DP 9.1\%\\DP at most 1.8\%\\[3pt]
-  canary lower bound\\no DP $\varepsilon\ge2.32$\\[3pt]
-  unclipped weight noise\\patient AUC 0.761};
-\node[panel, fill=xaiC] (p4) at (9.79,4.45) {};
-\node[head] at ($(p4.north)+(0,-0.08)$) {Explanation audit};
-\node[body] at ($(p4.north)+(0,-0.62)$) {Grad-CAM against\\accuracy-matched\\non-private controls\\[4pt]
-  consistency lower in\\16 of 16 comparisons,\\by 0.058 to 0.282\\[3pt]
-  mask IoU lower\\in 15 of 16};
-\foreach \a/\b in {p1/p2,p2/p3,p3/p4} \draw[->, draw=ink!70, line width=0.8pt] (\a.east) -- (\b.west);
+\begin{tikzpicture}[font=\normalsize, text=ink]
+\useasboundingbox (0,0) rectangle (20,8);
+\node[font=\Large\bfseries, text=ink] at (10,7.6) {Protect patients, not slices, in private brain tumour MRI classification};
+
+% 1. Data
+\stage{0}{3.72}{1}{Data}{dataC}{dataD}
+\node[inner sep=0] at (0.68,5.75) {\includegraphics[width=1.02cm]{mri_glioma.png}};
+\node[inner sep=0] at (1.86,5.75) {\includegraphics[width=1.02cm]{mri_meningioma.png}};
+\node[inner sep=0] at (3.04,5.75) {\includegraphics[width=1.02cm]{mri_pituitary.png}};
+\node[align=center] at (1.86,4.55) {Figshare, SARTAJ,\\Br35H combined};
+\node[pill=scrD, text=white, font=\normalsize\bfseries, text width=3.15cm] at (1.86,3.35) {Copy screen,\\patients grouped};
+
+% 2. Privacy unit
+\stage{4.07}{7.79}{2}{Privacy unit}{unitC}{unitD}
+\begin{scope}[shift={(4.3,5.2)}, scale=1.2, transform shape] \patient{0}{0}{2}{unitD} \end{scope}
+\begin{scope}[shift={(5.5,5.2)}, scale=1.2, transform shape] \patient{0}{0}{1,2,3,4,5,6}{unitD} \end{scope}
+\begin{scope}[shift={(6.7,5.2)}, scale=1.2, transform shape] \patient{0}{0}{2,4}{unitD} \end{scope}
+\node at (4.8,4.75) {slice};
+\node at (6.0,4.75) {patient};
+\node at (7.2,4.75) {cap};
+\node[pill=unitC, font=\normalsize, text width=3.2cm] at (5.93,3.85) {DP-SGD, ResNet-18};
+\node[text=unitD!80!black] at (5.93,3.08) {+ Proposition 1};
+
+% 3. Training
+\stage{8.14}{11.86}{3}{Training}{trainC}{trainD}
+\hospital{8.7}{5.55} \hospital{8.7}{4.8} \hospital{8.7}{4.05}
+\server{11.15}{4.8}
+\foreach \y in {5.55,4.8,4.05} \draw[arr, trainD, line width=0.9pt] (9.05,\y) -- (10.7,4.8);
+\node[text=trainD!80!black] at (10.0,6.2) {central + federated};
+\node[align=center] at (10.0,3.3) {FedAvg $\cdot$ FedProx\\SCAFFOLD $\cdot$ Grav++};
+
+% 4. Leakage audit
+\stage{12.21}{15.93}{4}{Leakage audit}{audC}{audD}
+\node[inner sep=0] at (13.75,5.4) {\includegraphics[width=1.3cm]{mri_glioma.png}};
+\draw[audD, line width=2.4pt] (14.25,5.5) circle (0.44);
+\draw[audD, line width=3.4pt, line cap=round] (14.57,5.18) -- (14.98,4.77);
+\node[align=center] at (14.07,3.6) {Was this patient\\in training?};
+
+% 5. Explanation audit
+\stage{16.28}{20}{5}{Explanations}{xaiC}{xaiD}
+\node[inner sep=0] at (18.14,5.35) {\includegraphics[width=1.7cm]{gradcam_clean.png}};
+\node[align=center] at (18.14,3.6) {Grad-CAM vs\\tumour masks};
+
+% arrows between stages
+\foreach \a/\b in {3.72/4.07, 7.79/8.14, 11.86/12.21, 15.93/16.28} \draw[arr, line width=1.1pt] (\a,4.9) -- (\b,4.9);
+
+% findings, one under each stage
+\tile{0}{3.72}{dataD}{211}{leaked test\\images removed}
+\tile{4.07}{7.79}{unitD}{250.70}{median patient's $\varepsilon$\\under record $\varepsilon{=}8$}
+\tile{8.14}{11.86}{trainD}{0.792}{at patient $\varepsilon{=}32$, no significant\\loss vs record $\varepsilon{=}8$}
+\tile{12.21}{15.93}{audD}{$\le$1.8\%}{images found under DP\\(9.1\% without)}
+\tile{16.28}{20}{xaiD}{16 of 16}{less consistent maps\\at equal accuracy}
 \end{tikzpicture}
 \end{document}
