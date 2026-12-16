@@ -75,7 +75,7 @@ was reconstructed from public data.
 \end{graphicalabstract}
 
 \begin{highlights}
-\item Copy screening removed 211 leaked test images from a public brain MRI benchmark
+\item Leakage screening removed 211 test images from a public brain MRI benchmark
 \item Patient-level DP at $\varepsilon=32$ lost no significant accuracy against record-level $\varepsilon=8$
 \item Slice caps lost 0.125 to 0.210 balanced accuracy against patient sampling
 \item Matched attacks found 9.1\% of training images without DP and at most 1.8\% with DP
@@ -654,7 +654,7 @@ from the R\'enyi accountant of each run, or from the PLD accountant for the slic
 PLD accountant. Patient sampling and the
 caps meet their target for the 110 patients that form one unit, whereas the 5 that span several units receive a weaker
 composed guarantee. Record-level $\varepsilon=8$ corresponds to a per-patient $\varepsilon$ of 250.70 for the median
-patient, and group privacy\cite{dwork2014} gives the median patient of $k=13$ slices a $\delta$ term of
+patient, against 29.57 under patient sampling at $\varepsilon=32$. Group privacy\cite{dwork2014} gives the median patient of $k=13$ slices a $\delta$ term of
 $13e^{96}\times10^{-5}\approx6\times10^{37}$. Composing the four learning-rate candidates with the released run
 multiplied every guarantee by $2.41$ to $3.29$, for example $21.20/7.96=2.66$ for record-level $\varepsilon=8$ and
 $89.90/29.57=3.04$ per patient for patient sampling at $\varepsilon=32$, without reversing the comparison between
@@ -803,9 +803,10 @@ privacy alters explanations and what the screening implies for published benchma
 of the evaluation.
 
 \subsection{Protection per patient}
-For slice-based MRI, the privacy unit decides more than the size of $\varepsilon$. Record-level DP left the median
-Figshare patient with a far weaker per-patient guarantee than patient sampling, at a balanced accuracy that did not
-differ significantly (Section~\ref{sec:patienteps}). A guarantee stated per image therefore overstates the protection of patients who
+For slice-based MRI, the privacy unit decides more than the size of $\varepsilon$. Record-level DP at $\varepsilon=8$ left the median
+Figshare patient a per-patient $\varepsilon$ of 250.70, against 29.57 under patient sampling at $\varepsilon=32$
+(Table~\ref{tab:patienteps}), at a balanced accuracy that did not differ significantly (0.757 against 0.792, Holm
+$p=0.211$). A guarantee stated per image therefore overstates the protection of patients who
 contribute many slices. Previous medical DP work treated per-image clipping as patient-level protection,\cite{kaissis2021}
 which holds only with one image per patient. Patient sampling itself is not new, whereas the slice-cap guarantee of
 Proposition~\ref{prop:cap} and the comparison at matched per-patient guarantees are.
