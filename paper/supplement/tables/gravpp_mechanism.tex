@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Grav++ aggregation weights against client size, seeds 1 to 5. Largest $n/N$ and $n^3$ as in Table~\ref{tab:s_gravpp_primary}; mean Grav++ weight of the largest client over 100 rounds; largest absolute gap between the round-1 Grav++ weights and the $n_j^3$ shares (maximum over clients and seeds); $\sum_j w_j^2$ under size weights and under Grav++ (mean over rounds); and the variance of the DP noise in the aggregate under Grav++ relative to size weights.}\label{tab:s_gravpp_mechanism}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrrrr}
+\toprule
+Partition & Regime & Largest $n/N$ & Largest $n^3$ & Grav++ largest & Gap to $n^3$ & $\sum w^2$ size & $\sum w^2$ Grav++ & Noise var.\ ratio \\
+\midrule
+natural & no DP & 0.777 & 0.993 & 0.203 & 0.487 & 0.630 & 0.721 & -- \\
+natural & $\varepsilon=8$ & 0.777 & 0.993 & 0.925 & 0.003 & 0.630 & 0.860 & 0.553 \\
+natural & $\varepsilon=3$ & 0.777 & 0.993 & 0.924 & 0.003 & 0.630 & 0.859 & 0.555 \\
+IID, $K{=}10$ & no DP & 0.100 & 0.100 & 0.098 & 0.029 & 0.100 & 0.109 & -- \\
+IID, $K{=}10$ & $\varepsilon=8$ & 0.100 & 0.100 & 0.100 & 0.000 & 0.100 & 0.100 & 1.000 \\
+IID, $K{=}10$ & $\varepsilon=3$ & 0.100 & 0.100 & 0.100 & 0.000 & 0.100 & 0.100 & 1.000 \\
+Dir. 0.1, $K{=}10$ & no DP & 0.439 & 0.880 & 0.248 & 0.411 & 0.263 & 0.552 & -- \\
+Dir. 0.1, $K{=}10$ & $\varepsilon=8$ & 0.439 & 0.880 & 0.649 & 0.010 & 0.263 & 0.481 & 0.406 \\
+Dir. 0.1, $K{=}10$ & $\varepsilon=3$ & 0.439 & 0.880 & 0.651 & 0.010 & 0.263 & 0.483 & 0.404 \\
+Dir. 0.5, $K{=}10$ & no DP & 0.204 & 0.418 & 0.194 & 0.257 & 0.130 & 0.349 & -- \\
+Dir. 0.5, $K{=}10$ & $\varepsilon=8$ & 0.204 & 0.418 & 0.373 & 0.005 & 0.130 & 0.266 & 0.807 \\
+Dir. 0.5, $K{=}10$ & $\varepsilon=3$ & 0.204 & 0.418 & 0.373 & 0.005 & 0.130 & 0.267 & 0.807 \\
+Dir. 5.0, $K{=}10$ & no DP & 0.143 & 0.263 & 0.151 & 0.150 & 0.104 & 0.115 & -- \\
+Dir. 5.0, $K{=}10$ & $\varepsilon=8$ & 0.143 & 0.263 & 0.246 & 0.002 & 0.104 & 0.134 & 0.988 \\
+Dir. 5.0, $K{=}10$ & $\varepsilon=3$ & 0.143 & 0.263 & 0.246 & 0.002 & 0.104 & 0.134 & 0.988 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+

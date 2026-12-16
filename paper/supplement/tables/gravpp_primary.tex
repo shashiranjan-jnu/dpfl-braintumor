@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Grav++ against FedAvg and size-weighted SCAFFOLD on the primary test set, seeds 1 to 5 at the FedAvg learning rate. Largest $n/N$ and $n^3$, share of the largest client under size weights and under weights proportional to $n_j^3$. Grav++ mean (95\% CI); difference, Grav++ minus FedAvg paired over seeds, Holm correction over 15 configurations. Zero recall, runs with a class never predicted on the primary set.}\label{tab:s_gravpp_primary}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrrrrrr}
+\toprule
+Partition & Regime & lr & Largest $n/N$ & Largest $n^3$ & FedAvg & SCAFFOLD & Grav++ & Diff. & $p$ Holm & Zero recall \\
+\midrule
+natural & no DP & 0.01 & 0.777 & 0.993 & 0.813 & 0.849 & 0.806 (0.774, 0.837) & -0.008 & 1.000 & 0/5 \\
+natural & $\varepsilon=8$ & 0.01 & 0.777 & 0.993 & 0.742 & 0.769 & 0.322 (0.235, 0.409) & -0.420 & 0.003 & 5/5 \\
+natural & $\varepsilon=3$ & 0.003 & 0.777 & 0.993 & 0.656 & 0.653 & 0.299 (0.232, 0.366) & -0.357 & 0.001 & 5/5 \\
+IID, $K{=}10$ & no DP & 0.01 & 0.100 & 0.100 & 0.866 & 0.869 & 0.865 (0.849, 0.881) & -0.001 & 1.000 & 0/5 \\
+IID, $K{=}10$ & $\varepsilon=8$ & 0.003 & 0.100 & 0.100 & 0.653 & 0.652 & 0.652 (0.629, 0.675) & -0.001 & 1.000 & 0/5 \\
+IID, $K{=}10$ & $\varepsilon=3$ & 0.003 & 0.100 & 0.100 & 0.581 & 0.578 & 0.581 (0.550, 0.612) & +0.000 & 1.000 & 0/5 \\
+Dir. 0.1, $K{=}10$ & no DP & 0.01 & 0.439 & 0.880 & 0.800 & 0.776 & 0.658 (0.606, 0.709) & -0.142 & 0.021 & 1/5 \\
+Dir. 0.1, $K{=}10$ & $\varepsilon=8$ & 0.003 & 0.439 & 0.880 & 0.614 & 0.641 & 0.281 (0.228, 0.333) & -0.334 & $<0.001$ & 5/5 \\
+Dir. 0.1, $K{=}10$ & $\varepsilon=3$ & 0.003 & 0.439 & 0.880 & 0.578 & 0.577 & 0.246 (0.192, 0.300) & -0.332 & $<0.001$ & 5/5 \\
+Dir. 0.5, $K{=}10$ & no DP & 0.01 & 0.204 & 0.418 & 0.856 & 0.857 & 0.830 (0.816, 0.844) & -0.026 & 0.116 & 0/5 \\
+Dir. 0.5, $K{=}10$ & $\varepsilon=8$ & 0.003 & 0.204 & 0.418 & 0.647 & 0.645 & 0.650 (0.599, 0.701) & +0.003 & 1.000 & 1/5 \\
+Dir. 0.5, $K{=}10$ & $\varepsilon=3$ & 0.003 & 0.204 & 0.418 & 0.578 & 0.570 & 0.538 (0.514, 0.563) & -0.039 & 0.237 & 1/5 \\
+Dir. 5.0, $K{=}10$ & no DP & 0.01 & 0.143 & 0.263 & 0.859 & 0.863 & 0.858 (0.847, 0.869) & -0.001 & 1.000 & 0/5 \\
+Dir. 5.0, $K{=}10$ & $\varepsilon=8$ & 0.003 & 0.143 & 0.263 & 0.653 & 0.648 & 0.694 (0.649, 0.739) & +0.041 & 0.046 & 0/5 \\
+Dir. 5.0, $K{=}10$ & $\varepsilon=3$ & 0.003 & 0.143 & 0.263 & 0.572 & 0.573 & 0.603 (0.549, 0.657) & +0.031 & 0.223 & 0/5 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
