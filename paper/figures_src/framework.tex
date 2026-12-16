@@ -1,61 +1,95 @@
-% Fig. 1, evaluation framework (revised, D101). Compiled by paper/build.py to Figure1.pdf and Figure1.png (600 dpi).
+% Fig. 1, evaluation framework of the proposed system (option A, D136). Compiled by paper/build.py to Figure1.pdf and Figure1.png (600 dpi).
+% Drawn at the journal's double-column width (17.4 cm) with 8 pt labels and 9 pt titles.
 \documentclass[border=2pt]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage{mathptmx}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit,calc}
-\definecolor{ink}{HTML}{1F2937}
-\definecolor{dataC}{HTML}{E8F1FB}
-\definecolor{trainC}{HTML}{EAF6EC}
-\definecolor{auditC}{HTML}{FDF0E6}
-\definecolor{xaiC}{HTML}{F1ECFA}
+\input{fig1style.tex}
+% \frm{x0}{y0}{x1}{y1}{letter}{title}{colour}: dashed module frame with a lettered badge and a title
+\newcommand{\frm}[7]{%
+  \draw[module] (#1,#2) rectangle (#3,#4);
+  \node[circle, fill=#7, text=white, font=\footnotesize\bfseries, inner sep=0pt, minimum size=0.46cm] at (#1+0.38,#4) {#5};
+  \node[font=\small\bfseries, text=ink, fill=white, inner sep=1.5pt, anchor=west] at (#1+0.66,#4) {#6};}
 \begin{document}
-\begin{tikzpicture}[
-  font=\footnotesize, text=ink, >={Stealth[length=2.2mm]},
-  box/.style={draw=ink!70, rounded corners=2pt, align=center, inner sep=3pt, text width=3.35cm, minimum height=1.35cm},
-  stage/.style={font=\footnotesize\bfseries, anchor=south},
-  arr/.style={->, draw=ink!80, line width=0.6pt}]
-% stage 1 curation and screening
-\node[box, fill=dataC] (src) {Figshare, SARTAJ, Br35H\\10,189 files, 7828 labelled};
-\node[box, fill=dataC, below=0.28cm of src] (dedup) {Perceptual-hash\\deduplication, units\\and splits (Alg.~1)};
-\node[box, fill=dataC, below=0.28cm of dedup] (screen) {Five-level copy screen,\\identifier stems as patients};
-\node[box, fill=dataC, below=0.28cm of screen] (test) {602 primary test images\\(747 and 741 as\\sensitivity sets)};
-\node[stage] at ($(src.north)+(0,0.08)$) {(a) Curation and screening};
-% stage 2 private training
-\node[box, fill=trainC, right=0.55cm of src] (cl) {Client DP-SGD per image,\\per patient or slice cap $m$};
-\node[box, fill=trainC, below=0.28cm of cl] (agg) {Server, size-weighted\\FedAvg (Alg.~2)};
-\node[box, fill=trainC, below=0.28cm of agg] (lr) {Learning rate chosen\\among 4 candidates\\at seed 0};
-\node[box, fill=trainC, below=0.28cm of lr] (model) {Released models, seeds 1--5,\\stated, five-run and\\per-patient $\varepsilon$};
-\node[stage] at ($(cl.north)+(0,0.08)$) {(b) Private training};
-% stage 3 leakage audit
-\node[box, fill=auditC, right=0.75cm of cl] (sh) {16 shadow models per\\target configuration};
-\node[box, fill=auditC, below=0.28cm of sh] (lira) {Online LiRA (Alg.~3),\\image and patient level,\\matched non-members};
-\node[box, fill=auditC, below=0.28cm of lira] (canary) {One-run canary audit,\\100 synthetic patients};
-\node[box, fill=auditC, below=0.28cm of canary] (bound) {TPR at low FPR and\\lower bound on $\varepsilon$};
-\node[stage] at ($(sh.north)+(0,0.08)$) {(c) Leakage audit};
-% stage 4 explanation audit
-\node[box, fill=xaiC, right=0.55cm of sh] (cam) {Grad-CAM, Grad-CAM++,\\Integrated Gradients};
-\node[box, fill=xaiC, below=0.28cm of cam] (loc) {Localisation against\\expert tumour masks};
-\node[box, fill=xaiC, below=0.28cm of loc] (match) {Accuracy-matched\\non-private controls\\(Alg.~4)};
-\node[box, fill=xaiC, below=0.28cm of match] (cons) {Consistency, IoU and\\Pareto set per budget};
-\node[stage] at ($(cam.north)+(0,0.08)$) {(d) Explanation audit};
-% arrows
-\draw[arr] (src) -- (dedup);
-\draw[arr] (dedup) -- (screen);
-\draw[arr] (screen) -- (test);
-\draw[arr] (cl) -- node[right, font=\scriptsize]{noisy update} (agg);
-\draw[arr] (agg) -- (lr);
-\draw[arr] (lr) -- (model);
-\draw[arr, dashed] (agg.east) -- ++(0.2,0) |- node[pos=0.25, right, font=\scriptsize]{global} (cl.east);
-\draw[arr] (sh) -- (lira);
-\draw[arr] (lira) -- (canary);
-\draw[arr] (canary) -- (bound);
-\draw[arr] (cam) -- (loc);
-\draw[arr] (loc) -- (match);
-\draw[arr] (match) -- (cons);
-\draw[arr] (dedup.east) -- ++(0.27,0) |- node[pos=0.25, left, font=\scriptsize]{splits} (cl.west);
-\draw[arr] (test.east) -- ++(0.27,0) |- (model.west);
-\draw[arr] (model.east) -- (bound.west);
-\draw[arr] (model.south) -- ++(0,-0.3) -| ($(cam.east)+(0.25,0)$) -- (cam.east);
+\begin{tikzpicture}[font=\footnotesize, text=ink]
+\tikzset{pill/.append style={font=\footnotesize, inner sep=2.6pt}}
+%==================================== TOP ROW, y 5.3 to 10.2 ===================================
+% A. Data integration ------------------------------------------------------------------------
+\frm{0}{5.3}{3.6}{10.2}{A}{Data integration}{dataD}
+\node[inner sep=0] at (0.66,9.2) {\includegraphics[width=1.02cm]{mri_glioma.png}};
+\node[inner sep=0] at (1.8,9.2) {\includegraphics[width=1.02cm]{mri_meningioma.png}};
+\node[inner sep=0] at (2.94,9.2) {\includegraphics[width=1.02cm]{mri_pituitary.png}};
+\node[pill=dataC, text width=3.1cm] at (1.8,7.95) {Figshare, SARTAJ, Br35H\\10,189 files};
+\node[pill=dataC, text width=3.1cm] at (1.8,7.0) {7828 labelled images\\in four classes};
+\node[pill=dataC, text width=3.1cm] at (1.8,6.05) {Perceptual-hash\\deduplication: 3845};
+
+% B. Leakage screening -----------------------------------------------------------------------
+\frm{3.87}{5.3}{7.77}{10.2}{B}{Leakage screening}{scrD}
+\node[pill=scrC, text width=3.4cm] at (5.82,9.35) {Patient units split\\70 / 10 / 20\%};
+\node[pill=scrC, text width=1.55cm] at (4.88,8.4)  {L0 pixel-\\identical};
+\node[pill=scrC, text width=1.55cm] at (6.76,8.4)  {L1 resample,\\noise};
+\node[pill=scrC, text width=1.55cm] at (4.88,7.55) {L2 rotated,\\flipped};
+\node[pill=scrC, text width=1.55cm] at (6.76,7.55) {L3 shifted,\\cropped};
+\node[pill=scrC, text width=1.55cm] at (4.88,6.7)  {L4 gamma,\\histogram};
+\node[pill=scrC, text width=1.55cm] at (6.76,6.7)  {Patient\\grouping};
+\node[pill=scrD, text=white, text width=3.4cm] at (5.82,5.85) {\textbf{Primary test set: 602}};
+
+% C. Privacy unit ----------------------------------------------------------------------------
+\frm{8.04}{5.3}{11.64}{5.3+4.9}{C}{Privacy unit}{unitD}
+\patient{8.3}{8.85}{2}{unitD}
+\node[anchor=west, align=left] at (9.25,9.27) {\textbf{Record level}\\one slice sampled};
+\patient{8.3}{7.75}{1,2,3,4,5,6}{unitD}
+\node[anchor=west, align=left] at (9.25,8.17) {\textbf{Patient level}\\whole patient};
+\patient{8.3}{6.65}{2,4}{unitD}
+\node[anchor=west, align=left] at (9.25,7.07) {\textbf{Slice cap} $m$\\at most $m$ slices};
+\node[pill=unitC, text width=3.15cm] at (9.84,5.85) {Proposition 1: patient\\guarantee of the cap};
+
+% D. Private federated training --------------------------------------------------------------
+\frm{11.91}{5.3}{17.4}{10.2}{D}{Private federated training}{trainD}
+\draw[draw=trainD!60, fill=trainC!70, rounded corners=4pt] (12.1,6.45) rectangle (14.05,9.45);
+\hospital{12.5}{9.0} \hospital{12.5}{8.25} \hospital{12.5}{7.5}
+\node[anchor=west] at (12.83,9.02) {Client 1};
+\node[anchor=west] at (12.83,8.27) {Client 2};
+\node[anchor=west] at (12.83,7.52) {Client $K$};
+\node[align=center, font=\footnotesize] at (13.07,6.83) {local DP-SGD:\\clip + noise};
+\server{16.55}{9.05}
+\node at (16.55,8.6) {Server};
+\node[pill=trainC, text width=1.45cm] (agg) at (16.55,7.6) {FedAvg\\FedProx\\SCAFFOLD\\Grav++};
+\draw[arr, trainD] (14.05,7.95) -- node[above, font=\scriptsize, text=trainD]{noisy updates} (agg.west |- 0,7.95);
+\draw[arr, trainD] (16.55,9.38) -- (16.55,9.75) -- node[below, font=\scriptsize, text=trainD, pos=0.55]{global model} (13.07,9.75) -- (13.07,9.45);
+\node[pill=trainC, text width=4.95cm] at (14.65,5.85) {Natural $K{=}3$ $\cdot$ Dirichlet $K{=}3$ to 15\\central training as reference};
+
+%==================================== BOTTOM ROW, y 0 to 4.4 ===================================
+% E. Privacy accounting ----------------------------------------------------------------------
+\frm{12.6}{0}{17.4}{4.4}{E}{Privacy accounting}{accD}
+\node[pill=accC, text width=2.1cm] at (13.8,3.05) {Stated $\varepsilon$ per\\image or patient};
+\node[pill=accC, text width=2.1cm] at (16.2,3.05) {Per-patient $\varepsilon$\\(PLD)};
+\node[pill=accC, text width=4.35cm] at (15.0,1.4) {Cost of learning-rate selection\\included in the guarantee};
+
+% F. Leakage audit ---------------------------------------------------------------------------
+\frm{8.23}{0}{12.33}{4.4}{F}{Leakage audit}{audD}
+\node[pill=audC, text width=1.75cm] at (9.27,3.05) {LiRA with 16\\shadow models};
+\node[pill=audC, text width=1.75cm] at (11.29,3.05) {Canary audit,\\100 patients};
+\node[pill=audD, text=white, text width=3.65cm] at (10.28,1.4) {Attack success on images\\and patients $\cdot$ empirical\\lower bound on $\varepsilon$};
+
+% G. Explanation audit -----------------------------------------------------------------------
+\frm{3.86}{0}{7.96}{4.4}{G}{Explanation audit}{xaiD}
+\node[inner sep=0] at (4.88,2.05) {\includegraphics[width=1.65cm]{gradcam_clean.png}};
+\node[font=\scriptsize, text=ink!80] at (4.88,1.0) {Grad-CAM, mask};
+\node[pill=xaiC, text width=2.2cm] at (6.9,3.2) {Mask overlap\\(IoU)};
+\node[pill=xaiC, text width=2.2cm] at (6.9,2.15) {Cross-seed\\consistency};
+\node[pill=xaiC, text width=2.2cm] at (6.9,1.1) {Accuracy-matched\\controls};
+
+% H. Result analysis -------------------------------------------------------------------------
+\frm{0}{0}{3.59}{4.4}{H}{Result analysis}{resD}
+\node[pill=resC, text width=3.05cm] at (1.8,3.2) {Balanced accuracy and\\per-class sensitivity};
+\node[pill=resC, text width=3.05cm] at (1.8,2.15) {Holm and equivalence\\tests};
+\node[pill=resC, text width=3.05cm] at (1.8,1.1) {Ranking of privacy units\\at equal guarantees};
+
+%==================================== FLOW BETWEEN MODULES =====================================
+\draw[arr] (3.6,7.75) -- (3.87,7.75);
+\draw[arr] (7.77,7.75) -- (8.04,7.75);
+\draw[arr] (11.64,7.75) -- (11.91,7.75);
+\draw[arr] (17.05,5.3) -- (17.05,4.4);
+\draw[arr] (12.6,2.2) -- (12.33,2.2);
+\draw[arr] (8.23,2.2) -- (7.96,2.2);
+\draw[arr] (3.86,2.2) -- (3.59,2.2);
 \end{tikzpicture}
 \end{document}
