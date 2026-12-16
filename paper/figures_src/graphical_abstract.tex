@@ -12,7 +12,7 @@
   \node[align=center, font=\normalsize, anchor=north, inner sep=0] at ({(#1+#2)/2},1.38) {#5};}
 \begin{document}
 \begin{tikzpicture}[font=\normalsize, text=ink, x=1.05cm, y=1.05cm]
-\useasboundingbox (0,0) rectangle (20,8);
+\useasboundingbox (-0.15,-0.15) rectangle (20.15,7.97); % white margin so the box outlines are not cut (ratio 20.3:8.12 = 2.5)
 \node[font=\Large\bfseries, text=ink] at (10,7.6) {Protect patients, not slices, in private brain tumour MRI classification};
 
 % 1. Data
@@ -32,7 +32,7 @@
 \node at (5.93,4.85) {patient};
 \node at (7.11,4.85) {cap};
 \node[pill=unitC, font=\normalsize, text width=2.9cm, inner xsep=5pt, inner ysep=4.5pt] at (5.93,3.95) {Privacy accounting};
-\node[text=unitD!80!black] at (5.93,3.2) {+ Proposition 1};
+\node[text=unitD!80!black] at (5.93,3.2) {+ slice-cap bound};
 
 % 3. Training
 \stage{8.14}{11.86}{3}{Training}{trainC}{trainD}
