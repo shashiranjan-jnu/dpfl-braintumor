@@ -10,6 +10,8 @@
   \draw[draw=#3!70, fill=white, rounded corners=5pt, line width=0.9pt] (#1,0) rectangle (#2,2.4);
   \node[text=#3, font=\LARGE\bfseries] at ({(#1+#2)/2},1.82) {#4};
   \node[align=center, font=\normalsize, anchor=north, inner sep=0] at ({(#1+#2)/2},1.38) {#5};}
+\newcommand{\tag}[3]{% x centre, word, colour: a small label on the top edge of a finding tile
+  \node[fill=#3, text=white, font=\footnotesize\bfseries, rounded corners=2pt, inner xsep=4pt, inner ysep=1.5pt] at (#1,2.4) {#2};}
 \begin{document}
 \begin{tikzpicture}[font=\normalsize, text=ink, x=1.05cm, y=1.05cm]
 \useasboundingbox (-0.15,-0.15) rectangle (20.15,7.97); % white margin so the box outlines are not cut (ratio 20.3:8.12 = 2.5)
@@ -59,8 +61,10 @@
 
 % findings, one under each stage
 \tile{0}{3.72}{dataD}{211}{leaked test\\images removed}
-\tile{4.07}{7.79}{unitD}{250.70}{median patient's $\varepsilon$\\under record $\varepsilon{=}8$}
-\tile{8.14}{11.86}{trainD}{0.792}{patient $\varepsilon{=}32$ vs 0.757\\at record $\varepsilon{=}8$: no\\significant loss}
+\tile{4.07}{7.79}{unitD}{250.70}{median patient's real $\varepsilon$\\when slices get $\varepsilon{=}8$}
+\tag{5.93}{Problem}{red!75!black}
+\tile{8.14}{11.86}{trainD}{250.70\,$\to$\,32}{patient $\varepsilon$, accuracy\\loss not significant}
+\tag{10.0}{Fix}{green!45!black}
 \tile{12.21}{15.93}{audD}{$\le$1.8\%}{images found with DP\\vs 9.1\% without DP}
 \tile{16.28}{20}{xaiD}{16 of 16}{less consistent maps\\at equal accuracy}
 \end{tikzpicture}
