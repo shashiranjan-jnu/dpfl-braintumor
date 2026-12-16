@@ -1,0 +1,60 @@
+% Fig. 1 option C: one-row pipeline with the privacy unit highlighted in the centre and an outputs band (D135).
+\documentclass[border=3pt]{standalone}
+\input{fig1style.tex}
+\newcommand{\frm}[5]{\draw[module] (#1,#2) rectangle (#3,#4); \node[mtitle, anchor=west] at (#1+0.2,#4) {#5};}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize, text=ink]
+% 1. Benchmark
+\frm{0}{1.2}{3.2}{6.0}{1. Benchmark}
+\node[inner sep=0] at (0.6,5.05) {\includegraphics[width=0.85cm]{mri_glioma.png}};
+\node[inner sep=0] at (1.6,5.05) {\includegraphics[width=0.85cm]{mri_meningioma.png}};
+\node[inner sep=0] at (2.6,5.05) {\includegraphics[width=0.85cm]{mri_pituitary.png}};
+\node[pill=dataC, text width=2.8cm] at (1.6,3.95) {Figshare, SARTAJ, Br35H\\deduplicated: 3845 images};
+\node[pill=scrC, text width=2.8cm] at (1.6,2.95) {Five-level copy screen,\\patient grouping};
+\node[pill=scrD, text=white, text width=2.8cm] at (1.6,1.95) {\textbf{Primary test set: 602}};
+
+% 2. Privacy unit (highlighted)
+\draw[draw=unitD, line width=1.1pt, rounded corners=5pt, fill=unitC!45] (3.6,1.2) rectangle (7.8,6.0);
+\node[mtitle, anchor=west, text=unitD, fill=unitC!45] at (3.8,6.0) {2. Privacy unit};
+\begin{scope}[shift={(3.85,4.0)}, scale=1.45, transform shape] \patient{0}{0}{2}{unitD} \end{scope}
+\begin{scope}[shift={(5.25,4.0)}, scale=1.45, transform shape] \patient{0}{0}{1,2,3,4,5,6}{unitD} \end{scope}
+\begin{scope}[shift={(6.65,4.0)}, scale=1.45, transform shape] \patient{0}{0}{2,4}{unitD} \end{scope}
+\node[align=center] at (4.45,3.4) {\textbf{Record}\\one slice};
+\node[align=center] at (5.85,3.4) {\textbf{Patient}\\whole patient};
+\node[align=center] at (7.2,3.4) {\textbf{Slice cap}\\$\le m$ slices};
+\node[pill=unitC, text width=3.75cm] at (5.7,2.0) {Matched per-patient $\varepsilon$\\Proposition 1 for the cap};
+
+% 3. Private federated training
+\frm{8.2}{1.2}{12.2}{6.0}{3. Private federated training}
+\hospital{8.65}{5.0} \hospital{8.65}{4.1} \hospital{8.65}{3.2}
+\node[pill=trainC, text width=1.3cm] (dp) at (9.95,4.3) {DP-SGD:\\clip + noise};
+\server{11.5}{5.0}
+\node[pill=trainC, text width=1.25cm] (agg) at (11.45,3.55) {FedAvg\\FedProx\\SCAFFOLD\\Grav++};
+\node[pill=trainC, text width=3.6cm] at (10.2,1.95) {$K{=}3$ to 15 clients $\cdot$ central reference};
+\draw[arr, trainD] (9.0,4.3) -- (dp.west);
+\draw[arr, trainD] (dp.east) -- (agg.north west);
+\draw[arr, trainD] (11.5,5.33) -- (11.5,5.6) -- (8.65,5.6) -- (8.65,5.33);
+
+% 4. Privacy audit
+\frm{12.6}{1.2}{15.5}{6.0}{4. Privacy audit}
+\node[pill=accC, text width=2.5cm] at (14.05,4.95) {Stated and per-patient $\varepsilon$, tuning cost};
+\node[pill=audC, text width=2.5cm] at (14.05,3.95) {LiRA, 16 shadow\\models per target};
+\node[pill=audC, text width=2.5cm] at (14.05,3.0) {Canary audit,\\100 patients};
+\node[pill=audD, text=white, text width=2.5cm] at (14.05,1.95) {Attack success,\\empirical $\varepsilon$ bound};
+
+% 5. Explanation audit
+\frm{15.9}{1.2}{18.8}{6.0}{5. Explanation audit}
+\node[inner sep=0] at (17.35,4.75) {\includegraphics[width=1.3cm]{gradcam.png}};
+\node[pill=xaiC, text width=2.5cm] at (17.35,3.4) {Grad-CAM IoU against\\expert tumour mask};
+\node[pill=xaiC, text width=2.5cm] at (17.35,2.55) {Cross-seed consistency};
+\node[pill=xaiC, text width=2.5cm] at (17.35,1.8) {Accuracy-matched controls};
+
+% arrows between stages
+\foreach \a/\b in {3.2/3.6, 7.8/8.2, 12.2/12.6, 15.5/15.9} \draw[arr] (\a,3.6) -- (\b,3.6);
+
+% outputs band
+\draw[draw=resD!60, fill=resC, rounded corners=4pt] (0,0) rectangle (18.8,0.8);
+\node[font=\footnotesize] at (9.4,0.4) {\textbf{Outputs:} accuracy per privacy unit $\cdot$ per-patient guarantee $\cdot$ client number and aggregation $\cdot$ measured leakage $\cdot$ explanation quality};
+\draw[arr] (9.4,1.2) -- (9.4,0.8);
+\end{tikzpicture}
+\end{document}

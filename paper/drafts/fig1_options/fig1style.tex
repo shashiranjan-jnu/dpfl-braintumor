@@ -1,0 +1,40 @@
+% Shared style of the Fig. 1 options (D135). Colours follow the paper's palette.
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds,shapes.geometric}
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{dataC}{HTML}{DCEAF9}  \definecolor{dataD}{HTML}{2F6DB5}
+\definecolor{scrC}{HTML}{E3F2E6}   \definecolor{scrD}{HTML}{2E7D46}
+\definecolor{unitC}{HTML}{FFF1D6}  \definecolor{unitD}{HTML}{B7791F}
+\definecolor{trainC}{HTML}{E6F4F1} \definecolor{trainD}{HTML}{1F7A6D}
+\definecolor{accC}{HTML}{EEE8FB}   \definecolor{accD}{HTML}{6B4FBB}
+\definecolor{audC}{HTML}{FDE7E4}   \definecolor{audD}{HTML}{B4443A}
+\definecolor{xaiC}{HTML}{F6E6F3}   \definecolor{xaiD}{HTML}{9B3D8B}
+\definecolor{resC}{HTML}{F1F3F5}   \definecolor{resD}{HTML}{4B5563}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  pill/.style={draw=#1!70!black, fill=#1, rounded corners=3pt, align=center, inner sep=2.5pt, font=\scriptsize, minimum height=0.55cm},
+  module/.style={draw=ink!60, dashed, rounded corners=5pt, inner sep=6pt},
+  mtitle/.style={font=\footnotesize\bfseries, text=ink, fill=white, inner sep=1.5pt},
+  num/.style={circle, fill=#1, text=white, font=\scriptsize\bfseries, inner sep=1.2pt, minimum size=0.42cm},
+  arr/.style={->, draw=ink!80, line width=0.7pt},
+  darr/.style={->, draw=ink!70, line width=0.6pt, dotted},
+  slice/.style={draw=ink!55, fill=white, line width=0.4pt},
+}
+% \patient{x}{y}{list of selected slice indices 1..6}{colour of selected}: one patient as a stack of 6 slices
+\newcommand{\patient}[4]{%
+  \foreach \k in {6,...,1}{\draw[slice] ($(#1,#2)+(0.07*\k,0.07*\k)$) rectangle ++(0.42,0.42);}
+  \foreach \k in {#3}{\draw[slice, fill=#4, draw=#4!60!black] ($(#1,#2)+(0.07*\k,0.07*\k)$) rectangle ++(0.42,0.42);}
+}
+% simple hospital and server icons
+\newcommand{\hospital}[2]{%
+  \draw[fill=white, draw=ink!70] (#1-0.22,#2-0.2) rectangle (#1+0.22,#2+0.16);
+  \draw[fill=white, draw=ink!70] (#1-0.26,#2+0.16) -- (#1,#2+0.32) -- (#1+0.26,#2+0.16) -- cycle;
+  \fill[audD] (#1-0.03,#2-0.06) rectangle (#1+0.03,#2+0.1); \fill[audD] (#1-0.08,#2-0.01) rectangle (#1+0.08,#2+0.05);
+}
+\newcommand{\server}[2]{%
+  \foreach \k in {0,1,2}{\draw[fill=resC, draw=ink!70, rounded corners=1pt] (#1-0.3,#2-0.27+0.19*\k) rectangle (#1+0.3,#2-0.11+0.19*\k);
+  \fill[trainD] (#1+0.18,#2-0.19+0.19*\k) circle (0.03);}
+}

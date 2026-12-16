@@ -1,0 +1,80 @@
+% Fig. 1 option A: full FedVGM-style framework, eight lettered modules in two rows (D135).
+\documentclass[border=3pt]{standalone}
+\input{fig1style.tex}
+\newcommand{\frm}[5]{\draw[module] (#1,#2) rectangle (#3,#4); \node[mtitle, anchor=west] at (#1+0.2,#4) {#5};}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize, text=ink]
+%================ TOP ROW (left to right), y 4.4 to 8.6 ================
+\frm{0}{4.4}{3.6}{8.6}{A. Data integration}
+\node[inner sep=0] at (0.75,7.75) {\includegraphics[width=0.95cm]{mri_glioma.png}};
+\node[inner sep=0] at (1.8,7.75) {\includegraphics[width=0.95cm]{mri_meningioma.png}};
+\node[inner sep=0] at (2.85,7.75) {\includegraphics[width=0.95cm]{mri_pituitary.png}};
+\node[pill=dataC, text width=3.0cm] at (1.8,6.75) {Figshare, SARTAJ, Br35H\\10,189 files};
+\node[pill=dataC, text width=3.0cm] at (1.8,5.85) {7828 labelled images\\in four classes};
+\node[pill=dataC, text width=3.0cm] at (1.8,4.95) {Perceptual-hash\\deduplication: 3845};
+
+\frm{4.0}{4.4}{7.8}{8.6}{B. Leakage screening}
+\node[pill=scrC, text width=3.3cm] at (5.9,7.95) {Patient units split 70 / 10 / 20\%};
+\node[pill=scrC, text width=1.55cm] at (4.97,7.2) {L0 pixel-identical};
+\node[pill=scrC, text width=1.55cm] at (6.83,7.2) {L1 resampled, noise};
+\node[pill=scrC, text width=1.55cm] at (4.97,6.45) {L2 rotated, flipped};
+\node[pill=scrC, text width=1.55cm] at (6.83,6.45) {L3 shifted, cropped};
+\node[pill=scrC, text width=1.55cm] at (4.97,5.7) {L4 contrast};
+\node[pill=scrC, text width=1.55cm] at (6.83,5.7) {Patient grouping};
+\node[pill=scrD, text=white, text width=3.3cm] at (5.9,4.85) {\textbf{Primary test set: 602 images}};
+
+\frm{8.2}{4.4}{11.4}{8.6}{C. Privacy unit}
+\patient{8.4}{7.2}{2}{unitD}
+\node[anchor=west, align=left] at (9.35,7.62) {\textbf{Record level}\\one slice sampled};
+\patient{8.4}{6.15}{1,2,3,4,5,6}{unitD}
+\node[anchor=west, align=left] at (9.35,6.57) {\textbf{Patient level}\\whole patient};
+\patient{8.4}{5.1}{2,4}{unitD}
+\node[anchor=west, align=left] at (9.35,5.52) {\textbf{Slice cap} $m$\\at most $m$ slices};
+\node[pill=unitC] at (9.8,4.8) {Proposition 1: guarantee of the cap};
+
+\frm{11.8}{4.4}{18.0}{8.6}{D. Private federated training}
+\hospital{12.3}{7.7} \hospital{12.3}{6.75} \hospital{12.3}{5.8}
+\node[anchor=west] at (12.65,7.72) {Client 1};
+\node[anchor=west] at (12.65,6.77) {Client 2};
+\node[anchor=west] at (12.65,5.82) {Client $K$};
+\node[pill=trainC, text width=1.55cm] (dp) at (14.75,6.77) {DP-SGD:\\clip + noise};
+\server{16.9}{7.75}
+\node at (16.9,7.27) {Server};
+\node[pill=trainC, text width=1.4cm] (agg) at (16.9,6.2) {FedAvg\\FedProx\\SCAFFOLD\\Grav++};
+\node[pill=trainC, text width=5.6cm] at (14.9,4.85) {Natural $K{=}3$ $\cdot$ Dirichlet $K{=}3$ to 15 $\cdot$ central reference};
+\draw[arr, trainD] (13.75,6.77) -- (dp.west);
+\draw[arr, trainD] (dp.east) -- node[above, font=\tiny, text=trainD]{noisy update} (agg.west |- dp.east);
+\draw[arr, trainD] (16.9,8.1) -- (16.9,8.3) -- node[below, font=\tiny, text=trainD, pos=0.5]{global model} (12.3,8.3) -- (12.3,8.04);
+
+%================ BOTTOM ROW (right to left), y 0 to 3.6 ================
+\frm{13.0}{0}{18.0}{3.6}{E. Privacy accounting}
+\node[pill=accC, text width=1.95cm] at (14.25,2.65) {Stated $\varepsilon$\\(per image or patient)};
+\node[pill=accC, text width=1.95cm] at (16.75,2.65) {Per-patient $\varepsilon$\\(PLD accountant)};
+\node[pill=accC, text width=4.3cm] at (15.5,1.25) {Cost of learning-rate selection\\included in the guarantee};
+
+\frm{8.6}{0}{12.6}{3.6}{F. Leakage audit}
+\node[pill=audC, text width=1.6cm] at (9.6,2.65) {LiRA, 16\\shadow models};
+\node[pill=audC, text width=1.6cm] at (11.6,2.65) {Canary audit,\\100 patients};
+\node[pill=audD, text=white, text width=3.55cm] at (10.6,1.25) {Attack success on images and\\patients $\cdot$ empirical $\varepsilon$ bound};
+
+\frm{4.2}{0}{8.2}{3.6}{G. Explanation audit}
+\node[inner sep=0] at (5.1,1.9) {\includegraphics[width=1.45cm]{gradcam.png}};
+\node[pill=xaiC, text width=1.95cm] at (7.05,2.75) {Grad-CAM vs\\expert mask (IoU)};
+\node[pill=xaiC, text width=1.95cm] at (7.05,1.9) {Cross-seed\\consistency};
+\node[pill=xaiC, text width=1.95cm] at (7.05,1.05) {Accuracy-matched\\controls};
+
+\frm{0}{0}{3.8}{3.6}{H. Result analysis}
+\node[pill=resC, text width=3.2cm] at (1.9,2.75) {Balanced accuracy and\\per-class sensitivity};
+\node[pill=resC, text width=3.2cm] at (1.9,1.9) {Holm and equivalence tests};
+\node[pill=resC, text width=3.2cm] at (1.9,1.05) {Ranking of privacy units\\at equal guarantees};
+
+%================ FLOW ARROWS ================
+\draw[arr] (3.6,6.5) -- (4.0,6.5);
+\draw[arr] (7.8,6.5) -- (8.2,6.5);
+\draw[arr] (11.4,6.5) -- (11.8,6.5);
+\draw[arr] (17.5,4.4) -- (17.5,3.6);
+\draw[arr] (13.0,1.8) -- (12.6,1.8);
+\draw[arr] (8.6,1.8) -- (8.2,1.8);
+\draw[arr] (4.2,1.8) -- (3.8,1.8);
+\end{tikzpicture}
+\end{document}
