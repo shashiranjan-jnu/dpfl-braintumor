@@ -8,39 +8,39 @@
   \node[text=white, font=\large\bfseries] at ({(#1+#2)/2},6.83) {#3\;#4};}
 \newcommand{\tile}[5]{% x0, x1, dark, big, text
   \draw[draw=#3!70, fill=white, rounded corners=5pt, line width=0.9pt] (#1,0) rectangle (#2,2.4);
-  \node[text=#3, font=\huge\bfseries] at ({(#1+#2)/2},1.62) {#4};
-  \node[align=center, font=\normalsize] at ({(#1+#2)/2},0.62) {#5};}
+  \node[text=#3, font=\huge\bfseries] at ({(#1+#2)/2},1.7) {#4};
+  \node[align=center, font=\normalsize, anchor=north, inner sep=0] at ({(#1+#2)/2},1.15) {#5};}
 \begin{document}
 \begin{tikzpicture}[font=\normalsize, text=ink]
 \useasboundingbox (0,0) rectangle (20,8);
 \node[font=\Large\bfseries, text=ink] at (10,7.6) {Protect patients, not slices, in private brain tumour MRI classification};
 
 % 1. Data
-\stage{0}{3.72}{1}{Data}{dataC}{dataD}
+\stage{0}{3.72}{1}{Curation}{dataC}{dataD}
 \node[inner sep=0] at (0.68,5.75) {\includegraphics[width=1.02cm]{mri_glioma.png}};
 \node[inner sep=0] at (1.86,5.75) {\includegraphics[width=1.02cm]{mri_meningioma.png}};
 \node[inner sep=0] at (3.04,5.75) {\includegraphics[width=1.02cm]{mri_pituitary.png}};
-\node[align=center] at (1.86,4.55) {Figshare, SARTAJ,\\Br35H combined};
-\node[pill=scrD, text=white, font=\normalsize\bfseries, text width=3.15cm] at (1.86,3.35) {Copy screen,\\patients grouped};
+\node[align=center] at (1.86,4.55) {3 sources, $128{\times}128$,\\deduplicated};
+\node[pill=scrD, text=white, font=\normalsize\bfseries, text width=3.15cm] at (1.86,3.35) {Leakage screen,\\patients grouped};
 
 % 2. Privacy unit
-\stage{4.07}{7.79}{2}{Privacy unit}{unitC}{unitD}
+\stage{4.07}{7.79}{2}{Privacy}{unitC}{unitD}
 \begin{scope}[shift={(4.3,5.2)}, scale=1.2, transform shape] \patient{0}{0}{2}{unitD} \end{scope}
 \begin{scope}[shift={(5.5,5.2)}, scale=1.2, transform shape] \patient{0}{0}{1,2,3,4,5,6}{unitD} \end{scope}
 \begin{scope}[shift={(6.7,5.2)}, scale=1.2, transform shape] \patient{0}{0}{2,4}{unitD} \end{scope}
 \node at (4.8,4.75) {slice};
 \node at (6.0,4.75) {patient};
 \node at (7.2,4.75) {cap};
-\node[pill=unitC, font=\normalsize, text width=3.2cm] at (5.93,3.85) {DP-SGD, ResNet-18};
+\node[pill=unitC, font=\normalsize, text width=3.3cm] at (5.93,3.85) {Privacy accounting};
 \node[text=unitD!80!black] at (5.93,3.08) {+ Proposition 1};
 
 % 3. Training
 \stage{8.14}{11.86}{3}{Training}{trainC}{trainD}
-\hospital{8.7}{5.55} \hospital{8.7}{4.8} \hospital{8.7}{4.05}
-\server{11.15}{4.8}
-\foreach \y in {5.55,4.8,4.05} \draw[arr, trainD, line width=0.9pt] (9.05,\y) -- (10.7,4.8);
-\node[text=trainD!80!black] at (10.0,6.2) {central + federated};
-\node[align=center] at (10.0,3.3) {FedAvg $\cdot$ FedProx\\SCAFFOLD $\cdot$ Grav++};
+\hospital{8.7}{5.6} \hospital{8.7}{4.95} \hospital{8.7}{4.3}
+\server{11.15}{4.95}
+\foreach \y in {5.6,4.95,4.3} \draw[arr, trainD, line width=0.9pt] (9.05,\y) -- (10.7,4.95);
+\node[text=trainD!80!black, font=\normalsize\bfseries] at (10.0,6.2) {ResNet-18 + DP-SGD};
+\node[align=center, font=\small] at (10.0,3.25) {Central and FL:\\FedAvg $\cdot$ FedProx\\SCAFFOLD $\cdot$ Grav++};
 
 % 4. Leakage audit
 \stage{12.21}{15.93}{4}{Leakage audit}{audC}{audD}
@@ -60,7 +60,7 @@
 % findings, one under each stage
 \tile{0}{3.72}{dataD}{211}{leaked test\\images removed}
 \tile{4.07}{7.79}{unitD}{250.70}{median patient's $\varepsilon$\\under record $\varepsilon{=}8$}
-\tile{8.14}{11.86}{trainD}{0.792}{at patient $\varepsilon{=}32$, no significant\\loss vs record $\varepsilon{=}8$}
+\tile{8.14}{11.86}{trainD}{0.792}{at patient $\varepsilon{=}32$, no\\significant loss vs\\record $\varepsilon{=}8$ (0.757)}
 \tile{12.21}{15.93}{audD}{$\le$1.8\%}{images found under DP\\(9.1\% without)}
 \tile{16.28}{20}{xaiD}{16 of 16}{less consistent maps\\at equal accuracy}
 \end{tikzpicture}
