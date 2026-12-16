@@ -9,9 +9,38 @@ lioluwadare2026, koskela2020, doroshenko2022, deng2009, paszke2019 and holm1979 
 authors' PDFs and the arXiv, PMLR, PoPETs, IEEE and NeurIPS records, and paul2026 gained its article number (PubMed
 PMID 42236849). schuirmann1987 was added the same day from the Springer record (volume 15, issue 6, pages 657-680).
 ranjan2025 was added on 16 Dec 2026 from the authors' accepted version (Procedia Computer Science, ICMLDE 2025).
+On 16 Dec 2026 ganesh2024, charles2024, choquettechoo2024, zhu2022, feldman2021, chua2024, wu2019, ganesh2025,
+schuchardt2025 and knolle2026b were added for Proposition 1 and checked against the arXiv, ICLR, PMLR, NeurIPS, COLM
+and CVF records (knolle2026b against its PDF, v1 of 15 Sep 2026).
 LaTeX markup is allowed. Journal abbreviations follow the NLM catalogue.
 """
 REFS = {
+    "ganesh2024": "Ganesh A. Tight group-level DP guarantees for DP-SGD with sampling via mixture of Gaussians "
+                  "mechanisms. \\textit{arXiv}. Preprint posted online 2024. arXiv:2401.10294",
+    "charles2024": "Charles Z, Ganesh A, McKenna R, et al. Fine-tuning large language models with user-level "
+                   "differential privacy. \\textit{arXiv}. Preprint posted online July 10, 2024. arXiv:2407.07737 "
+                   "[CHECK: archival version, possibly retitled 'Learning with user-level differential privacy under "
+                   "fixed compute budgets']",
+    "choquettechoo2024": "Choquette-Choo CA, Ganesh A, Steinke T, Thakurta AG. Privacy amplification for matrix "
+                         "mechanisms. In: \\textit{The Twelfth International Conference on Learning Representations}. "
+                         "2024.",
+    "zhu2022": "Zhu Y, Dong J, Wang YX. Optimal accounting of differential privacy via characteristic function. In: "
+               "\\textit{Proceedings of the 25th International Conference on Artificial Intelligence and Statistics}. "
+               "PMLR; 2022;151:4782-4817.",
+    "feldman2021": "Feldman V, Zrnic T. Individual privacy accounting via a R\\'{e}nyi filter. In: \\textit{Advances in "
+                   "Neural Information Processing Systems 34}. 2021.",
+    "chua2024": "Chua L, Ghazi B, Huang Y, et al. Mind the privacy unit! User-level differential privacy for language "
+                "model fine-tuning. In: \\textit{First Conference on Language Modeling}. 2024.",
+    "wu2019": "Wu B, Zhao S, Sun G, et al. P3SGD: patient privacy preserving SGD for regularizing deep CNNs in "
+              "pathological image classification. In: \\textit{2019 IEEE/CVF Conference on Computer Vision and Pattern "
+              "Recognition}. IEEE; 2019:2099-2108. doi:10.1109/CVPR.2019.00220",
+    "ganesh2025": "Ganesh A. Tighter privacy analysis for truncated Poisson sampling. \\textit{arXiv}. Preprint posted "
+                  "online 2025. arXiv:2508.15089",
+    "schuchardt2025": "Schuchardt J, Dalirrooyfard M, Guzelkabaagac J, et al. Privacy amplification by structured "
+                      "subsampling for deep differentially private time series forecasting. In: \\textit{Proceedings of "
+                      "the 42nd International Conference on Machine Learning}. PMLR; 2025;267:53501-53556.",
+    "knolle2026b": "Knolle MA, Menten MJ, Lux L, et al. Memorisation bias in medical AI. \\textit{arXiv}. Preprint posted "
+                   "online September 15, 2026. arXiv:2609.17223",
     "ranjan2025": "Ranjan S, N P. Robust federated aggregation for untrusted data using direction-aware gravitational "
                   "weighting. \\textit{Procedia Comput Sci}. 2025. [CHECK: volume, pages and DOI once published; "
                   "entry taken from the authors' accepted version, International Conference on Machine Learning and "

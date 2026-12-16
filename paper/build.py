@@ -127,8 +127,8 @@ def docx_tex(tex: str, order: list[str]) -> str:
                   lambda m: "\\textsuperscript{" + compress([num[k.strip()] for k in m.group(1).split(",")]) + "}",
                   body)
     # resolve cross-references and number captions, which pandoc leaves as [label] in Word
-    labels, counts = {}, {"tab": 0, "fig": 0, "eq": 0, "sec": 0, "alg": 0}
-    for kind, name in re.findall(r"\\label\{(tab|fig|eq|sec|alg):([^}]*)\}", tex):
+    labels, counts = {}, {"tab": 0, "fig": 0, "eq": 0, "sec": 0, "alg": 0, "prop": 0}
+    for kind, name in re.findall(r"\\label\{(tab|fig|eq|sec|alg|prop):([^}]*)\}", tex):
         counts[kind] += 1
         labels[f"{kind}:{name}"] = str(counts[kind])
     sections = [m.start() for m in re.finditer(r"\\section\{", body)]
@@ -137,6 +137,9 @@ def docx_tex(tex: str, order: list[str]) -> str:
         labels[name] = str(sum(1 for p in sections if p < pos))
     body = re.sub(r"\\ref\{([^}]*)\}", lambda m: labels[m.group(1)], body)
     body = re.sub(r"\\begin\{algorithm\}.*?\\end\{algorithm\}", algorithm_text, body, flags=re.S)
+    npr = iter(range(1, 100))  # propositions as bold-labelled italic paragraphs (pandoc drops theorem environments)
+    body = re.sub(r"\\begin\{proposition\}(.*?)\\end\{proposition\}",
+                  lambda m: f"\\textbf{{Proposition {next(npr)}.}} \\textit{{{m.group(1).strip()}}}", body, flags=re.S)
     na = iter(range(1, 100))
     body = re.sub(r"ALGCAP ", lambda m: f"Algorithm {next(na)}. ", body)
     png6 = os.path.join(OUT, "figures", "Figure6.png")

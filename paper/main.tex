@@ -13,6 +13,7 @@
 \usepackage{url}
 \usepackage[switch]{lineno}
 \usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
 \graphicspath{{figures/}}
 \biboptions{super,sort&compress}
 \setlength{\emergencystretch}{3em}
@@ -138,8 +139,12 @@ model at $\varepsilon=6$,\cite{kaissis2021} Adnan et al.\ studied private federa
 of providers,\cite{adnan2022} Tayebi Arasteh et al.\ found that private training lowered accuracy mainly for difficult
 diagnoses,\cite{tayebi2024} and Ziller et al.\ showed that large budgets can already block reconstruction
 attacks.\cite{ziller2024} These studies apply DP-SGD per image. Protecting every record of one participant is
-established as user-level DP in federated language modelling,\cite{mcmahan2018} but its cost against per-image DP and
-against cheaper per-patient caps has not been measured for slice-based medical images.
+established as user-level DP in federated language modelling,\cite{mcmahan2018} and patient-level updates were used
+for pathology patches.\cite{wu2019} On electrocardiograms, Knolle et al.\ found that record-level DP reduced but did not
+remove the memorisation of a patient's history, whereas patient-level DP, implemented by keeping one record per
+patient, nearly removed it.\cite{knolle2026b} Group-level accounting gives the per-patient guarantee of record-level
+DP-SGD,\cite{ganesh2024,charles2024} but the cost of patient-level DP against per-image DP and against cheaper
+per-patient caps has not been measured for slice-based medical images.
 
 Membership inference measures privacy empirically, and the likelihood-ratio attack (LiRA) compares a target model's
 confidence on an example with that of shadow models trained with and without it.\cite{carlini2022} Knolle et al.\
@@ -175,7 +180,8 @@ grouped into patients. Together these define a primary test set free of detected
 training.
 \item \textbf{A controlled comparison of privacy units for slice-based MRI in central and federated training.}
 Record-level DP-SGD, patient-level DP with whole-patient sampling and per-patient slice caps are implemented at the
-client and compared at matched per-patient guarantees. The learning rate is selected for every private configuration,
+client and compared at matched per-patient guarantees, with a patient-level guarantee for slice caps stated and proved
+as Proposition~\ref{prop:cap}. The learning rate is selected for every private configuration,
 and the privacy cost of that selection is included in the reported guarantee. Training runs centrally and with
 federated averaging across natural and Dirichlet partitions of 3 to 15 clients, with FedProx and SCAFFOLD as drift
 corrections and the reputation-weighted rule Grav++\cite{ranjan2025} as a robust aggregator.
@@ -334,8 +340,29 @@ data. A unit with $k$ images then shifts the sum by at most $\min(J,m)\,C$ with 
 + \mathcal{N}\left(0, \sigma^2 C^2 I\right) \right).
 \label{eq:slicecap}
 \end{equation}
-Caps of $m$ of 1, 2, 4 and 8 were compared with patient sampling and with record-level DP-SGD calibrated to the same
-per-patient target, on training data trimmed to at most $k_{\max}=32$ slices per unit (2289 images).
+The patient-level guarantee of the cap follows from the mixture-of-Gaussians analysis of Poisson-sampled DP-SGD for
+groups of examples,\cite{ganesh2024,charles2024} with the number of a unit's sampled images replaced by its capped value.
+
+\begin{proposition}\label{prop:cap}
+Let $J\sim\mathrm{Binomial}(k,q)$, $\tilde J=\min(J,m)$ and $\pi_s=\Pr[\tilde J=s]$ for $s=0,\dots,\min(k,m)$, and let
+$P=\mathcal{N}(0,\sigma^2)$ and $Q=\sum_s \pi_s\,\mathcal{N}(s,\sigma^2)$. For datasets that differ by all images of one
+unit with at most $k$ images, $TS$ steps of Eq.~(\ref{eq:slicecap}) with every intermediate model released are dominated
+by the pair $(P^{\otimes TS},Q^{\otimes TS})$ when the unit is added and by $(Q^{\otimes TS},P^{\otimes TS})$ when it is
+removed. With $m\ge k$ the pair is that of record-level DP-SGD, and with $m=1$ the shift is Bernoulli with parameter
+$1-(1-q)^k$.
+\end{proposition}
+
+The proof follows the record-level argument of Ganesh,\cite{ganesh2024} reduces each step to one dimension by
+stochastic domination of the shift\cite{choquettechoo2024} and composes the dominating pairs over
+steps\cite{zhu2022} (Supplementary Section S13). The PLD accountant turns the pair into $(\varepsilon,\delta)$. Units
+were trimmed to at most $k_{\max}=32$ slices (2289 training images), so the proposition with $k=k_{\max}$ is the formal
+patient-level guarantee of every capped configuration, and values given for the median patient are individual
+guarantees in the sense of Feldman and Zrnic.\cite{feldman2021} To the authors' knowledge, a per-step cap on the sampled
+images of one unit under image-level sampling has not been analysed before. Earlier work bounds the examples a user
+contributes to the whole dataset or samples users,\cite{charles2024,chua2024,wu2019} bounds the total batch size of
+truncated Poisson sampling,\cite{ganesh2025} or bounds the subsequences of one individual in structured
+subsampling.\cite{schuchardt2025} Caps of $m$ of 1, 2, 4 and 8 were compared with patient sampling and with
+record-level DP-SGD calibrated to the same per-patient target on the trimmed data.
 
 The server averages client models with size weights, $\theta\gets\sum_j (n_j/N)\,\theta_j$, so each client contributes
 noise $\sigma C/(qN)$ to the average whatever its size, and $K$ independent clients give
