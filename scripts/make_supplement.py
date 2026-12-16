@@ -413,7 +413,7 @@ def s_screen() -> str:
     rows = []
     for r in j["recall"]:
         lv = r["true_level"]
-        rows.append([lv, f"{j['thresholds_recal'][lv]:.4f}" if lv in j["thresholds_recal"] else "exact",
+        rows.append([lv, f"{j['thresholds_recal'][lv]:.4f}" if lv in j["thresholds_recal"] else "pixel-identical",
                      f"{j['thresholds_pairwise'][lv]:.4f}" if lv in j["thresholds_pairwise"] else "--",
                      f"{j['pairwise_thresholds_per_image_rate'][lv]:.4f}" if lv in j["pairwise_thresholds_per_image_rate"] else "--",
                      f"{r['shortlist_recall']:.3f}", f"{r['found_recal']:.3f}"])

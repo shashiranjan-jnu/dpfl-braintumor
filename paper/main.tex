@@ -84,8 +84,7 @@ was reconstructed from public data.
 \end{highlights}
 
 \begin{keyword}
-Membership inference attack \sep Privacy auditing \sep Dataset contamination \sep Gradient-weighted class activation
-mapping \sep Neuro-oncology \sep Explainable artificial intelligence
+Brain tumour \sep Privacy \sep Deduplication \sep Integration \sep Grad-CAM \sep Auditing
 \end{keyword}
 
 \end{frontmatter}
@@ -304,7 +303,7 @@ mirrored or near-identical copies in another split, which defines the 747-image 
 \end{algorithmic}
 \end{algorithm}
 
-A second screen searched for copies at five nested levels, namely exact copies (L0), resampling, contrast, noise and
+A second screen searched for copies at five nested levels, namely pixel-identical copies (L0), resampling, contrast, noise and
 compression (L1), the eight rotations and reflections (L2), small rotations, zoom, shifts and crops scored by masked
 NCC\cite{padfield2012} (L3), and gamma or histogram changes (L4). L3 and L4 searched each image's nearest neighbours in
 ImageNet ResNet-18 features. Each threshold is the 99.9th percentile of the best score of every Figshare image against
@@ -879,7 +878,7 @@ Integrated Gradients failed the randomisation test,\cite{adebayo2018} which argu
 it.
 
 \subsection{Benchmark leakage}
-Leakage in the public compilation went beyond exact duplicates, and screening for altered copies and shared patients removed about a quarter of the test images (Section~\ref{sec:bench}). Recall was low for geometric and photometric copies, so the primary set may still contain
+Leakage in the public compilation went beyond pixel-identical duplicates, and screening for altered copies and shared patients removed about a quarter of the test images (Section~\ref{sec:bench}). Recall was low for geometric and photometric copies, so the primary set may still contain
 altered copies, and source was decodable from images of one class even by a random network (Supplementary Section
 S14). Headline accuracy on merged collections therefore partly measures the source,\cite{vangala2026} and accuracies
 reported on these collections\cite{albalawi2024,mastoi2025,muntaqim2025,paul2026} should not be read as clinical

@@ -65,7 +65,7 @@ Section S14 the secondary results and discussion that the article cites, includi
 of the base grid (Fig.~S2).
 
 \section{Benchmark curation and near-duplicate check}
-Perceptual hashing removed exact and near-exact copies during curation, yet it compares images in one orientation
+Perceptual hashing removed pixel-identical and near-identical copies during curation, yet it compares images in one orientation
 only. A second check therefore computed the normalised cross-correlation (NCC) between every pair of curated images at
 $64\times64$ pixels, once as stored and once with one image mirrored, keeping the larger value. Part A
 (Table~\ref{tab:s_ncc}) counts pairs above three thresholds and breaks the cross-split pairs down by the splits they
@@ -320,7 +320,7 @@ and the check covered $3845\times3844/2=7{,}390{,}090$ pairs in two orientations
 
 \subsection*{Leakage screening and patient identity}
 A second screen searched for copies that the NCC check cannot see, at five nested levels of transformation. L0 is an
-exact copy of the $128\times128$ array (SHA-1 hash). L1 adds resampling, contrast and brightness changes, Gaussian
+pixel-identical copy of the $128\times128$ array (SHA-1 hash). L1 adds resampling, contrast and brightness changes, Gaussian
 noise and JPEG compression, scored by NCC at $64\times64$ pixels. L2 adds the eight rotations and reflections of the
 dihedral group $D_4$, scored by the maximum NCC over the group. L3 adds rotation up to $10^\circ$, zoom, translation
 and cropping, scored by masked NCC\textsuperscript{[50]} over the overlap of the two frames, maximised over 880 search
