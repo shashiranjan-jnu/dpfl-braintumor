@@ -704,4 +704,5 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.3 CPU notebook 43: Grav++ tables, supplement tables S27-S28, manifest v2.6, GPU hours (D122, D123, D124)
 - [~] Step 9.4 Paper: Grav++ (D123, D124); Proposition 1 (D125); Introduction and Related work rewritten (D126); captions, tables, redundancy, keywords and metric names (D128 to D134); remaining small supervisor edits next
 - [x] Step 9.5 Figures: new Fig. 1, option A at 17.4 cm (D135, D136); graphical abstract redrawn to the journal size rules (D137)
-- [ ] Step 9.6 CPU notebook 44: supplement tables relabelled, manifest v2.7 (run last, at the author's request)
+- [x] Step 9.6 Review pass (D145) and supplement shortened to 20 pages (D146)
+- [ ] Step 9.7 CPU notebook 44: supplement tables regenerated, manifest v2.7 (ready to run)

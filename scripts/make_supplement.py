@@ -545,16 +545,21 @@ def s_slopes_primary() -> str:
 
 def s_scaffold_primary() -> str:
     d = pd.read_csv(os.path.join(T, "week23_primary_scaffold.csv"))
+    # the uniform server average of the original algorithm, full test set, seeds 1 to 3 (formerly its own table)
+    uni = pd.read_csv(os.path.join(T, "week06_scaffold_vs_fedavg.csv")).set_index("config")["scaffold_uniform_seeds1to3"]
     rows = []
     for _, r in d.iterrows():
         sc_, rg = r["config"].split(" | ")
-        rows.append([scen(sc_), regime(rg), f"{r['lr']:g}", f"{r['full_diff']:+.4f}", pv(r["full_p_holm"]),
+        rows.append([scen(sc_), regime(rg), f"{r['lr']:g}", f3(r["full_fedavg"]), f3(uni[r["config"]]),
+                     f"{r['full_diff']:+.4f}", pv(r["full_p_holm"]),
                      f3(r["primary_fedavg"]), f3(r["primary_scaffold"]), f"{r['primary_diff']:+.4f}",
                      pv(r["primary_p_holm"])])
     return table("tab:s_scaffold_primary", "Size-weighted SCAFFOLD against FedAvg, paired $t$-tests over five seeds, "
-                 "Holm correction over 15 configurations, on the full and the primary test set.",
-                 ["Partition", "Regime", "lr", "Full diff.", "$p$ Holm", "Primary FedAvg", "Primary SCAFFOLD",
-                  "Primary diff.", "$p$ Holm"], rows, align="llrrrrrrr", resize=True)
+                 "Holm correction over 15 configurations, on the full and the primary test set. Uniform, the uniform "
+                 "server average of the original algorithm on the full test set, mean over seeds 1 to 3.",
+                 ["Partition", "Regime", "lr", "Full FedAvg", "Full uniform", "Full diff.", "$p$ Holm",
+                  "Primary FedAvg", "Primary SCAFFOLD", "Primary diff.", "$p$ Holm"], rows,
+                 align="llrrrrrrrrr", resize=True)
 
 
 def s_gravpp_primary() -> str:

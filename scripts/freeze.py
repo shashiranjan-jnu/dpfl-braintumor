@@ -88,7 +88,7 @@ def main():
     ap.add_argument("--version", choices=["v1", "v2", "v2.1", "v2.2", "v2.3", "v2.4", "v2.5", "v2.6", "v2.7"], default="v1",
                     help="v1 keeps FROZEN_MANIFEST.json; v2 writes FROZEN_MANIFEST_v2.json with the Phase 7 grids; v2.1 adds the "
                          "Phase 7 figures and the selection epsilon table (D91) in FROZEN_MANIFEST_v2.1.json; v2.2 adds the primary-set rescoring "
-                         "of D95; v2.4 regenerates the supplement tables and Phase 7 figures with neutral labels (D113); v2.5 corrects the rate labels of two supplement tables (D114); v2.6 adds the Grav++ grids and tables (D123); v2.7 relabels level L0 of the screening table as pixel-identical (D133)")
+                         "of D95; v2.4 regenerates the supplement tables and Phase 7 figures with neutral labels (D113); v2.5 corrects the rate labels of two supplement tables (D114); v2.6 adds the Grav++ grids and tables (D123); v2.7 relabels level L0 of the screening table as pixel-identical (D133), sorts the per-class table (D145) and folds the uniform SCAFFOLD column into the primary SCAFFOLD table (D146)")
     a = ap.parse_args()
     suffix = "" if a.version == "v1" else f"_{a.version}"
     path = os.path.join(ROOT, "results", f"FROZEN_MANIFEST{suffix}.json")
