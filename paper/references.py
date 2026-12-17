@@ -24,9 +24,6 @@ REFS = {
     "tahosin2026": "Tahosin MS, Sheakh MA, Alam MJ, et al. FedVGM: enhancing federated learning performance on "
                    "multi-dataset medical images with XAI. \\textit{IEEE J Biomed Health Inform}. 2026;30(2):1272-1285. "
                    "doi:10.1109/JBHI.2025.3600361",
-    "blanchard2017": "Blanchard P, El Mhamdi EM, Guerraoui R, Stainer J. Machine learning with adversaries: Byzantine "
-                     "tolerant gradient descent. In: \\textit{Advances in Neural Information Processing Systems 30}. "
-                     "2017:119-129.",
     "yin2018": "Yin D, Chen Y, Ramchandran K, Bartlett P. Byzantine-robust distributed learning: towards optimal "
                "statistical rates. In: \\textit{Proceedings of the 35th International Conference on Machine Learning}. "
                "PMLR; 2018;80:5650-5659.",
@@ -69,23 +66,14 @@ REFS = {
     "lioluwadare2026": "Li X, Oluwadare S. Duplicate- and patient-overlap leakage in brain MRI tumor classification: "
                        "a multi-model evaluation. \\textit{arXiv}. Preprint posted online November 20, 2026. "
                        "arXiv:2611.28161",
-    "koskela2020": "Koskela A, J\\\"{a}lk\\\"{o} J, Honkela A. Computing tight differential privacy guarantees using FFT. "
-                   "In: \\textit{Proceedings of the 23rd International Conference on Artificial Intelligence and "
-                   "Statistics}. PMLR; 2020;108:2560-2569.",
     "doroshenko2022": "Doroshenko V, Ghazi B, Kamath P, Kumar R, Manurangsi P. Connect the dots: tighter discrete "
                       "approximations of privacy loss distributions. \\textit{Proc Priv Enhancing Technol}. "
                       "2022;2022(4):552-570. doi:10.56553/popets-2022-0122",
-    "deng2009": "Deng J, Dong W, Socher R, Li LJ, Li K, Fei-Fei L. ImageNet: a large-scale hierarchical image database. "
-                "In: \\textit{2009 IEEE Conference on Computer Vision and Pattern Recognition}. IEEE; 2009:248-255. "
-                "doi:10.1109/CVPR.2009.5206848",
     "paszke2019": "Paszke A, Gross S, Massa F, et al. PyTorch: an imperative style, high-performance deep learning "
                   "library. In: \\textit{Advances in Neural Information Processing Systems 32}. Curran Associates; "
                   "2019:8024-8035.",
     "holm1979": "Holm S. A simple sequentially rejective multiple test procedure. \\textit{Scand J Stat}. "
                 "1979;6(2):65-70.",
-    "sheller2019": "Sheller MJ, Reina GA, Edwards B, Martin J, Bakas S. Multi-institutional deep learning modeling "
-                   "without sharing patient data: a feasibility study on brain tumor segmentation. "
-                   "\\textit{Brainlesion}. 2019;11383:92-104. doi:10.1007/978-3-030-11723-8\\_9",
     "sheller2020": "Sheller MJ, Edwards B, Reina GA, et al. Federated learning in medicine: facilitating "
                    "multi-institutional collaborations without sharing patient data. \\textit{Sci Rep}. "
                    "2020;10(1):12598. doi:10.1038/s41598-020-69250-1",
@@ -188,8 +176,6 @@ REFS = {
               "primitives: a review of methods. \\textit{Intell Oncol}. 2026;2(4):100083. doi:10.1016/j.intonc.2026.100083",
     "cai2025": "Cai W. DeepSeek AI: transforming medical AI with cost-efficiency, transparency, and privacy preservation. "
                "\\textit{Intell Oncol}. 2025;1(2):172-175. doi:10.1016/j.intonc.2025.03.006",
-    "adnan2022": "Adnan M, Kalra S, Cresswell JC, Taylor GW, Tizhoosh HR. Federated learning and differential privacy "
-                 "for medical image analysis. \\textit{Sci Rep}. 2022;12(1):1953. doi:10.1038/s41598-022-05539-7",
     "ziller2021": "Ziller A, Usynin D, Braren R, Makowski M, Rueckert D, Kaissis G. Medical imaging deep learning with "
                   "differential privacy. \\textit{Sci Rep}. 2021;11(1):13524. doi:10.1038/s41598-021-93030-0",
     "tayebi2024": "Tayebi Arasteh S, Ziller A, Kuhl C, et al. Preserving fairness and diagnostic accuracy in private "
