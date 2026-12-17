@@ -525,11 +525,11 @@ def s_stem() -> str:
 def s_holm() -> str:
     d = pd.read_csv(os.path.join(T, "week21_phase7_stats.csv"))
     rows = [[arm(r["arm"]), arm(r["reference"]), f3(r["mean_arm"]), f3(r["mean_ref"]), f"{r['diff']:+.3f}",
-             pv(r["p"]), pv(r["p_holm"])] for _, r in d.iterrows()]
+             f"{r['ci95_lo']:+.3f} to {r['ci95_hi']:+.3f}", pv(r["p"]), pv(r["p_holm"])] for _, r in d.iterrows()]
     return table("tab:s_holm", "Pre-specified comparisons on the primary test set, Welch $t$-tests over five seeds, Holm "
-                 "correction within each family.",
-                 ["Configuration", "Reference", "Mean", "Reference mean", "Diff.", "$p$", "$p$ Holm"], rows,
-                 align="llrrrrr", resize=True)
+                 "correction within each family. 95\\% CI, Welch--Satterthwaite interval of the difference.",
+                 ["Configuration", "Reference", "Mean", "Reference mean", "Diff.", "95\\% CI", "$p$", "$p$ Holm"], rows,
+                 align="llrrrrrr", resize=True)
 
 
 def s_slopes_primary() -> str:

@@ -51,9 +51,14 @@ def main(argv=None):
         for o in others:
             v = d[d.arm == o].primary.values
             t = stats.ttest_ind(v, r, equal_var=False)
+            # Welch-Satterthwaite 95% CI of the difference (arm minus reference), D148
+            va, vr = v.var(ddof=1) / len(v), r.var(ddof=1) / len(r)
+            dof = (va + vr) ** 2 / (va ** 2 / (len(v) - 1) + vr ** 2 / (len(r) - 1))
+            half = stats.t.ppf(0.975, dof) * np.sqrt(va + vr)
+            diff = v.mean() - r.mean()
             block.append({"family": fam, "reference": ref, "arm": o, "n_ref": len(r), "n_arm": len(v),
-                          "mean_ref": r.mean(), "mean_arm": v.mean(), "diff": v.mean() - r.mean(), "t": t.statistic,
-                          "p": t.pvalue})
+                          "mean_ref": r.mean(), "mean_arm": v.mean(), "diff": diff, "t": t.statistic,
+                          "p": t.pvalue, "ci95_lo": diff - half, "ci95_hi": diff + half})
         ps = holm(np.array([b["p"] for b in block]))
         for b, p in zip(block, ps):
             b["p_holm"] = p
@@ -61,12 +66,12 @@ def main(argv=None):
     s = pd.DataFrame(rows)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     s.to_csv(a.out + ".csv", index=False)
-    lines = ["| Family | Reference | Arm | Reference mean | Arm mean | Difference | p | p (Holm) |",
-             "|---|---|---|---|---|---|---|---|"]
+    lines = ["| Family | Reference | Arm | Reference mean | Arm mean | Difference | 95% CI | p | p (Holm) |",
+             "|---|---|---|---|---|---|---|---|---|"]
     lines += [f"| {r.family} | {r.reference} | {r.arm} | {r.mean_ref:.3f} | {r.mean_arm:.3f} | {r['diff']:+.3f} | "
-              f"{r.p:.3g} | {r.p_holm:.3g} |" for _, r in s.iterrows()]
+              f"{r.ci95_lo:+.3f} to {r.ci95_hi:+.3f} | {r.p:.3g} | {r.p_holm:.3g} |" for _, r in s.iterrows()]
     md = "\n".join(lines) + ("\n\nBalanced accuracy on the primary test set, seeds 1 to 5 per arm, Welch t-test, "
-                             "Holm within each family.\n")
+                             "Welch-Satterthwaite 95% CI of the difference, Holm within each family.\n")
     open(a.out + ".md", "w").write(md)
     print(md)
     return s
