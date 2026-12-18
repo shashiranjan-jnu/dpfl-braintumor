@@ -121,7 +121,20 @@ REFS = {
                      "unraveling the impacts of differential privacy and federated learning on attribution methods. "
                      "\\textit{Front Artif Intell}. 2024;7:1236947. doi:10.3389/frai.2024.1236947",
     "manna2024": "Manna S, Sett N. Reconciling privacy and explainability in high-stakes: a systematic inquiry. "
-                 "\\textit{arXiv}. Preprint posted online December 30, 2024. arXiv:2412.20798",
+                 "\\textit{Trans Mach Learn Res}. 2025. arXiv:2412.20798",
+    "schuchardt2024": "Schuchardt J, Stoian M, Kosmala A, G\\\"{u}nnemann S. Unified mechanism-specific amplification by "
+                      "subsampling and group privacy amplification. In: \\textit{Advances in Neural Information "
+                      "Processing Systems 37 (NeurIPS 2024)}. 2024. arXiv:2403.04867",
+    "li2019": "Li W, Milletar\\`{i} F, Xu D, et al. Privacy-preserving federated brain tumour segmentation. In: "
+              "\\textit{Machine Learning in Medical Imaging (MLMI 2019)}. Lecture Notes in Computer Science, vol 11861. "
+              "Springer; 2019:133-141. doi:10.1007/978-3-030-32692-0\\_16",
+    "debosch2026": "De Bosch MMV, Protani A, Taiello R, et al. The interplay between explainability and differential "
+                   "privacy in federated healthcare. In: \\textit{BRIDGE 2025 and DeCaF 2025, held in conjunction with "
+                   "MICCAI 2025}. Lecture Notes in Computer Science, vol 16135. Springer; 2026:131-142. "
+                   "doi:10.1007/978-3-032-05663-4\\_13",
+    "duong2026": "Duong TL, Maswita PW, Sumaryada T, et al. Does the quantum layer help? A leakage-aware benchmark of "
+                 "hybrid quantum-classical models for brain tumor MRI classification. \\textit{Diagnostics}. "
+                 "2026;16(21):3485. doi:10.3390/diagnostics16213485",
     "cheng2015": "Cheng J, Huang W, Cao S, et al. Enhanced performance of brain tumor classification via tumor region "
                  "augmentation and partition. \\textit{PLoS One}. 2015;10(10):e0140381. "
                  "doi:10.1371/journal.pone.0140381",

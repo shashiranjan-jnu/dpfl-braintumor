@@ -158,6 +158,7 @@ def docx_tex(tex: str, order: list[str]) -> str:
     body = re.sub(r"\\begin\{(table|figure)\}\[[^]]*\]", r"\\begin{\1}", body)
     def plain_cols(m):
         spec = re.sub(r"@\{(?:[^{}]|\{[^{}]*\})*\}", "", m.group(1))
+        spec = re.sub(r">\{[^{}]*\}", "", spec)  # column prefixes such as >{\raggedright}
         return "\\begin{tabular}{" + re.sub(r"p\{[^}]*\}", "l", spec) + "}"
     body = re.sub(r"\\begin\{tabular\*\}\{\\linewidth\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}",
                   plain_cols, body)

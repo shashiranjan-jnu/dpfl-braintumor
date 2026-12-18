@@ -7,6 +7,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
@@ -161,7 +162,7 @@ one participant is established as user-level DP in federated language modelling,
 updates were used for pathology patches.\cite{wu2019} On electrocardiograms, Knolle et al.\ found that record-level DP
 reduced but did not remove the memorisation of a patient's history, whereas patient-level DP, implemented by keeping
 one record per patient, nearly removed it.\cite{knolle2026b} Group-level accounting gives the per-patient guarantee of
-record-level DP-SGD,\cite{ganesh2024,charles2024} but the cost of patient-level DP against per-image DP and against
+record-level DP-SGD,\cite{ganesh2024,charles2024} and subsampling has been analysed for groups of records,\cite{schuchardt2024} but the cost of patient-level DP against per-image DP and against
 cheaper per-patient caps has not been measured for slice-based medical images. The present study makes that
 comparison at matched per-patient guarantees and proves the guarantee of a per-step slice cap.
 
@@ -788,6 +789,46 @@ predictions labelled in red.}\label{fig:examples}
 \end{figure}
 
 \section{Discussion}\label{sec:discussion}
+\subsection{Comparison with previous work}\label{sec:comparison}
+Table~\ref{tab:prior} compares this study with previous work on federated, private or explainable brain tumour MRI
+analysis and on privacy in medical imaging. Federated studies on the same public compilation reported accuracies of
+94\% to 98.24\% on unscreened splits,\cite{albalawi2024,muntaqim2025,mastoi2025} whereas independent audits found
+copies in training for 28.8\% to 79\% of the test images of these collections.\cite{vangala2026,duong2026} Their
+accuracies are therefore not comparable with balanced accuracy on the screened primary set. None of the brain tumour classification studies in the table states a privacy unit, reports per-patient
+$\varepsilon$, audits its models with membership attacks or scores explanations against expert masks. The closest
+privacy studies concern chest radiographs or CT,\cite{kaissis2021,tayebi2024} or audit patient-level membership risk
+across other medical datasets,\cite{knolle2026} and none reports per-patient $\varepsilon$ on brain MRI. Where the
+findings overlap with previous work, they agree. The screen removed 26.0\% of the test images ($211/813$), of the same
+order as the 28.8\% found by Vangala et al., who also reported that removing such images changed balanced accuracy
+little.\cite{vangala2026} DP changed or degraded explanations in previous studies,\cite{saifullah2024,debosch2026} and
+the accuracy-matched comparison here shows that the loss of consistency is not explained by lower accuracy alone.
+
+\begin{table}[htbp]
+\caption{Comparison with previous work.}\label{tab:prior}
+\scriptsize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.45cm}@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{2.15cm}@{}}
+\toprule
+Study & Data, task & FL & DP and privacy unit & Leakage control; attack audit & Explanation & Reported result\\
+\midrule
+Albalawi et al.\cite{albalawi2024} & Brain MRI, 4 classes & Yes & None & Not reported; none & None & Accuracy 98\%\\
+Muntaqim et al.\cite{muntaqim2025} & Brain MRI, 4 classes & 4 clients, non-IID & None & Not reported; none & -- & Accuracy 98.24\% (FedProx)\\
+Mastoi et al.\cite{mastoi2025} & Kaggle, 7023 images, 4 classes & 10 clients, FedAvg & None & Not reported; none & Grad-CAM and saliency, qualitative & Accuracy 94\%\\
+Lakshmi Vasanthi et al.\cite{lakshmi2026} & Kaggle, 5712 images, 4 classes & 5 clients & Noise ($\sigma=0.5$) with secure aggregation, $\varepsilon$ not reported & Not reported; leakage score & None & Accuracy 0.9291 with DP\\
+Li et al.\cite{li2019} & BraTS 2018, segmentation & 13 clients & Sparse vector technique on shared updates & --; none & None & Privacy--utility trade-off in Dice\\
+Kaissis et al.\cite{kaissis2021} & Paediatric chest radiographs, 3 classes & 3 hospitals & DP-SGD per node, $\varepsilon=6.0$ & --; model inversion & None & On par with local training\\
+Tayebi Arasteh et al.\cite{tayebi2024} & Chest radiographs ($N=193{,}311$) and CT & No & DP-SGD, $\varepsilon$ 0.29 to 7.89 & --; none & None & AUROC 87.36\% at $\varepsilon=7.89$ (89.71\% without DP)\\
+Knolle et al.\cite{knolle2026} & Seven medical datasets & No & -- & --; membership inference per patient & None & Patient-level risk above the average\\
+Saifullah et al.\cite{saifullah2024} & Natural, medical and synthetic images & FedAvg & DP-SGD, DP-FedAvg & --; none & Nine attribution methods & Explanations changed under privacy\\
+De Bosch et al.\cite{debosch2026} & BraTS 2025 and hospital MRI, 3D segmentation & Cross-silo & DP & --; none & Grad-CAM, Seg-Grad-CAM, fidelity & Saliency collapsed under strong DP\\
+Vangala et al.\cite{vangala2026} & Public brain MRI compilations & No & None & Near-copy and patient audit; none & None & 28.8\% of test images with a near-copy\\
+Duong et al.\cite{duong2026} & Kaggle, 7200 images, 4 classes & No & None & Rotation- and mirror-invariant audit, patient grouping; none & None & 79\% of test images with a training copy\\
+\midrule
+This study & Figshare, SARTAJ, Br35H, 3845 images, 4 classes & 3 to 15 clients, 4 aggregation rules & DP-SGD per image, per patient and with slice caps; per-patient $\varepsilon$ reported & Five-level screen and patient grouping, 211 of 813 test images removed; LiRA and canaries & Grad-CAM against expert masks, accuracy-matched & Balanced accuracy 0.881 without DP, 0.792 at patient-level $\varepsilon=32$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\scriptsize Results as reported by each study. --, not applicable or not stated. Accuracies of previous brain tumour classification studies refer to unscreened splits. Balanced accuracy of this study on the 602-image primary set; its non-private model reached a plain accuracy of 0.912 (95\% CI 0.897 to 0.928) on the unscreened test set of 813 images.}
+\end{table}
+
 \subsection{Protection per patient}
 For slice-based MRI, the privacy unit decides more than the size of $\varepsilon$. Record-level DP at $\varepsilon=8$ left the median
 Figshare patient a per-patient $\varepsilon$ of 250.70, against 29.57 under patient sampling at $\varepsilon=32$
