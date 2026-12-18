@@ -8,7 +8,7 @@ checked against the NeurIPS 2023 proceedings page and the IEEE TIP record (volum
 lioluwadare2026, koskela2020, doroshenko2022, deng2009, paszke2019 and holm1979 were added and checked against the
 authors' PDFs and the arXiv, PMLR, PoPETs, IEEE and NeurIPS records, and paul2026 gained its article number (PubMed
 PMID 42236849). schuirmann1987 was added the same day from the Springer record (volume 15, issue 6, pages 657-680).
-ranjan2025 was added on 16 Dec 2026 from the authors' accepted version (Procedia Computer Science, ICMLDE 2025).
+ranjan2025 was added on 16 Dec 2026 from the authors' accepted version (Procedia Computer Science, ICMLDE 2025) and set to in press on 18 Dec 2026 after the authors confirmed acceptance; add volume, pages and DOI on publication.
 On 16 Dec 2026 ganesh2024, charles2024, choquettechoo2024, zhu2022, feldman2021, chua2024, wu2019, ganesh2025,
 schuchardt2025 and knolle2026b were added for Proposition 1 and checked against the arXiv, ICLR, PMLR, NeurIPS, COLM
 and CVF records (knolle2026b against its PDF, v1 of 15 Sep 2026).
@@ -57,9 +57,8 @@ REFS = {
     "knolle2026b": "Knolle MA, Menten MJ, Lux L, et al. Memorisation bias in medical AI. \\textit{arXiv}. Preprint posted "
                    "online September 15, 2026. arXiv:2609.17223",
     "ranjan2025": "Ranjan S, N P. Robust federated aggregation for untrusted data using direction-aware gravitational "
-                  "weighting. \\textit{Procedia Comput Sci}. 2025. [CHECK: volume, pages and DOI once published; "
-                  "entry taken from the authors' accepted version, International Conference on Machine Learning and "
-                  "Data Engineering]",
+                  "weighting. \\textit{Procedia Comput Sci}. In press. Presented at: International Conference on "
+                  "Machine Learning and Data Engineering (ICMLDE 2025).",
     "schuirmann1987": "Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for "
                       "assessing the equivalence of average bioavailability. \\textit{J Pharmacokinet Biopharm}. "
                       "1987;15(6):657-680. doi:10.1007/BF01068419",

@@ -1,4 +1,4 @@
-% Graphical abstract (D137). Journal: minimum 531 x 1328 px (h x w), legible at 5 x 13 cm at 96 dpi.
+% Graphical abstract (D137; PLAX-FL title and privacy-level order, D152). Journal: minimum 531 x 1328 px (h x w), legible at 5 x 13 cm at 96 dpi.
 % Drawn at 21 x 8.4 cm (ratio 2.5; coordinates in units of 1.05 cm) with 10 to 12 pt text and few words. Compiled by paper/build.py.
 \documentclass[border=0pt]{standalone}
 \input{fig1style.tex}
@@ -15,7 +15,7 @@
 \begin{document}
 \begin{tikzpicture}[font=\normalsize, text=ink, x=1.05cm, y=1.05cm]
 \useasboundingbox (-0.15,-0.15) rectangle (20.15,7.97); % white margin so the box outlines are not cut (ratio 20.3:8.12 = 2.5)
-\node[font=\Large\bfseries, text=ink] at (10,7.6) {Protect patients, not slices, in private brain tumour MRI classification};
+\node[font=\Large\bfseries, text=ink] at (10,7.6) {PLAX-FL: protect patients, not slices, in federated brain tumour MRI};
 
 % 1. Data
 \stage{0}{3.72}{1}{Curation}{dataC}{dataD}
@@ -26,13 +26,13 @@
 \node[pill=scrD, text=white, font=\normalsize\bfseries, text width=2.9cm, inner xsep=5pt, inner ysep=4.5pt] at (1.86,3.5) {Leakage screen,\\patients grouped};
 
 % 2. Privacy unit
-\stage{4.07}{7.79}{2}{Privacy}{unitC}{unitD}
-\begin{scope}[shift={(4.27,5.25)}, scale=1.05, transform shape] \patient{0}{0}{2}{unitD} \end{scope}
+\stage{4.07}{7.79}{2}{Privacy level}{unitC}{unitD}
+\begin{scope}[shift={(4.27,5.25)}, scale=1.05, transform shape] \patient{0}{0}{2,4}{unitD} \end{scope}
 \begin{scope}[shift={(5.45,5.25)}, scale=1.05, transform shape] \patient{0}{0}{1,2,3,4,5,6}{unitD} \end{scope}
-\begin{scope}[shift={(6.63,5.25)}, scale=1.05, transform shape] \patient{0}{0}{2,4}{unitD} \end{scope}
-\node at (4.75,4.85) {slice};
+\begin{scope}[shift={(6.63,5.25)}, scale=1.05, transform shape] \patient{0}{0}{2}{unitD} \end{scope}
+\node at (4.75,4.85) {cap};
 \node at (5.93,4.85) {patient};
-\node at (7.11,4.85) {cap};
+\node at (7.11,4.85) {slice};
 \node[pill=unitC, font=\normalsize, text width=2.9cm, inner xsep=5pt, inner ysep=4.5pt] at (5.93,3.95) {Privacy accounting};
 \node[text=unitD!80!black] at (5.93,3.2) {+ slice-cap guarantee};
 
@@ -42,7 +42,7 @@
 \server{11.1}{4.85}
 \foreach \y in {5.4,4.85,4.3} \draw[arr, trainD, line width=0.9pt] (9.1,\y) -- (10.65,4.85);
 \node[text=trainD!80!black, font=\normalsize\bfseries] at (10.0,6.03) {ResNet-18 + DP-SGD};
-\node[align=center, font=\small] at (10.15,3.55) {Central and FL:\\FedAvg $\cdot$ FedProx\\SCAFFOLD $\cdot$ Grav++};
+\node[align=center, font=\small] at (10.15,3.55) {Central and FL:\\FedAvg $\cdot$ FedProx\\SCAFFOLD $\cdot$ \textbf{Grav++}};
 
 % 4. Leakage audit
 \stage{12.21}{15.93}{4}{Leakage audit}{audC}{audD}
@@ -52,7 +52,7 @@
 \node[align=center] at (14.07,3.6) {Was this patient\\in training?};
 
 % 5. Explanation audit
-\stage{16.28}{20}{5}{Explanations}{xaiC}{xaiD}
+\stage{16.28}{20}{5}{Grad-CAM}{xaiC}{xaiD}
 \node[inner sep=0] at (18.14,5.35) {\includegraphics[width=1.7cm]{gradcam_clean.png}};
 \node[align=center] at (18.14,3.6) {Grad-CAM vs\\tumour masks};
 

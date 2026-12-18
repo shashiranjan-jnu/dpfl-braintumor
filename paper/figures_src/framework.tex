@@ -1,4 +1,4 @@
-% Fig. 1, evaluation framework of the proposed system (option A, D136). Compiled by paper/build.py to Figure1.pdf and Figure1.png (600 dpi).
+% Fig. 1, proposed PLAX-FL methodology (option A, D136; FedVGM-style revision with name band, D152). Compiled by paper/build.py to Figure1.pdf and Figure1.png (600 dpi).
 % Drawn at the journal's double-column width (17.4 cm) with 8 pt labels and 9 pt titles.
 \documentclass[border=2pt]{standalone}
 \input{fig1style.tex}
@@ -7,12 +7,17 @@
   \draw[module] (#1,#2) rectangle (#3,#4);
   \node[circle, fill=#7, text=white, font=\footnotesize\bfseries, inner sep=0pt, minimum size=0.46cm] at (#1+0.38,#4) {#5};
   \node[font=\small\bfseries, text=ink, fill=white, inner sep=1.5pt, anchor=west] at (#1+0.66,#4) {#6};}
+% \ctag{x}{y}{anchor}{label}: dark contribution marker (C1 to C5, Section 1.2)
+\newcommand{\ctag}[4]{\node[fill=ink, text=white, font=\scriptsize\bfseries, rounded corners=2pt, inner xsep=3pt, inner ysep=1.2pt, anchor=#3] at (#1,#2) {#4};}
 \begin{document}
 \begin{tikzpicture}[font=\footnotesize, text=ink]
 \tikzset{pill/.append style={font=\footnotesize, inner sep=2.6pt}}
+%==================================== NAME BAND, y 10.5 to 11.15 ===============================
+\draw[draw=ink!60, fill=resC, rounded corners=4pt, line width=0.6pt] (0,10.5) rectangle (17.4,11.15);
+\node[font=\small, text=ink] at (8.7,10.83) {\textbf{PLAX-FL}:\enspace\textbf{P}atient-\textbf{L}evel, \textbf{A}udited and e\textbf{X}plainable \textbf{F}ederated \textbf{L}earning};
 %==================================== TOP ROW, y 5.3 to 10.2 ===================================
 % A. Data integration ------------------------------------------------------------------------
-\frm{0}{5.3}{3.6}{10.2}{A}{Data integration}{dataD}
+\frm{0}{5.3}{3.6}{10.2}{A}{Data sources}{dataD}
 \node[inner sep=0] at (0.66,9.2) {\includegraphics[width=1.02cm]{mri_glioma.png}};
 \node[inner sep=0] at (1.8,9.2) {\includegraphics[width=1.02cm]{mri_meningioma.png}};
 \node[inner sep=0] at (2.94,9.2) {\includegraphics[width=1.02cm]{mri_pituitary.png}};
@@ -23,23 +28,24 @@
 % B. Leakage screening -----------------------------------------------------------------------
 \frm{3.87}{5.3}{7.77}{10.2}{B}{Leakage screening}{scrD}
 \node[pill=scrC, text width=3.4cm] at (5.82,9.35) {Patient units split\\70 / 10 / 20\%};
-\node[pill=scrC, text width=1.55cm] at (4.88,8.4)  {L0 pixel-\\identical};
-\node[pill=scrC, text width=1.55cm] at (6.76,8.4)  {L1 resample,\\noise};
-\node[pill=scrC, text width=1.55cm] at (4.88,7.55) {L2 rotated,\\flipped};
-\node[pill=scrC, text width=1.55cm] at (6.76,7.55) {L3 shifted,\\cropped};
-\node[pill=scrC, text width=1.55cm] at (4.88,6.7)  {L4 gamma,\\histogram};
-\node[pill=scrC, text width=1.55cm] at (6.76,6.7)  {Patient\\grouping};
+\node[pill=scrC, minimum width=0.62cm, inner xsep=1pt] at (4.18,8.35) {L0};
+\node[pill=scrC, minimum width=0.62cm, inner xsep=1pt] at (4.88,8.35) {L1};
+\node[pill=scrC, minimum width=0.62cm, inner xsep=1pt] at (5.59,8.35) {L2};
+\node[pill=scrC, minimum width=0.62cm, inner xsep=1pt] at (6.29,8.35) {L3};
+\node[pill=scrC, minimum width=0.62cm, inner xsep=1pt] at (7.00,8.35) {L4};
+\node[font=\scriptsize, text=scrD!80!black] at (5.82,7.75) {identical $\to$ altered copies};
+\node[pill=scrC, text width=3.4cm] at (5.82,6.95) {Patient grouping};
 \node[pill=scrD, text=white, text width=3.4cm] at (5.82,5.85) {\textbf{Primary test set: 602}};
 
 % C. Privacy unit ----------------------------------------------------------------------------
-\frm{8.04}{5.3}{11.64}{5.3+4.9}{C}{Privacy unit}{unitD}
-\patient{8.3}{8.85}{2}{unitD}
-\node[anchor=west, align=left] at (9.25,9.27) {\textbf{Record level}\\one slice sampled};
-\patient{8.3}{7.75}{1,2,3,4,5,6}{unitD}
-\node[anchor=west, align=left] at (9.25,8.17) {\textbf{Patient level}\\whole patient};
-\patient{8.3}{6.65}{2,4}{unitD}
-\node[anchor=west, align=left] at (9.25,7.07) {\textbf{Slice cap} $m$\\at most $m$ slices};
-\node[pill=unitC, text width=3.15cm] at (9.84,5.85) {Proposition 1: patient\\guarantee of the cap};
+\frm{8.04}{5.3}{11.64}{5.3+4.9}{C}{Privacy level}{unitD}
+\patient{8.3}{8.85}{2,4}{unitD}
+\node[anchor=west, align=left] at (9.25,9.27) {\textbf{Slice cap} $m$\\at most $m$ slices};
+\node[pill=unitC, text width=3.15cm] at (9.84,8.17) {Proposition 1: proved\\patient guarantee};
+\patient{8.3}{6.75}{1,2,3,4,5,6}{unitD}
+\node[anchor=west, align=left] at (9.25,7.17) {\textbf{Patient level}\\whole patient};
+\patient{8.3}{5.6}{2}{unitD}
+\node[anchor=west, align=left] at (9.25,6.02) {\textbf{Record level}\\one slice, baseline};
 
 % D. Private federated training --------------------------------------------------------------
 \frm{11.91}{5.3}{17.4}{10.2}{D}{Private federated training}{trainD}
@@ -51,7 +57,8 @@
 \node[align=center, font=\footnotesize] at (13.07,6.83) {local DP-SGD:\\clip + noise};
 \server{16.55}{9.05}
 \node at (16.55,8.6) {Server};
-\node[pill=trainC, text width=1.45cm] (agg) at (16.55,7.6) {FedAvg\\FedProx\\SCAFFOLD\\Grav++};
+\node[pill=trainC, text width=1.45cm] (agg) at (16.55,7.85) {FedAvg\\FedProx\\SCAFFOLD};
+\node[pill=trainD, text=white, text width=1.45cm] at (16.55,6.78) {\textbf{Grav++}\\robust rule};
 \draw[arr, trainD] (14.05,7.95) -- node[above, font=\scriptsize, text=trainD]{noisy updates} (agg.west |- 0,7.95);
 \draw[arr, trainD] (16.55,9.38) -- (16.55,9.75) -- node[below, font=\scriptsize, text=trainD, pos=0.55]{global model} (13.07,9.75) -- (13.07,9.45);
 \node[pill=trainC, text width=4.95cm] at (14.65,5.85) {Natural $K{=}3$ $\cdot$ Dirichlet $K{=}3$ to 15\\central training as reference};
@@ -70,12 +77,12 @@
 \node[pill=audD, text=white, text width=3.65cm] at (10.28,1.4) {Attack success on images\\and patients $\cdot$ empirical\\lower bound on $\varepsilon$};
 
 % G. Explanation audit -----------------------------------------------------------------------
-\frm{3.86}{0}{7.96}{4.4}{G}{Explanation audit}{xaiD}
-\node[inner sep=0] at (4.88,2.05) {\includegraphics[width=1.65cm]{gradcam_clean.png}};
-\node[font=\scriptsize, text=ink!80] at (4.88,1.0) {Grad-CAM, mask};
-\node[pill=xaiC, text width=2.2cm] at (6.9,3.2) {Mask overlap\\(IoU)};
-\node[pill=xaiC, text width=2.2cm] at (6.9,2.15) {Cross-seed\\consistency};
-\node[pill=xaiC, text width=2.2cm] at (6.9,1.1) {Accuracy-matched\\controls};
+\frm{3.86}{0}{7.96}{4.4}{G}{Grad-CAM assessment}{xaiD}
+\node[inner sep=0] at (4.72,2.3) {\includegraphics[width=1.3cm]{gradcam_clean.png}};
+\node[font=\scriptsize, text=ink!80, align=center] at (4.72,1.15) {Grad-CAM\\and mask};
+\node[pill=xaiC, text width=1.95cm] at (6.78,3.2) {Mask overlap\\(IoU)};
+\node[pill=xaiC, text width=1.95cm] at (6.78,2.15) {Cross-seed\\consistency};
+\node[pill=xaiC, text width=1.95cm] at (6.78,1.1) {Controls at\\equal accuracy};
 
 % H. Result analysis -------------------------------------------------------------------------
 \frm{0}{0}{3.59}{4.4}{H}{Result analysis}{resD}
