@@ -708,3 +708,6 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.8 Comparison with previous work: Discussion 4.1 and Table 8, 4 references added (D149)
 - [x] Step 9.7 CPU notebook 44: supplement tables, protocol accuracy (week28) and manifest v2.7, run on Kaggle and verified
 - [x] Step 9.9 Table notes removed, captions shortened, brackets reduced from 112 to 61, repetition cut (D150)
+- [x] Step 9.10 Headings 2.3, 2.5 and 3.7 renamed, Results opener rewritten, question words reduced (D151)
+- [ ] Step 9.11 Contributions and Fig. 1 revision
+- [ ] Step 9.12 Supplementary material: table notes and remaining items

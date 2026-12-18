@@ -278,7 +278,7 @@ every Figshare test image whose stem also occurs in another split. Per-person $\
 that hold several units, and the patient-level audits sample and attack persons. The 747-image clean set and
 the 741-image set screened up to L4 without stems are reported as sensitivity analyses.
 
-\subsection*{Training with record-level, patient-level and slice-capped DP}
+\subsection*{Private training and privacy accounting}
 For the slice caps of Eq.~(4), images are sampled as in Eq.~(2), and for every unit with more than $m$ sampled images,
 $m$ of them are kept uniformly at random with a generator independent of the data. Caps of $m$ of 1, 2, 4 and 8 were
 compared with patient sampling and with uncapped record-level DP-SGD calibrated to the same per-patient target.
@@ -384,7 +384,7 @@ the 2610 training images. A canary patient's score is minus the mean cross-entro
 each run the ten highest-scoring canaries are guessed as included and the ten lowest as excluded, and the guesses are
 pooled over the five runs of a configuration, giving $r=100$ guesses for Eq.~(8), with $\delta$ neglected.
 
-\subsection*{Explanation evaluation}
+\subsection*{Grad-CAM assessment}
 Grad-CAM\textsuperscript{[59]} on the last residual block, Grad-CAM++\textsuperscript{[60]} and Integrated Gradients
 (IG)\textsuperscript{[61]} with a black baseline and 32 steps were computed for the true class of the 645 Figshare
 test tumour images that have expert masks. At $128\times128$ input the last block has $4\times4$ resolution, and maps
