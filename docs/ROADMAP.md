@@ -706,4 +706,4 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.5 Figures: new Fig. 1, option A at 17.4 cm (D135, D136); graphical abstract redrawn to the journal size rules (D137)
 - [x] Step 9.6 Review pass (D145) and supplement shortened to 20 pages (D146)
 - [x] Step 9.8 Comparison with previous work: Discussion 4.1 and Table 8, 4 references added (D149)
-- [ ] Step 9.7 CPU notebook 44: supplement tables regenerated, protocol accuracy for Table 8 note (week28), manifest v2.7 (ready to run)
+- [ ] Step 9.7 CPU notebook 44: supplement tables regenerated, protocol accuracy for Table 8 note (week28), manifest v2.7 (ready to run, regenerated at bbcdbba)
