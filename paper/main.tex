@@ -205,11 +205,13 @@ The main contributions of this work are as follows.
 \item A curated brain tumour MRI benchmark from Figshare, SARTAJ and Br35H, with five-level duplicate detection and
 patient grouping to reduce data leakage (Fig.~\ref{fig:framework}, modules A and B).
 \item A proposed patient-level privacy design for slice-based MRI, which trains DP-SGD on sampled patients and adds a
-per-step slice cap with a new proved per-patient guarantee (Proposition~\ref{prop:cap}). It reports $\varepsilon$
+per-step slice cap whose per-patient guarantee extends the mixture-of-Gaussians analysis (Proposition~\ref{prop:cap}).
+It reports $\varepsilon$
 for every patient and checks the accounting with image-level and patient-level membership audits (modules C, E and F).
-\item The first use of Grav++,\cite{ranjan2025} a direction-aware gravitational aggregation rule for untrusted
+\item An analysis of Grav++,\cite{ranjan2025} a direction-aware gravitational aggregation rule for untrusted
 clients, under client-side DP-SGD, with a derivation showing that DP noise reduces its weights to the cube of client
-size. The derivation explains when the rule gains accuracy and when it fails (module D).
+size. In line with known conflicts between robust aggregation and DP noise,\cite{guerraoui2021} the derivation
+explains when the rule gains accuracy and when it fails (module D).
 \item A comparison of FedAvg, FedProx and SCAFFOLD under DP across 3 to 15 clients and five data partitions, which
 separates the effect of client number from that of label skew (module D).
 \item An accuracy-matched evaluation of Grad-CAM under DP against expert tumour masks and across training seeds
@@ -356,8 +358,8 @@ stochastic domination of the shift\cite{choquettechoo2024} and composes the domi
 steps\cite{zhu2022} (Supplementary Section S13). The PLD accountant turns the pair into $(\varepsilon,\delta)$. Units
 were trimmed to at most $k_{\max}=32$ slices, leaving 2289 training images, so the proposition with $k=k_{\max}$ is the formal
 patient-level guarantee of every capped configuration, and values given for the median patient are individual
-guarantees in the sense of Feldman and Zrnic.\cite{feldman2021} To the authors' knowledge, a per-step cap on the sampled
-images of one unit under image-level sampling has not been analysed before. Earlier work bounds the examples a user
+guarantees in the sense of Feldman and Zrnic.\cite{feldman2021} Proposition~\ref{prop:cap} is therefore a direct
+extension of that analysis, and to the authors' knowledge this per-step variant has not been evaluated before. Earlier work bounds the examples a user
 contributes to the whole dataset or samples users,\cite{charles2024,chua2024,wu2019} bounds the total batch size of
 truncated Poisson sampling,\cite{ganesh2025} or bounds the subsequences of one individual in structured
 subsampling.\cite{schuchardt2025} Caps of $m$ of 1, 2, 4 and 8 were compared with patient sampling and with
@@ -815,15 +817,15 @@ Study & Data, task & FL & DP and privacy unit & Leakage control; attack audit & 
 Albalawi et al.\cite{albalawi2024} & Brain MRI, 4 classes & Yes & None & Not reported; none & None & Accuracy 98\%\\
 Muntaqim et al.\cite{muntaqim2025} & Brain MRI, 4 classes & 4 clients, non-IID & None & Not reported; none & -- & FedProx accuracy 98.24\%\\
 Mastoi et al.\cite{mastoi2025} & Kaggle, 7023 images, 4 classes & 10 clients, FedAvg & None & Not reported; none & Grad-CAM and saliency, qualitative & Accuracy 94\%\\
-Lakshmi Vasanthi et al.\cite{lakshmi2026} & Kaggle, 5712 images, 4 classes & 5 clients & Noise $\sigma=0.5$ with secure aggregation, $\varepsilon$ not reported & Not reported; leakage score & None & Accuracy 0.9291 with DP\\
+Lakshmi Vasanthi et al.\cite{lakshmi2026} & Kaggle, 5712 images, 4 classes & 5 clients & Noise $\sigma=0.5$ with secure aggregation, $\varepsilon$ not reported & Not reported; leakage score & None & Accuracy 0.9300 with noise and secure aggregation\\
 Li et al.\cite{li2019} & BraTS 2018, segmentation & 13 clients & Sparse vector technique on shared updates & --; none & None & Privacy--utility trade-off in Dice\\
-Kaissis et al.\cite{kaissis2021} & Paediatric chest radiographs, 3 classes & 3 hospitals & DP-SGD per node, $\varepsilon=6.0$ & --; model inversion & None & On par with local training\\
+Kaissis et al.\cite{kaissis2021} & Paediatric chest radiographs, 3 classes & 3 hospitals & DP-SGD per node, total $\varepsilon=6.0$, $\delta=1.9\times10^{-4}$ & --; model inversion & None & On par with local training\\
 Tayebi Arasteh et al.\cite{tayebi2024} & Chest radiographs, $N=193{,}311$, and CT & No & DP-SGD, $\varepsilon$ 0.29 to 7.89 & --; none & None & AUROC 87.36\% at $\varepsilon=7.89$, 89.71\% without DP\\
 Knolle et al.\cite{knolle2026} & Seven medical datasets & No & -- & --; membership inference per patient & None & Patient-level risk above the average\\
 Saifullah et al.\cite{saifullah2024} & Natural, medical and synthetic images & FedAvg & DP-SGD, DP-FedAvg & --; none & Nine attribution methods & Explanations changed under privacy\\
 De Bosch et al.\cite{debosch2026} & BraTS 2025 and hospital MRI, 3D segmentation & Cross-silo & DP & --; none & Grad-CAM, Seg-Grad-CAM, fidelity & Saliency collapsed under strong DP\\
-Vangala et al.\cite{vangala2026} & Public brain MRI compilations & No & None & Near-copy and patient audit; none & None & 28.8\% of test images with a near-copy\\
-Duong et al.\cite{duong2026} & Kaggle, 7200 images, 4 classes & No & None & Rotation- and mirror-invariant audit, patient grouping; none & None & 79\% of test images with a training copy\\
+Vangala et al.\cite{vangala2026} & Public brain MRI compilations & No & None & Near-copy and patient audit; none & None & 28.8\% of 1600 official test images with a near-copy, preprint\\
+Duong et al.\cite{duong2026} & Kaggle, 7200 images, 4 classes & No & None & Rotation- and mirror-invariant audit, patient grouping; none & None & 79\% of 1600 official test images with a training copy\\
 \midrule
 PLAX-FL & Figshare, SARTAJ, Br35H, 3845 images, 4 classes & 3 to 15 clients, 4 aggregation rules & DP-SGD per image, per patient and with slice caps; per-patient $\varepsilon$ reported & Five-level screen and patient grouping, 211 of 813 test images removed; LiRA and canaries & Grad-CAM against expert masks, accuracy-matched & Balanced accuracy 0.881 without DP, 0.792 at patient-level $\varepsilon=32$\\
 \bottomrule
@@ -846,7 +848,9 @@ units at equal guarantees, not in the absolute protection. Tuning multiplies the
 deployment would need public data for tuning\cite{kaissis2021} or a cheaper selection procedure.\cite{papernot2022} At
 small budgets the noise shared among the patient units still dominates, consistent with the dependence of DP utility on dataset
 size,\cite{ziller2024} so more patients is the most direct route to small per-patient budgets. Slice caps are no
-substitute, because a capped patient can still contribute several clipped gradients per step, although a cap of two
+substitute, because a capped patient can still contribute several clipped gradients per step. At the same sampling
+rate, a cap of $m$ per step is also never more private per patient than a cap of $m$ images over the whole
+dataset,\cite{charles2024} since $\min(J,m)$ stochastically dominates $\mathrm{Binomial}(m,q)$, although a cap of two
 recovered part of the balanced accuracy lost by uncapped record-level DP ($+0.082$). Patient-level DP also missed more tumours, and
 difficult classes have been reported to suffer most under DP,\cite{tayebi2024} so a private model would need
 class-wise review before clinical use.
@@ -898,7 +902,7 @@ Patient identity is inferred, since SARTAJ and Br35H carry no identifiers and th
 Figshare stem is one patient. The screen misses most altered copies, the splits were kept so linked validation images
 still chose the released round, and the primary set holds only 4 Br35H images. The useful per-patient budgets of 16 to
 32 are large, so the results compare privacy units and do not recommend a budget, tuning multiplies them, 5 patients spanning several units receive a weaker guarantee, the slice-cap
-comparison used trimmed data, and the federated runs, tuned among two rates only, may overstate their cost. Grav++ was evaluated without poisoning clients, so its intended robustness
+comparison used trimmed data without the whole-dataset cap of Charles et al.\ as a baseline, and the federated runs, tuned among two rates only, may overstate their cost. Grav++ was evaluated without poisoning clients, so its intended robustness
 under DP was not tested. The audits test only the released model, shadow
 models were trained on about 1700 against 2610 images, patient and image TPR cannot be resolved below FPR of $1/34$ and
 $1/602$, and the canaries are synthetic. The explanation comparison rests on three seeds per configuration, with 7 of 16

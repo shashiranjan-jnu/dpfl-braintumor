@@ -199,8 +199,8 @@ REFS = {
                  "doi:10.6084/m9.figshare.1512427.v8",
     "sartajdata": "[dataset] Bhuvaji S, Kadam A, Bhumkar P, Dedge S, Kanchan S. Brain tumor classification (MRI). "
                   "Kaggle. Version 3. 2020. doi:10.34740/kaggle/dsv/1183165",
-    "zenodocode": "[dataset] Ranjan S, N P. Code and frozen results for: patient-level differential privacy in "
-                  "centralised and federated brain tumour MRI classification on a deduplicated benchmark. Zenodo. "
+    "zenodocode": "[dataset] Ranjan S, N P. Code and frozen results for: PLAX-FL, patient-level, audited and explainable "
+                  "federated learning for brain tumour MRI classification. Zenodo. "
                   "2026. [CHECK: release version and DOI]",
     "br35hdata": "[dataset] Hamada A. Br35H :: Brain tumor detection 2020. Kaggle. Version 12. Accessed October 1, 2026. "
                  "\\url{https://www.kaggle.com/datasets/ahmedhamada0/brain-tumor-detection}",
