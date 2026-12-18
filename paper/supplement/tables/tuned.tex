@@ -1,6 +1,8 @@
+In Table~\ref{tab:s_tuned}, the fixed rate is 0.02, and the per-patient $\varepsilon$ column applies to record-level runs on the trimmed data and gives the value of the largest admissible patient.
+
 \begin{table}[H]
 \centering\footnotesize
-\caption{Central configurations at the selected and the fixed learning rate of 0.02 on the three test sets, mean (95\% CI) over seeds 1 to 5.}\label{tab:s_tuned}
+\caption{Central configurations at the selected and the fixed learning rate.}\label{tab:s_tuned}
 \resizebox{\textwidth}{!}{\begin{tabular}{lllrrrr}
 \toprule
 Configuration & Rate & lr & Primary (602) & Screened to L4 (741) & Clean (747) & Per-patient $\varepsilon$ \\
@@ -34,6 +36,5 @@ patient sampling, $\varepsilon=16$ & selected & 0.01 & 0.735 (0.658, 0.812) & 0.
 patient sampling, $\varepsilon=32$ & selected & 0.01 & 0.784 (0.735, 0.834) & 0.808 (0.757, 0.860) & 0.808 (0.754, 0.862) & -- \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize Per-patient $\varepsilon$ is given for record-level runs on the trimmed data, for the largest admissible patient.}
 \end{table}
 

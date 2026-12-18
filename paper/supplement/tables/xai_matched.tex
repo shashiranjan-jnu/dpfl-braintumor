@@ -1,6 +1,8 @@
+Table~\ref{tab:s_xai_matched} uses 504 primary Figshare test images of 35 persons, applies the equivalence rule of Section S13 and marks with an asterisk a validation accuracy gap above the tolerance of 0.01.
+
 {\scriptsize
 \begin{longtable}{lllllrrrl}
-\caption{Explanation quality of DP configurations minus accuracy-matched non-private controls, 504 primary Figshare test images of 35 persons.}\label{tab:s_xai_matched}\\
+\caption{Grad-CAM quality of DP configurations minus accuracy-matched controls.}\label{tab:s_xai_matched}\\
 \toprule
 Configuration & Control & Metric & Match & Val.\ gap & Diff. & 90\% CI & $p$ Holm & Equivalent \\
 \midrule
@@ -44,5 +46,4 @@ FedAvg record $\varepsilon=8$ & early stopping & consistency & rounds 11 4 7 & +
 FedAvg record $\varepsilon=8$ & data fraction & IoU & fraction 0.12 & -0.021* & -0.014 & (-0.020, -0.008) & $<0.001$ & yes \\
 FedAvg record $\varepsilon=8$ & data fraction & consistency & fraction 0.12 & -0.021* & -0.140 & (-0.156, -0.120) & $<0.001$ & no \\
 \end{longtable}}
-\par\smallskip{\footnotesize Bootstrap over persons (2000 resamples). Equivalent, the 90\% CI lies within $\pm0.05$. *, validation accuracy gap above the tolerance of 0.01.}
 

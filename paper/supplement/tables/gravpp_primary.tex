@@ -1,6 +1,8 @@
+Table~\ref{tab:s_gravpp_primary} uses seeds 1 to 5 at the FedAvg learning rate. Its largest $n/N$ and $n^3$ columns give the share of the largest client under size weights and under weights proportional to $n_j^3$, the difference is Grav++ minus FedAvg paired over seeds with Holm correction over 15 configurations, and zero recall counts runs with a class never predicted on the primary set.
+
 \begin{table}[H]
 \centering\scriptsize
-\caption{Grav++ against FedAvg and size-weighted SCAFFOLD on the primary test set, seeds 1 to 5 at the FedAvg learning rate. Largest $n/N$ and $n^3$, share of the largest client under size weights and under weights proportional to $n_j^3$. Grav++ mean (95\% CI); difference, Grav++ minus FedAvg paired over seeds, Holm correction over 15 configurations. Zero recall, runs with a class never predicted on the primary set.}\label{tab:s_gravpp_primary}
+\caption{Grav++ against FedAvg and size-weighted SCAFFOLD on the primary test set.}\label{tab:s_gravpp_primary}
 \resizebox{\textwidth}{!}{\begin{tabular}{llrrrrrrrrr}
 \toprule
 Partition & Regime & lr & Largest $n/N$ & Largest $n^3$ & FedAvg & SCAFFOLD & Grav++ & Diff. & $p$ Holm & Zero recall \\

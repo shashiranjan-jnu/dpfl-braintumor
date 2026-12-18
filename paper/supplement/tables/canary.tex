@@ -1,6 +1,8 @@
+Each cell of Table~\ref{tab:s_canary} gives the correct guesses and the 95\% lower bound on $\varepsilon$ for $k$ guesses per side per run, and $k=10$ was fixed before any run.
+
 \begin{table}[H]
 \centering\footnotesize
-\caption{One-run canary audit, correct guesses and 95\% lower bound on $\varepsilon$ for $k$ guesses per side per run, pooled over five runs.}\label{tab:s_canary}
+\caption{One-run canary audit.}\label{tab:s_canary}
 \resizebox{\textwidth}{!}{\begin{tabular}{lrrrrr}
 \toprule
 Configuration & Runs & Canary AUC (range) & $k=5$ & $k=10$ & $k=20$ \\
@@ -11,6 +13,5 @@ Central, patient $\varepsilon$ 16 & 5 & 0.559 (0.488, 0.597) & 31/50, 0.00 & 58/
 FedAvg natural, weight noise 0.003 & 5 & 0.656 (0.613, 0.697) & 41/50, 0.88 & 75/100, 0.70 & 131/200, 0.39 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize $k=10$ was fixed before any run. $\delta$ neglected.}
 \end{table}
 
