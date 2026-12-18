@@ -168,7 +168,8 @@ clients, for example by a coordinate-wise median
 or trimmed mean.\cite{yin2018} Grav++,\cite{ranjan2025} a direction-aware gravitational aggregation rule, weights each client by its data size, the length of its update and a
 reputation built from agreement with a median reference. Guerraoui et al.\ showed in theory and in experiments
 that the standard approaches to DP and to Byzantine resilience are hard to combine in distributed
-SGD.\cite{guerraoui2021} Medical federated studies adopt robust rules such as the median,\cite{tahosin2026} but the client
+SGD,\cite{guerraoui2021} and Gu et al.\ reported that robust aggregators such as the median have large sensitivity
+and lose utility under DP.\cite{gu2025} Medical federated studies adopt robust rules such as the median,\cite{tahosin2026} but the client
 weights that such rules assign once each update carries DP noise have not been measured on medical images. The
 present study measures it for Grav++ under client-side DP-SGD.
 
@@ -182,13 +183,16 @@ bound on $\varepsilon$ from a single training run.\cite{steinke2023} The present
 patients by membership inference, matches non-members to members in composition, and adds a canary audit with
 synthetic patients.
 
-\theme{Explanations under privacy} Private training also changes explanations, as Saifullah et al.\ and Manna and
-Sett reported across many datasets and methods,\cite{saifullah2024,manna2024} and some saliency methods ignore the
-learned weights.\cite{adebayo2018} Neither DP study evaluated brain MRI or compared private models with non-private
+\theme{Explanations under privacy} Private training also changes explanations, as Naidu et al.\ showed for Grad-CAM
+on retinal images\cite{naidu2021} and Saifullah et al.\ and Manna and Sett reported across many datasets and
+methods,\cite{saifullah2024,manna2024} and some saliency methods ignore the
+learned weights.\cite{adebayo2018} None of these studies evaluated brain MRI or compared private models with non-private
 models of the same accuracy, which the present study does against expert tumour masks.
 
 \theme{Benchmark contamination} Vangala et al.\ found that 28.8\% of a widely used Kaggle test split has a
-near-twin in training.\cite{vangala2026} Checks in the stored orientation, including perceptual hashing, miss a copy
+near-twin in training.\cite{vangala2026} Later audits found near-copies for 24.2\% of the same test
+split\cite{meva2026} and duplicate leakage between training and evaluation splits in three of four public datasets
+with predefined splits.\cite{uddin2026} Checks in the stored orientation, including perceptual hashing, miss a copy
 flipped left to right, and Figshare identifiers that differ only in a trailing letter may denote one
 patient.\cite{lioluwadare2026} The present study screens for flipped, rotated, shifted and contrast-altered copies and
 treats such identifiers as one patient.
@@ -210,7 +214,7 @@ It reports $\varepsilon$
 for every patient and checks the accounting with image-level and patient-level membership audits (modules C, E and F).
 \item An analysis of Grav++,\cite{ranjan2025} a direction-aware gravitational aggregation rule for untrusted
 clients, under client-side DP-SGD, with a derivation showing that DP noise reduces its weights to the cube of client
-size. In line with known conflicts between robust aggregation and DP noise,\cite{guerraoui2021} the derivation
+size. In line with known conflicts between robust aggregation and DP noise,\cite{guerraoui2021,gu2025} the derivation
 explains when the rule gains accuracy and when it fails (module D).
 \item A comparison of FedAvg, FedProx and SCAFFOLD under DP across 3 to 15 clients and five data partitions, which
 separates the effect of client number from that of label skew (module D).
@@ -794,7 +798,7 @@ Table~\ref{tab:prior} compares this study with previous work on federated, priva
 analysis and on privacy in medical imaging, with results as reported by each study and dashes where an item does
 not apply or was not stated. Federated studies on the same public compilation reported accuracies of
 94\% to 98.24\% on unscreened splits,\cite{albalawi2024,muntaqim2025,mastoi2025} whereas independent audits found
-copies in training for 28.8\% to 79\% of the test images of these collections.\cite{vangala2026,duong2026} Their
+copies in training for 24.2\% to 79\% of the test images of these collections.\cite{vangala2026,meva2026,duong2026} Their
 accuracies are therefore not comparable with balanced accuracy on the screened primary set. On the unscreened
 813-image test set, the non-private model of this study reached a plain accuracy of 0.912, 95\% CI 0.897 to 0.928,
 and the remaining gap may reflect choices made for private training, namely $128\times128$ inputs, frozen
@@ -803,7 +807,7 @@ $\varepsilon$, audits its models with membership attacks or scores explanations 
 privacy studies concern chest radiographs or CT,\cite{kaissis2021,tayebi2024} or audit patient-level membership risk
 across other medical datasets,\cite{knolle2026} and none reports per-patient $\varepsilon$ on brain MRI. Where the
 findings overlap with previous work, they agree. The screen removed 211 of 813 test images, or 26.0\%, of the same
-order as the 28.8\% found by Vangala et al., who also reported that removing such images changed balanced accuracy
+order as the 24.2\% and 28.8\% reported for the official Kaggle test split, and Vangala et al.\ also reported that removing such images changed balanced accuracy
 little.\cite{vangala2026} DP changed or degraded explanations in previous studies,\cite{saifullah2024,debosch2026} and
 the accuracy-matched comparison here shows that the loss of consistency is not explained by lower accuracy alone.
 
@@ -821,7 +825,7 @@ Lakshmi Vasanthi et al.\cite{lakshmi2026} & Kaggle, 5712 images, 4 classes & 5 c
 Li et al.\cite{li2019} & BraTS 2018, segmentation & 13 clients & Sparse vector technique on shared updates & --; none & None & Privacy--utility trade-off in Dice\\
 Kaissis et al.\cite{kaissis2021} & Paediatric chest radiographs, 3 classes & 3 hospitals & DP-SGD per node, total $\varepsilon=6.0$, $\delta=1.9\times10^{-4}$ & --; model inversion & None & On par with local training\\
 Tayebi Arasteh et al.\cite{tayebi2024} & Chest radiographs, $N=193{,}311$, and CT & No & DP-SGD, $\varepsilon$ 0.29 to 7.89 & --; none & None & AUROC 87.36\% at $\varepsilon=7.89$, 89.71\% without DP\\
-Knolle et al.\cite{knolle2026} & Seven medical datasets & No & -- & --; membership inference per patient & None & Patient-level risk above the average\\
+Knolle et al.\cite{knolle2026} & Seven medical datasets & No & -- & --; membership inference per patient & None & Individual risk far above the aggregate\\
 Saifullah et al.\cite{saifullah2024} & Natural, medical and synthetic images & FedAvg & DP-SGD, DP-FedAvg & --; none & Nine attribution methods & Explanations changed under privacy\\
 De Bosch et al.\cite{debosch2026} & BraTS 2025 and hospital MRI, 3D segmentation & Cross-silo & DP & --; none & Grad-CAM, Seg-Grad-CAM, fidelity & Saliency collapsed under strong DP\\
 Vangala et al.\cite{vangala2026} & Public brain MRI compilations & No & None & Near-copy and patient audit; none & None & 28.8\% of 1600 official test images with a near-copy, preprint\\
@@ -836,7 +840,7 @@ PLAX-FL & Figshare, SARTAJ, Br35H, 3845 images, 4 classes & 3 to 15 clients, 4 a
 For slice-based MRI, the privacy unit decides more than the size of $\varepsilon$. Record-level DP at $\varepsilon=8$ left the median
 Figshare patient a per-patient $\varepsilon$ of 250.70, against 29.57 under patient sampling at $\varepsilon=32$
 (Table~\ref{tab:patienteps}), without a significant difference in balanced accuracy. A guarantee stated per image therefore overstates the protection of patients who
-contribute many slices. Previous medical DP work treated per-image clipping as patient-level protection,\cite{kaissis2021}
+contribute many slices, as group privacy predicts.\cite{ponomareva2023} Previous medical DP work treated per-image clipping as patient-level protection,\cite{kaissis2021}
 which holds only with one image per patient. Patient sampling itself is not new, whereas the slice-cap guarantee of
 Proposition~\ref{prop:cap} and the comparison at matched per-patient guarantees are.
 

@@ -8,7 +8,7 @@ checked against the NeurIPS 2023 proceedings page and the IEEE TIP record (volum
 lioluwadare2026, koskela2020, doroshenko2022, deng2009, paszke2019 and holm1979 were added and checked against the
 authors' PDFs and the arXiv, PMLR, PoPETs, IEEE and NeurIPS records, and paul2026 gained its article number (PubMed
 PMID 42236849). schuirmann1987 was added the same day from the Springer record (volume 15, issue 6, pages 657-680).
-ranjan2025 was added on 16 Dec 2026 from the authors' accepted version (Procedia Computer Science, ICMLDE 2025) and set to in press on 18 Dec 2026 after the authors confirmed acceptance; add volume, pages and DOI on publication.
+gu2025, naidu2021, meva2026, uddin2026 and ponomareva2023 were added and charles2024 set to its SaTML 2025 version on 18 Dec 2026 after checking the USENIX, arXiv, Crossref, PubMed and JAIR records (D155). ranjan2025 was added on 16 Dec 2026 from the authors' accepted version (Procedia Computer Science, ICMLDE 2025) and set to in press on 18 Dec 2026 after the authors confirmed acceptance; add volume, pages and DOI on publication.
 On 16 Dec 2026 ganesh2024, charles2024, choquettechoo2024, zhu2022, feldman2021, chua2024, wu2019, ganesh2025,
 schuchardt2025 and knolle2026b were added for Proposition 1 and checked against the arXiv, ICLR, PMLR, NeurIPS, COLM
 and CVF records (knolle2026b against its PDF, v1 of 15 Sep 2026).
@@ -32,10 +32,9 @@ REFS = {
                      "Distributed Computing}. ACM; 2021:391-401. doi:10.1145/3465084.3467919",
     "ganesh2024": "Ganesh A. Tight group-level DP guarantees for DP-SGD with sampling via mixture of Gaussians "
                   "mechanisms. \\textit{arXiv}. Preprint posted online 2024. arXiv:2401.10294",
-    "charles2024": "Charles Z, Ganesh A, McKenna R, et al. Fine-tuning large language models with user-level "
-                   "differential privacy. \\textit{arXiv}. Preprint posted online July 10, 2024. arXiv:2407.07737 "
-                   "[CHECK: archival version, possibly retitled 'Learning with user-level differential privacy under "
-                   "fixed compute budgets']",
+    "charles2024": "Charles Z, Ganesh A, McKenna R, et al. Learning with user-level differential privacy under fixed "
+                   "compute budgets. In: \\textit{2025 IEEE Conference on Secure and Trustworthy Machine Learning "
+                   "(SaTML)}. IEEE; 2025:901-920. doi:10.1109/SaTML64287.2025.00055",
     "choquettechoo2024": "Choquette-Choo CA, Ganesh A, Steinke T, Thakurta AG. Privacy amplification for matrix "
                          "mechanisms. In: \\textit{The Twelfth International Conference on Learning Representations}. "
                          "2024.",
@@ -195,6 +194,21 @@ REFS = {
                   "doi:10.1038/s43856-024-00462-6",
     "pati2024": "Pati S, Kumar S, Varma A, et al. Privacy preservation for federated learning in health care. "
                 "\\textit{Patterns (N Y)}. 2024;5(7):100974. doi:10.1016/j.patter.2024.100974",
+    "gu2025": "Gu X, Li M, Xiong L. DP-BREM: differentially-private and Byzantine-robust federated learning with "
+              "client momentum. In: \\textit{Proceedings of the 34th USENIX Security Symposium}. USENIX Association; "
+              "2025:3065-3082. \\url{https://www.usenix.org/conference/usenixsecurity25/presentation/gu-xiaolan}",
+    "naidu2021": "Naidu R, Priyanshu A, Kumar A, Kotti S, Wang H, Mireshghallah F. When differential privacy meets "
+                 "interpretability: a case study. \\textit{arXiv}. Preprint posted online June 25, 2021. "
+                 "arXiv:2106.13203",
+    "meva2026": "Meva D, Popat K. Train-test near-duplicate audit of a brain tumor MRI benchmark and evaluation of "
+                "frequency-domain feature fusion. \\textit{Biomed Mater Sci}. 2026;1(1):15. "
+                "doi:10.1186/s44495-026-00016-z",
+    "uddin2026": "Uddin AMN, Ferdouse KM. Data leakage and unverified provenance in public brain tumor MRI datasets: a "
+                 "systematic audit. \\textit{J Imaging Inform Med}. Published online November 3, 2026. "
+                 "doi:10.1007/s10278-026-02489-8",
+    "ponomareva2023": "Ponomareva N, Hazimeh H, Kurakin A, et al. How to DP-fy ML: a practical guide to machine learning "
+                      "with differential privacy. \\textit{J Artif Intell Res}. 2023;77:1113-1201. "
+                      "doi:10.1613/jair.1.14649",
     "chengdata": "[dataset] Cheng J. Brain tumor dataset. figshare. Version 8. 2024. "
                  "doi:10.6084/m9.figshare.1512427.v8",
     "sartajdata": "[dataset] Bhuvaji S, Kadam A, Bhumkar P, Dedge S, Kanchan S. Brain tumor classification (MRI). "
