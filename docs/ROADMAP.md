@@ -710,4 +710,4 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.9 Table notes removed, captions shortened, brackets reduced from 112 to 61, repetition cut (D150)
 - [x] Step 9.10 Headings 2.3, 2.5 and 3.7 renamed, Results opener rewritten, question words reduced (D151)
 - [x] Step 9.11 PLAX-FL name and title, five contributions, Fig. 1 and graphical abstract revised, Grav++ cited in press (D152)
-- [ ] Step 9.12 Supplementary material revised (D153): text done, CPU notebook 45 regenerates the tables and writes manifest v2.8 (ready to run)
+- [ ] Step 9.12 Supplementary material revised (D153): text done, CPU notebook 45 regenerates the tables and writes manifest v2.8 (ready to run, generated at 4f99153, dry run clean)
