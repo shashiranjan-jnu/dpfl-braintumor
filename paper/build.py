@@ -226,6 +226,7 @@ def write_zip(sup: str) -> None:
         for f in sorted(os.listdir(os.path.join(sup, "tables"))):
             z.write(os.path.join(sup, "tables", f), f"supplement/tables/{f}")
         z.write(os.path.join(ROOT, "results", "ncc", montage), f"supplement/{montage}")
+        z.write(os.path.join(ROOT, "figures", "p7_xai_earlier.pdf"), "supplement/p7_xai_earlier.pdf")  # Fig. S2
 
 
 TITLE_PAGE = r"""\documentclass[11pt,a4paper]{article}
