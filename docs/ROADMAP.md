@@ -711,3 +711,5 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.10 Headings 2.3, 2.5 and 3.7 renamed, Results opener rewritten, question words reduced (D151)
 - [x] Step 9.11 PLAX-FL name and title, five contributions, Fig. 1 and graphical abstract revised, Grav++ cited in press (D152)
 - [x] Step 9.12 Supplementary material revised (D153): notebook 45 run on Kaggle, tables identical to the dry run, manifest v2.8 verified (307 files), paper points to v2.8
+- [x] Step 9.13 External critical review applied without new runs, 76 verified references, data licences, cover letter rewritten (D154 to D156)
+- [ ] Step 9.14 Author inputs before submission: Zenodo DOI and tag, reviewers, CRediT and funding, competing-interest form

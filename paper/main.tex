@@ -827,7 +827,7 @@ Kaissis et al.\cite{kaissis2021} & Paediatric chest radiographs, 3 classes & 3 h
 Tayebi Arasteh et al.\cite{tayebi2024} & Chest radiographs, $N=193{,}311$, and CT & No & DP-SGD, $\varepsilon$ 0.29 to 7.89 & --; none & None & AUROC 87.36\% at $\varepsilon=7.89$, 89.71\% without DP\\
 Knolle et al.\cite{knolle2026} & Seven medical datasets & No & -- & --; membership inference per patient & None & Individual risk far above the aggregate\\
 Saifullah et al.\cite{saifullah2024} & Natural, medical and synthetic images & FedAvg & DP-SGD, DP-FedAvg & --; none & Nine attribution methods & Explanations changed under privacy\\
-De Bosch et al.\cite{debosch2026} & BraTS 2025 and hospital MRI, 3D segmentation & Cross-silo & DP & --; none & Grad-CAM, Seg-Grad-CAM, fidelity & Saliency collapsed under strong DP\\
+De Bosch et al.\cite{debosch2026} & BraTS and hospital MRI, 3D segmentation & Cross-silo, 4 clients & DP & --; none & Standard saliency methods and a DP-aware method, fidelity & Standard saliency less faithful under DP\\
 Vangala et al.\cite{vangala2026} & Public brain MRI compilations & No & None & Near-copy and patient audit; none & None & 28.8\% of 1600 official test images with a near-copy, preprint\\
 Duong et al.\cite{duong2026} & Kaggle, 7200 images, 4 classes & No & None & Rotation- and mirror-invariant audit, patient grouping; none & None & 79\% of 1600 official test images with a training copy\\
 \midrule
@@ -953,8 +953,8 @@ This research did not receive any specific grant from funding agencies in the pu
 sectors.
 
 \section*{Data availability}
-The Figshare,\cite{chengdata} SARTAJ\cite{sartajdata} and Br35H\cite{br35hdata} collections are publicly available from
-the cited sources. Split, duplicate and hash manifests, all run results, frozen tables with their SHA-256 hashes,
+The Figshare collection\cite{chengdata} is available under the CC BY 4.0 licence, the SARTAJ collection\cite{sartajdata}
+is released on Kaggle under CC0 1.0, and the Br35H collection\cite{br35hdata} is publicly available on Kaggle. Split, duplicate and hash manifests, all run results, frozen tables with their SHA-256 hashes,
 figure data, code and the manuscript source are archived on Zenodo [CHECK: insert the release name and its
 DOI]\cite{zenodocode} and maintained at \url{https://github.com/shashiranjan-jnu/dpfl-braintumor}, where tag
 [CHECK: release tag] marks the reported results.
