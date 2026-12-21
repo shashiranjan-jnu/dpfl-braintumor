@@ -254,7 +254,7 @@ recipe and can train shadow models on the same population, and tries to decide w
 in training. The code enforces clipping, noise, sampling and accounting, whereas patient identity, the public status of
 the validation split and the grouping of SARTAJ and Br35H images rest on assumptions (Supplementary Section S13).
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{Figure1.pdf}
 \caption{Proposed PLAX-FL methodology.}\label{fig:framework}
@@ -308,7 +308,7 @@ a person is a connected component of units sharing such a stem. The primary test
 image matched up to L4 in another split and every Figshare test image whose stem occurs in another split. The splits
 were kept, and the 747-image clean set and the 741-image set screened without stems serve as sensitivity analyses.
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \caption{Images per source and test set.}\label{tab:data}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
@@ -518,7 +518,7 @@ frozen batch-normalisation statistics, so per-example clipping remains valid (Ta
 is the primary utility metric. Training used PyTorch\cite{paszke2019} 2.11.0, Opacus 1.6.0 and \texttt{dp\_accounting} 0.6.0 on Kaggle
 machines with two NVIDIA T4 GPUs, and training the 1021 distinct runs took 193.1 GPU hours. All tables and figures were regenerated from stored run files and frozen with SHA-256 hashes.
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \caption{Training and audit settings.}\label{tab:setup}
 \footnotesize
 \begin{tabular*}{\linewidth}{@{}p{0.27\linewidth}p{0.69\linewidth}@{}}
@@ -577,7 +577,7 @@ Record-level DP at $\varepsilon=8$ reduced central balanced accuracy by 0.124, f
 FedAvg on the natural partition by 0.071, from 0.813 to 0.742. Against the fixed rate of 0.02 of the base
 grid, selecting the rate per configuration changed the balanced accuracy of the noisiest settings most, for example by $+0.310$, from 0.338 to 0.648, at patient-level $\varepsilon=8$. It also chose a worse rate for record-level clip-only training, which reached a balanced accuracy of 0.783 against 0.817 at the fixed rate.
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \caption{Balanced accuracy on the primary test set.}\label{tab:utility}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{0.22\linewidth}p{0.22\linewidth}p{0.26\linewidth}@{}}
@@ -601,7 +601,7 @@ Against record-level $\varepsilon=8$, patient-level DP at $\varepsilon$ of 16, 3
 units instead of 2610 images, a factor of $2610/634=4.117$. Federated patient-level DP at $\varepsilon=8$, which kept its
 base-grid rate, reached 0.387.
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{Figure2.pdf}
 \caption{Balanced accuracy against the stated (a) and the per-patient (b) $\varepsilon$.}\label{fig:utility}
@@ -612,7 +612,7 @@ and no-tumour sensitivity from 0.911 to 0.679 at record-level $\varepsilon=8$. T
 tumour images predicted as no tumour, stayed between 0.013 and 0.038 under record-level DP and FedAvg. Patient-level DP missed more tumours, with rates of 0.057 at $\varepsilon=32$ and 0.068 at $\varepsilon=16$. The primary set holds 151 glioma, 187 meningioma, 56 no-tumour and 208
 pituitary images, and Supplementary Table S12 gives the intervals.
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \caption{Sensitivity per class on the primary test set.}\label{tab:class}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
@@ -638,13 +638,13 @@ FedAvg & No DP & 0.796 & 0.801 & 0.675 & 0.981 & 0.013\\
 Fig.~\ref{fig:slicecap} compares the mechanisms at per-patient $\varepsilon=32$ on the training data trimmed to 32 slices per unit, where patient sampling reached a balanced accuracy of 0.784 against 0.792 on the full data. Caps of 1, 2, 4 and 8 slices reached balanced accuracies of 0.632, 0.659, 0.597 and 0.575, and record-level DP calibrated to the same target reached 0.577. Every difference in balanced accuracy from patient sampling, from $-0.125$ to $-0.210$ on unrounded means, had Holm $p\le0.0008$ (Supplementary Table S17). The caps need far larger noise
 multipliers than patient sampling, 6.260 to 20.813 against 0.922 (Table~\ref{tab:setup}).
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.72\linewidth]{Figure3.pdf}
 \caption{Patient sampling against slice caps at equal per-patient $\varepsilon$.}\label{fig:slicecap}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \caption{Per-patient guarantees of central training.}\label{tab:patienteps}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
@@ -683,7 +683,7 @@ with $p=0.136$ without DP. From three to 15 clients, balanced accuracy fell from
 from 0.754 to 0.515 at $\varepsilon=8$. With the rate of 0.003 selected for 10 clients, the slope at $\varepsilon=8$ was $-0.014$
 with $p=0.377$ (Supplementary Table S18). Label skew mattered less, since at $K=10$ and $\varepsilon=3$ the four partitions reached balanced accuracies of 0.572 to 0.581 (Supplementary Table S11).
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.6\linewidth]{Figure4.pdf}
 \caption{Balanced accuracy against aggregated noise for 3 to 15 Dirichlet clients.}\label{fig:clients}
@@ -703,7 +703,7 @@ and none of these 20 runs predicted the no-tumour class. Without DP, Grav++ stay
 0.142. The DP noise in the Grav++ aggregate was not larger than under size weights, so the loss did not come
 from added noise (Supplementary Tables S20 and S21 and Section S14).
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \caption{Grav++ minus FedAvg in balanced accuracy.}\label{tab:gravpp}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrlll@{}}
@@ -727,7 +727,7 @@ images at 9.3\% against 16.6\%. With matched non-members, the TPR was 0.006 to 0
 with $p\ge0.184$. Diverged models at chance reached 0.035 pooled, so rates of a few percent can arise without a usable
 classifier. Values at 0.1\% FPR lie below the resolution of $1/602$ (Supplementary Table S22).
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \caption{Online LiRA against FedAvg on the natural partition.}\label{tab:lira}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{}p{1.5cm}@{\extracolsep{\fill}}llllll@{}}
@@ -745,7 +745,7 @@ Diverged & 0.255 & 0.504 & 0.035 & 0.028 & 0.038 & 0.531\\
 \end{tabular*}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.85\linewidth]{Figure5.pdf}
 \caption{LiRA ROC curves at image (a) and patient (b) level.}\label{fig:lira}
@@ -762,7 +762,7 @@ In the canary audit of Fig.~\ref{fig:canary}, 96 of 100 guesses were correct wit
 $\varepsilon\ge2.32$. Record-level $\varepsilon=8$ gave 65 correct guesses and a bound of 0.26, patient-level
 $\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and 0.70 (Supplementary Table S24).
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.72\linewidth]{Figure6.pdf}
 \caption{Empirical lower bound on $\varepsilon$ from the canary audit.}\label{fig:canary}
@@ -779,7 +779,7 @@ be informative for this metric. Averaging the maps of the last releases changed 
 the only Pareto-optimal configuration, with a balanced accuracy of 0.790, IoU of 0.052 and consistency of 0.388. No
 configuration had a per-patient $\varepsilon$ of 8 or less (Supplementary Table S27).
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.78\linewidth]{Figure7.pdf}
 \caption{Grad-CAM quality of DP models minus accuracy-matched controls.}\label{fig:xaimatched}
@@ -791,7 +791,7 @@ above chance but imprecise, with a pointing-game hit rate of 0.171 without DP. F
 central seed-1 models of the base grid at learning rate 0.02 on one image per tumour class, with the expert mask in
 cyan and wrong predictions labelled in red.
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
 \centering
 \figorplaceholder{Figure8.pdf}{0.62\linewidth}
 \caption{Grad-CAM maps without DP, with clipping only and with record-level DP.}\label{fig:examples}
