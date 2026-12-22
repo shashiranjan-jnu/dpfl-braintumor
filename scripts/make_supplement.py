@@ -397,6 +397,7 @@ def s_class() -> str:
 
 # ---------------------------------------------------------------- Phase 7 and primary-set tables (D99)
 RES = os.path.join(ROOT, "results")
+METHODS_SEC = "S1"  # "S13" in the archived full supplement
 
 
 def pv(p) -> str:
@@ -420,7 +421,7 @@ def s_screen() -> str:
                      f"{j['pairwise_thresholds_per_image_rate'][lv]:.4f}" if lv in j["pairwise_thresholds_per_image_rate"] else "--",
                      f"{r['shortlist_recall']:.3f}", f"{r['found_recal']:.3f}"])
     ms, md = j["match_rate_at_recal"]["same_stem"], j["match_rate_at_recal"]["different_stem"]
-    note = (f"The per-image thresholds of Section S13 were set against the {j['n_null_images']} Figshare images of "
+    note = (f"The per-image thresholds of Section {METHODS_SEC} were set against the {j['n_null_images']} Figshare images of "
             "other identifier stems. Per-pair thresholds were set on "
             f"{j['n_hard_negatives']} hard different-patient pairs, and the table gives their per-image rate for comparison. "
             "Recall counts copies found at any level after the shortlist. At the per-image "
@@ -664,7 +665,7 @@ def s_xai_matched() -> str:
                  ["Configuration", "Control", "Metric", "Match", "Val.\\ gap", "Diff.", "90\\% CI", "$p$ Holm",
                   "Equivalent"], rows, align="lllllrrrl", long=True,
                  note="Table~\\ref{tab:s_xai_matched} uses 504 primary Figshare test images of 35 persons, applies the "
-                 "equivalence rule of Section S13 and marks with an asterisk a validation accuracy gap above the "
+                 f"equivalence rule of Section {METHODS_SEC} and marks with an asterisk a validation accuracy gap above the "
                  "tolerance of 0.01.")
 
 
@@ -711,6 +712,110 @@ def s_mediation_primary() -> str:
                                  "$p$ ($\\sigma$)"], rows, align="llrrrrrr")
 
 
+PROB = ["p_glioma", "p_meningioma", "p_notumor", "p_pituitary"]
+
+
+def primary_bal_acc(grid: str) -> tuple[float, int]:
+    """Mean balanced accuracy of a grid on the primary test set, from the stored predictions."""
+    d = os.path.join(RES, "screen", "recal_img")
+    drop = set()
+    for f in ("excluded_test.txt", "excluded_test_stem.txt"):
+        drop |= {x for x in open(os.path.join(d, f)).read().split("\n") if x}
+    vals = []
+    for r in grid_ids([grid]):
+        p = pd.read_csv(os.path.join(RES, "runs", r, "predictions.csv"))
+        p = p[~p.image_id.isin(drop)]
+        assert len(p) == 602, (r, len(p))
+        y, q = p.y.values, p[PROB].values.argmax(1)
+        vals.append(np.mean([(q[y == c] == c).mean() for c in range(4)]))
+    return float(np.mean(vals)), len(vals)
+
+
+def s_utility_ci() -> str:
+    """Intervals behind Table 3 and Fig. 3, selected learning rates only (D160)."""
+    d = pd.read_csv(os.path.join(T, "week18_tuned.csv"))
+    b = pd.read_csv(os.path.join(T, "week23_primary.csv"))
+    b = b[(b.scenario == "natural3") & (b.algorithm == "fedavg") & b.local_client.isna()]
+    rows = []
+
+    def base(mode, reg, lab):
+        for _, r in b[(b["mode"] == mode) & (b.regime == reg)].iterrows():
+            if mode == "federated" or reg == "no DP":
+                rows.append([lab, f"{r['lr']:g}", f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})",
+                             "--", f3(r["clean"])])
+    base("central", "no DP", "Central, no DP")
+    s = d[d.which == "selected"]
+    full = s[s.grid == "week16_central_lr_seeds"]
+    trim = s[s.grid != "week16_central_lr_seeds"]
+    key = {"clip only": 1e9}
+    for unit in ("record level", "patient sampling"):
+        u = full[full.arm.str.startswith(unit)]
+        u = u.assign(_e=[key.get(a.split(", ")[1], None) or float(a.split("eps ")[1]) for a in u.arm]).sort_values("_e", ascending=False)
+        for _, r in u.iterrows():
+            rows.append(["Central, " + arm(r["arm"]), f"{r['lr']:g}",
+                         f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})", f3(r["clean_L4"]), f3(r["v1_clean"])])
+    for _, r in trim.sort_values("arm").iterrows():
+        a = r["arm"].replace(" (k_max 32 data)", "")
+        a = a if ", eps" in a else a.split(", ")[0] + f", eps {CAP_EPS.get(a, 32)}"
+        rows.append(["Trimmed, " + arm(a), f"{r['lr']:g}",
+                     f"{r['primary']:.3f} ({r['primary_lo']:.3f}, {r['primary_hi']:.3f})", f3(r["clean_L4"]), f3(r["v1_clean"])])
+    for reg, lab in (("no DP", "FedAvg, no DP"), ("eps 8", "FedAvg, $\\varepsilon=8$"),
+                     ("eps 3", "FedAvg, $\\varepsilon=3$"), ("eps 1", "FedAvg, $\\varepsilon=1$")):
+        base("federated", reg, lab)
+    return table("tab:s_utility", "Balanced accuracy at the selected learning rates.",
+                 ["Configuration", "Learning rate", "Primary (602), 95\\% CI", "Screened to L4 (741)", "Clean (747)"],
+                 rows, align="lrrrr", long=True)
+
+
+CAP_EPS = {"slice cap m 1, sigma 10.5125": 16}  # every other trimmed arm without a stated epsilon targets 32
+
+
+def s_lira_all() -> str:
+    """One table for every LiRA target of the article (D160): week23_mia_primary, week24_lira_*_matched and the
+    patient-level attack of week17_mia_units on identifier stems."""
+    from scipy import stats
+    d = pd.read_csv(os.path.join(T, "week23_mia_primary.csv")).set_index(["regime", "variant", "metric"])
+    u = pd.read_csv(os.path.join(T, "week17_mia_units.csv"))
+    u = u[(u.units == "stem_fig") & (u.attack == "online") & (u.metric == "auc")].set_index("regime")
+    names = {"pooled": "image, all", "matched": "image, matched", "figshare": "image, Figshare"}
+
+    def cell(r):
+        return f"{r['mean']:.3f} ({r['lo']:.3f}, {r['hi']:.3f})"
+
+    def row(lab, att, t, a, pa=None):
+        return [lab, att, cell(t) if t is not None else "--", pv(t["p_vs_nominal"]) if t is not None else "--", cell(a),
+                pv(a["p_vs_nominal"] if pa is None else pa)]
+    rows = []
+    for reg in dict.fromkeys(k[0] for k in d.index):
+        lab = "FedAvg, " + regime(reg)
+        for v, n in names.items():
+            rows.append(row(lab, n, d.loc[(reg, v, "tpr_at_fpr_0.01")], d.loc[(reg, v, "auc")]))
+        r = u.loc[reg]
+        k = int(r["n_seeds"]) - 1
+        se = (r["hi"] - r["lo"]) / 2 / stats.t.ppf(0.975, k)
+        rows.append(row(lab, "patient", None, r, 2 * stats.t.sf(abs(r["mean"] - 0.5) / se, k)))
+    keep = [("image_", "image, all"), ("image_matched_", "image, matched"), ("image_figshare_", "image, Figshare")]
+    for tag, lab in (("patient16", "Central, patient $\\varepsilon=16$"), ("m2", "Central, slice cap $m=2$")):
+        x = pd.read_csv(os.path.join(T, f"week24_lira_{tag}_matched.csv")).set_index("metric")
+        for pre, n in keep:
+            rows.append(row(lab, n, x.loc[pre + "tpr_at_fpr_0.01"], x.loc[pre + "auc"]))
+        rows.append(row(lab, "patient", None, x.loc["patient_online_auc"]))
+    a16, n16 = primary_bal_acc("week19_patient16_targets")
+    m2, nm2 = primary_bal_acc("week19_m2_targets")
+    assert n16 == nm2 == 5
+    return table("tab:s_lira_all", "Online LiRA against all targets.",
+                 ["Target", "Attack, non-members", "TPR at 1\\% FPR (95\\% CI)", "$p$", "AUC (95\\% CI)", "$p$"], rows,
+                 align="llrrrr", long=True,
+                 note="Table~\\ref{tab:s_lira_all} averages five targets, and $p$ compares each mean with the nominal "
+                 "0.01 for the TPR and 0.5 for the AUC. The two central targets reached mean balanced accuracies of "
+                 f"{a16:.3f} at patient-level $\\varepsilon=16$, with persons as units, and {m2:.3f} with the slice cap.")
+
+
+# The short supplement of the article (D160). The full set below stays in paper/supplement_full.
+ARTICLE = [("screen", s_screen), ("utility_ci", s_utility_ci), ("holm", s_holm), ("lira_all", s_lira_all),
+           ("xai_matched", s_xai_matched)]
+
+
 SECTIONS_V2 = [("screen", s_screen), ("primary_all", s_primary_all), ("class_primary", s_class_primary),
                ("selection", s_selection), ("tuned", s_tuned), ("selection_eps", s_selection_eps), ("stem", s_stem),
                ("holm", s_holm), ("slopes_primary", s_slopes_primary), ("scaffold_primary", s_scaffold_primary),
@@ -730,15 +835,19 @@ SECTIONS = [("ncc", s_ncc), ("full_clean", s_full_clean), ("local", s_local), ("
 
 
 def main():
-    global T, RES
+    global T, RES, METHODS_SEC
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "paper", "supplement", "tables"))
+    ap.add_argument("--full", action="store_true", help="every table of the archived full supplement")
     ap.add_argument("--results", default=RES, help="results folder (tables, runs, screen)")
     a = ap.parse_args()
     RES, T = a.results, os.path.join(a.results, "tables")
+    METHODS_SEC = "S13" if a.full else "S1"
     os.makedirs(a.out, exist_ok=True)
-    for name, fn in SECTIONS + SECTIONS_V2:
+    for name, fn in (SECTIONS + SECTIONS_V2 if a.full else ARTICLE):
         tex = fn()
+        if not a.full:
+            tex = re.sub(r"slice cap m (\d)", r"slice cap $m=\1$", tex)
         open(os.path.join(a.out, f"{name}.tex"), "w").write(tex)
         print(f"{name}: {tex.count(chr(10))} lines")
 

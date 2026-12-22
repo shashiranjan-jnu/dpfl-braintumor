@@ -44,7 +44,7 @@ PHASE7_GRIDS = {
     "9 Grav++ aggregation (seed 0 pilot and seeds 1 to 5, D116, D119)": [
         "week26_gravpp_pilot", "week27_gravpp_seeds_a", "week27_gravpp_seeds_b"],
 }
-PHASE7_GLOBS = ["paper/supplement/tables/*.tex", "results/screen/*.csv", "results/screen/*.json", "results/screen/*.md", "results/screen/*.png",
+PHASE7_GLOBS = ["paper/supplement/tables/*.tex", "paper/supplement_full/tables/*.tex", "results/screen/*.csv", "results/screen/*.json", "results/screen/*.md", "results/screen/*.png",
                 "results/screen/*.gz", "results/screen/recal_img/*", "results/units_img/*", "configs/protocol_v2.yaml",
                 "configs/sigma_v2.csv", "data_manifest/kmax32_dropped_train.csv"]
 FROZEN_GLOBS = ["results/tables/*", "figures/*.png", "figures/*.pdf", "figures/CAPTIONS.md",
@@ -85,10 +85,10 @@ def build(version: str = "v1") -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--version", choices=["v1", "v2", "v2.1", "v2.2", "v2.3", "v2.4", "v2.5", "v2.6", "v2.7", "v2.8"], default="v1",
+    ap.add_argument("--version", choices=["v1", "v2", "v2.1", "v2.2", "v2.3", "v2.4", "v2.5", "v2.6", "v2.7", "v2.8", "v2.9"], default="v1",
                     help="v1 keeps FROZEN_MANIFEST.json; v2 writes FROZEN_MANIFEST_v2.json with the Phase 7 grids; v2.1 adds the "
                          "Phase 7 figures and the selection epsilon table (D91) in FROZEN_MANIFEST_v2.1.json; v2.2 adds the primary-set rescoring "
-                         "of D95; v2.4 regenerates the supplement tables and Phase 7 figures with neutral labels (D113); v2.5 corrects the rate labels of two supplement tables (D114); v2.6 adds the Grav++ grids and tables (D123); v2.7 relabels level L0 of the screening table as pixel-identical (D133), sorts the per-class table (D145) and folds the uniform SCAFFOLD column into the primary SCAFFOLD table (D146); v2.8 regenerates the supplement tables with one-line captions and their notes as text before each table (D153)")
+                         "of D95; v2.4 regenerates the supplement tables and Phase 7 figures with neutral labels (D113); v2.5 corrects the rate labels of two supplement tables (D114); v2.6 adds the Grav++ grids and tables (D123); v2.7 relabels level L0 of the screening table as pixel-identical (D133), sorts the per-class table (D145) and folds the uniform SCAFFOLD column into the primary SCAFFOLD table (D146); v2.8 regenerates the supplement tables with one-line captions and their notes as text before each table (D153); v2.9 keeps five supplement tables for the article and moves the full set unchanged to paper/supplement_full (D160)")
     a = ap.parse_args()
     suffix = "" if a.version == "v1" else f"_{a.version}"
     path = os.path.join(ROOT, "results", f"FROZEN_MANIFEST{suffix}.json")

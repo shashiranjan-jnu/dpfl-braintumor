@@ -1,0 +1,38 @@
+{\footnotesize
+\begin{longtable}{lrrrr}
+\caption{Balanced accuracy at the selected learning rates.}\label{tab:s_utility}\\
+\toprule
+Configuration & Learning rate & Primary (602), 95\% CI & Screened to L4 (741) & Clean (747) \\
+\midrule
+\endfirsthead
+\toprule
+Configuration & Learning rate & Primary (602), 95\% CI & Screened to L4 (741) & Clean (747) \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Central, no DP & 0.02 & 0.881 (0.862, 0.899) & -- & 0.908 \\
+Central, record level, clip only & 0.01 & 0.783 (0.742, 0.825) & 0.806 & 0.809 \\
+Central, record level, $\varepsilon=8$ & 0.01 & 0.757 (0.730, 0.783) & 0.778 & 0.781 \\
+Central, record level, $\varepsilon=3$ & 0.01 & 0.727 (0.700, 0.755) & 0.748 & 0.750 \\
+Central, record level, $\varepsilon=1$ & 0.003 & 0.621 (0.569, 0.673) & 0.636 & 0.639 \\
+Central, patient sampling, clip only & 0.02 & 0.843 (0.827, 0.860) & 0.871 & 0.872 \\
+Central, patient sampling, $\varepsilon=64$ & 0.01 & 0.804 (0.773, 0.835) & 0.829 & 0.829 \\
+Central, patient sampling, $\varepsilon=32$ & 0.01 & 0.792 (0.748, 0.836) & 0.814 & 0.814 \\
+Central, patient sampling, $\varepsilon=16$ & 0.01 & 0.743 (0.673, 0.814) & 0.767 & 0.766 \\
+Central, patient sampling, $\varepsilon=8$ & 0.003 & 0.648 (0.599, 0.697) & 0.668 & 0.668 \\
+Central, patient sampling, $\varepsilon=3$ & 0.003 & 0.473 (0.436, 0.510) & 0.480 & 0.481 \\
+Trimmed, patient sampling, $\varepsilon=16$ & 0.01 & 0.735 (0.658, 0.812) & 0.759 & 0.760 \\
+Trimmed, patient sampling, $\varepsilon=32$ & 0.01 & 0.784 (0.735, 0.834) & 0.808 & 0.808 \\
+Trimmed, record level, $\varepsilon=32$ & 0.001 & 0.577 (0.556, 0.598) & 0.590 & 0.593 \\
+Trimmed, slice cap $m=1$, $\varepsilon=16$ & 0.003 & 0.658 (0.635, 0.681) & 0.677 & 0.680 \\
+Trimmed, slice cap $m=1$, $\varepsilon=32$ & 0.01 & 0.632 (0.598, 0.667) & 0.646 & 0.647 \\
+Trimmed, slice cap $m=2$, $\varepsilon=32$ & 0.003 & 0.659 (0.632, 0.686) & 0.675 & 0.678 \\
+Trimmed, slice cap $m=4$, $\varepsilon=32$ & 0.003 & 0.597 (0.564, 0.630) & 0.614 & 0.614 \\
+Trimmed, slice cap $m=8$, $\varepsilon=32$ & 0.001 & 0.575 (0.561, 0.588) & 0.586 & 0.587 \\
+FedAvg, no DP & 0.01 & 0.813 (0.805, 0.822) & -- & 0.841 \\
+FedAvg, $\varepsilon=8$ & 0.01 & 0.742 (0.712, 0.772) & -- & 0.765 \\
+FedAvg, $\varepsilon=3$ & 0.003 & 0.656 (0.645, 0.666) & -- & 0.674 \\
+FedAvg, $\varepsilon=1$ & 0.003 & 0.513 (0.459, 0.568) & -- & 0.525 \\
+\end{longtable}}
+

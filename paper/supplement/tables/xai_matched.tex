@@ -1,4 +1,4 @@
-Table~\ref{tab:s_xai_matched} uses 504 primary Figshare test images of 35 persons, applies the equivalence rule of Section S13 and marks with an asterisk a validation accuracy gap above the tolerance of 0.01.
+Table~\ref{tab:s_xai_matched} uses 504 primary Figshare test images of 35 persons, applies the equivalence rule of Section S1 and marks with an asterisk a validation accuracy gap above the tolerance of 0.01.
 
 {\scriptsize
 \begin{longtable}{lllllrrrl}
@@ -37,10 +37,10 @@ patient $\varepsilon=64$ & early stopping & IoU & rounds 9 7 9 & -0.001 & -0.010
 patient $\varepsilon=64$ & early stopping & consistency & rounds 9 7 9 & -0.001 & -0.193 & (-0.225, -0.165) & $<0.001$ & no \\
 patient $\varepsilon=64$ & data fraction & IoU & fraction 0.25 & -0.012* & -0.005 & (-0.014, +0.005) & 0.880 & yes \\
 patient $\varepsilon=64$ & data fraction & consistency & fraction 0.25 & -0.012* & -0.189 & (-0.232, -0.149) & $<0.001$ & no \\
-slice cap m 2 (per-patient $\varepsilon=32$) & early stopping & IoU & rounds 3 1 1 & -0.017* & -0.012 & (-0.018, -0.007) & $<0.001$ & yes \\
-slice cap m 2 (per-patient $\varepsilon=32$) & early stopping & consistency & rounds 3 1 1 & -0.017* & -0.188 & (-0.211, -0.160) & $<0.001$ & no \\
-slice cap m 2 (per-patient $\varepsilon=32$) & data fraction & IoU & fraction 0.12 & +0.054* & -0.021 & (-0.027, -0.016) & $<0.001$ & yes \\
-slice cap m 2 (per-patient $\varepsilon=32$) & data fraction & consistency & fraction 0.12 & +0.054* & -0.233 & (-0.264, -0.200) & $<0.001$ & no \\
+slice cap $m=2$ (per-patient $\varepsilon=32$) & early stopping & IoU & rounds 3 1 1 & -0.017* & -0.012 & (-0.018, -0.007) & $<0.001$ & yes \\
+slice cap $m=2$ (per-patient $\varepsilon=32$) & early stopping & consistency & rounds 3 1 1 & -0.017* & -0.188 & (-0.211, -0.160) & $<0.001$ & no \\
+slice cap $m=2$ (per-patient $\varepsilon=32$) & data fraction & IoU & fraction 0.12 & +0.054* & -0.021 & (-0.027, -0.016) & $<0.001$ & yes \\
+slice cap $m=2$ (per-patient $\varepsilon=32$) & data fraction & consistency & fraction 0.12 & +0.054* & -0.233 & (-0.264, -0.200) & $<0.001$ & no \\
 FedAvg record $\varepsilon=8$ & early stopping & IoU & rounds 11 4 7 & +0.010 & -0.024 & (-0.030, -0.018) & $<0.001$ & yes \\
 FedAvg record $\varepsilon=8$ & early stopping & consistency & rounds 11 4 7 & +0.010 & -0.178 & (-0.211, -0.145) & $<0.001$ & no \\
 FedAvg record $\varepsilon=8$ & data fraction & IoU & fraction 0.12 & -0.021* & -0.014 & (-0.020, -0.008) & $<0.001$ & yes \\

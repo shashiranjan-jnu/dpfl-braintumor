@@ -166,15 +166,6 @@ REFS = {
     "selvaraju2017": "Selvaraju RR, Cogswell M, Das A, Vedantam R, Parikh D, Batra D. Grad-CAM: visual explanations "
                      "from deep networks via gradient-based localization. In: \\textit{Proceedings of the IEEE "
                      "International Conference on Computer Vision}. IEEE; 2017:618-626. doi:10.1109/ICCV.2017.74",
-    "chattopadhay2018": "Chattopadhay A, Sarkar A, Howlader P, Balasubramanian VN. Grad-CAM++: generalized "
-                        "gradient-based visual explanations for deep convolutional networks. In: \\textit{2018 IEEE "
-                        "Winter Conference on Applications of Computer Vision}. IEEE; 2018:839-847. "
-                        "doi:10.1109/WACV.2018.00097",
-    "sundararajan2017": "Sundararajan M, Taly A, Yan Q. Axiomatic attribution for deep networks. In: "
-                        "\\textit{Proceedings of the 34th International Conference on Machine Learning}. PMLR; "
-                        "2017;70:3319-3328.",
-    "petsiuk2018": "Petsiuk V, Das A, Saenko K. RISE: randomized input sampling for explanation of black-box models. "
-                   "In: \\textit{Proceedings of the British Machine Vision Conference}. 2018. arXiv:1806.07421",
     "adebayo2018": "Adebayo J, Gilmer J, Muelly M, Goodfellow I, Hardt M, Kim B. Sanity checks for saliency maps. In: "
                    "\\textit{Advances in Neural Information Processing Systems 31}. 2018. arXiv:1810.03292",
     "ahmed2026": "Ahmed MM, Adebayo UO, Othman ZK, et al. Artificial intelligence in neuro-oncology imaging: "
