@@ -129,12 +129,9 @@ overlap, so test images can have near-copies, and slices of the same patient, in
 a form that can be checked. One recent federated brain tumour study leaves the values of $\varepsilon$ and $\delta$
 blank in its published text.\cite{lakshmi2026} Another, with brain tumour MRI as one of three federated tasks, reports the noise
 multiplier and clipping norm without $\varepsilon$, $\delta$ or the sampling rate,\cite{qazi2026} and a third states an $\varepsilon$ that its unclipped
-mechanism cannot support.\cite{gupta2026}
-
-This paper therefore proposes patient-level, audited and explainable federated learning (PLAX-FL), a methodology for
-central and federated training on a deduplicated benchmark with expert tumour masks. PLAX-FL measures the cost and protection of DP per image and per patient, under several client numbers and
-aggregation rules, together with audited leakage and Grad-CAM maps at matched accuracy. Every result uses a screened test
-set and a learning rate selected per configuration, with the privacy cost of that selection stated.
+mechanism cannot support.\cite{gupta2026} To address these problems, this paper proposes patient-level, audited and explainable federated
+learning (PLAX-FL), a methodology whose privacy guarantee is stated for each patient and tested with
+membership attacks.
 
 \subsection{Related work}
 \theme{Deep and federated learning for brain tumour MRI} Classification on the Figshare collection moved from
@@ -161,18 +158,15 @@ reduced but did not remove the memorisation of a patient's history, whereas pati
 one record per patient, nearly removed it.\cite{knolle2026b} Group-level accounting gives the per-patient guarantee of
 record-level DP-SGD,\cite{ganesh2024,charles2024} and subsampling has been analysed for groups of
 records.\cite{schuchardt2024} The cost of patient-level DP against per-image DP and against cheaper per-patient caps,
-however, has not been measured for slice-based medical images. The present study makes that comparison at matched
-per-patient guarantees and derives the guarantee of a per-step slice cap from the group-level analysis.
+however, has not been measured for slice-based medical images.
 
 \theme{Robust aggregation under privacy} Robust aggregation rules limit the influence of faulty or malicious
 clients, for example by a coordinate-wise median
-or trimmed mean.\cite{yin2018} Grav++,\cite{ranjan2025} a direction-aware gravitational aggregation rule, weights each client by its data size, the length of its update and a
-reputation built from agreement with a median reference. Guerraoui et al.\ showed in theory and in experiments
+or trimmed mean.\cite{yin2018} Guerraoui et al.\ showed in theory and in experiments
 that the standard approaches to DP and to Byzantine resilience are hard to combine in distributed
 SGD.\cite{guerraoui2021} Gu et al.\ reported that robust aggregators such as the median have large sensitivity
 and lose utility under DP.\cite{gu2025} Medical federated studies adopt robust rules such as the median,\cite{tahosin2026} but the client
-weights that such rules assign once each update carries DP noise have not been measured on medical images. The
-present study measures it for Grav++ under client-side DP-SGD.
+weights that such rules assign once each update carries DP noise have not been measured on medical images.
 
 \theme{Membership inference and privacy auditing} Membership inference measures privacy empirically, and the
 likelihood-ratio attack (LiRA) compares a target model's confidence on an example with that of shadow models trained
@@ -180,29 +174,28 @@ with and without it.\cite{carlini2022} Knolle et al.\ reported that patients wit
 near-perfect attack success even if aggregate success looks random.\cite{knolle2026} The closest federated brain
 tumour study adds Gaussian noise with standard deviation 0.5 to client weights without clipping, so its stated
 $\varepsilon$ of about 3.4 cannot be derived from the mechanism.\cite{gupta2026} One-run canary audits give a lower
-bound on $\varepsilon$ from a single training run.\cite{steinke2023} The present study identifies training images and
-patients by membership inference, matches non-members to members in composition, and adds a canary audit with
-synthetic patients.
+bound on $\varepsilon$ from a single training run.\cite{steinke2023}
 
 \theme{Explanations under privacy} Private training also changes explanations, as Naidu et al.\ showed for Grad-CAM
 on retinal images\cite{naidu2021} and Saifullah et al.\ and Manna and Sett reported across many datasets and
-methods,\cite{saifullah2024,manna2024} and some saliency methods ignore the
-learned weights.\cite{adebayo2018} None of these studies evaluated brain MRI or compared private models with non-private
-models of the same accuracy, which the present study does against expert tumour masks.
+methods.\cite{saifullah2024,manna2024} De Bosch et al.\ found standard saliency methods less faithful under DP in federated
+brain tumour segmentation,\cite{debosch2026} and some saliency methods ignore the
+learned weights even without DP.\cite{adebayo2018} For brain tumour classification, it remains open whether
+DP changes Grad-CAM maps more than an equal loss of accuracy would.
 
 \theme{Benchmark contamination} Vangala et al.\ found that 28.8\% of a widely used Kaggle test split has a
 near-twin in training.\cite{vangala2026} Later audits found near-copies for 24.2\% of the same test
 split\cite{meva2026} and duplicate leakage between training and evaluation splits in three of four public datasets
 with predefined splits.\cite{uddin2026} Checks in the stored orientation, including perceptual hashing, miss a copy
 flipped left to right, and Figshare identifiers that differ only in a trailing letter may denote one
-patient.\cite{lioluwadare2026} The present study screens for flipped, rotated, shifted and contrast-altered copies and
-treats such identifiers as one patient.
+patient.\cite{lioluwadare2026}
 
-\theme{Research gap} Most studies of brain tumour MRI either train without a formal privacy guarantee or protect single
+Taken together, most studies of brain tumour MRI either train without a formal privacy guarantee or protect single
 images rather than patients, and they rarely screen merged collections for duplicate images and shared patients. Four
-questions therefore remain open, the first being the accuracy cost of patient-level DP against image-level DP on clean
-data, and the second is the dependence of that cost on the number of federated clients and the aggregation rule. The
-third and fourth are the agreement of audits with the guarantee and the effect of privacy on Grad-CAM maps.
+questions therefore remain open. The first is the accuracy cost of patient-level DP against image-level DP at equal
+per-patient guarantees on screened data. The second is how the cost of DP depends on the number of federated clients and
+the aggregation rule. The third is whether membership attacks agree with the stated guarantee, and the fourth is how DP
+changes Grad-CAM maps at matched accuracy.
 
 \subsection{Contributions}
 The main contributions of this work are as follows.
@@ -279,7 +272,7 @@ removed 3934 duplicates and 49 label conflicts, keeping the expert-annotated Fig
 those two collections carry no patient identifiers. Units were assigned to training, validation and test splits of 70, 10 and 20\%, stratified
 by source and label, giving 2610, 422 and 813 images with no recorded Figshare identifier in two splits. The $N=2610$ training images form $U=634$ units. A normalised cross-correlation (NCC) check in both orientations then found 66 test images with
 mirrored or near-identical copies in another split, which defines the 747-image clean set.
-Algorithm~\ref{alg:curation} lists these steps, and Table~\ref{tab:data} gives the number of images per source and split.
+Algorithm~\ref{alg:curation} lists these steps.
 
 \begin{algorithm}[!t]
 \caption{Curation and the first leakage check}\label{alg:curation}
@@ -318,6 +311,7 @@ synthetic copies per level. Figshare identifiers that differ only in a trailing 
 a person is a connected component of units sharing such a stem. The primary test set of 602 images removes every test
 image matched up to L4 in another split and every Figshare test image whose stem occurs in another split. The splits
 were kept, and the 747-image clean set and the 741-image set screened without stems serve as sensitivity analyses.
+Table~\ref{tab:data} gives the number of images per source, split and test set.
 
 \begin{table}[!htb]
 \caption{Images per source and test set.}\label{tab:data}
@@ -423,7 +417,8 @@ served as drift corrections, and the mechanism of the closest prior work\cite{gu
 unclipped noise $\mathcal{N}(0,s^2)$ to client weights, with the published $s=0.5$ and a utility-matched $s=0.003$.
 Supplementary Section S1 gives the rule that chose the second value.
 
-Grav++\cite{ranjan2025} served as a robust aggregation rule, in which client $j$ returns in each round the update
+Grav++\cite{ranjan2025} served as a robust aggregation rule. It is a direction-aware gravitational rule that weights each
+client by its data size, the length of its update and a reputation built from agreement with a median reference. Client $j$ returns in each round the update
 $\Delta_j=\theta_j-\theta$ of length $r_j=\lVert\Delta_j\rVert_2$. The coordinate-wise median of the updates is the
 reference direction, each client keeps a reputation $\rho_j\gets\lambda\rho_j+(1-\lambda)\max\{0,\cos(\Delta_j,\mathrm{ref})\}$
 that starts at 0.5, and the server applies
@@ -704,6 +699,7 @@ multipliers than patient sampling, 6.260 to 20.813 against 0.922 in Table~\ref{t
 \caption{Patient sampling against slice caps at equal per-patient $\varepsilon$.}\label{fig:slicecap}
 \end{figure}
 
+\subsection{Per-patient guarantees and the cost of tuning}\label{sec:patienteps}
 \begin{table}[!htb]
 \caption{Per-patient guarantees of central training.}\label{tab:patienteps}
 \footnotesize\setlength{\tabcolsep}{2pt}
@@ -723,7 +719,6 @@ Slice cap $m=2$, per-patient $\varepsilon=32$ & 32.00 & 15.71 & 32.00 & 276.60 &
 \end{tabular*}
 \end{table}
 
-\subsection{Per-patient guarantees and the cost of tuning}\label{sec:patienteps}
 Table~\ref{tab:patienteps} states each guarantee per Figshare patient, computed as in Section~\ref{sec:account}. Patient sampling and the
 caps meet their target for the 110 patients that form one unit, whereas the 5 that span several units receive a weaker
 composed guarantee. The single-unit and multi-unit columns give the largest value in each group. Record-level $\varepsilon=8$ corresponds to a per-patient $\varepsilon$ of 250.70 for the median
