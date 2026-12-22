@@ -204,14 +204,13 @@ The main contributions of this work are as follows.
 curated Figshare, SARTAJ and Br35H benchmark, screened by five-level duplicate detection and patient grouping, with
 patient-level privacy, membership audits and Grad-CAM assessment.
 \item A patient-level privacy design within PLAX-FL for slice-based MRI, which trains DP-SGD on sampled patients and
-adds a per-step slice cap with a proved per-patient guarantee. It reports per-patient $\varepsilon$ and checks
-the accounting with image-level and patient-level membership audits.
+adds a per-step slice cap with a proved per-patient guarantee.
 \item An analysis of Grav++,\cite{ranjan2025} a direction-aware gravitational aggregation rule for untrusted clients,
-under client-side DP-SGD, with a derivation showing that DP noise reduces its weights to the cube of client size. In
-line with known conflicts between robust aggregation and DP noise,\cite{guerraoui2021,gu2025} the derivation explains
-when the rule gains accuracy and when it fails.
-\item A comparison of aggregation under DP, with FedAvg evaluated from 3 to 15 clients, FedAvg and SCAFFOLD across five
-data partitions and FedProx screened at one seed, which separates the effect of client number from that of label skew.
+under client-side DP-SGD, with a derivation showing that DP noise reduces its weights to the cube of client size, which
+explains when the rule gains accuracy and when it fails.
+\item A comparison of FedAvg, FedProx, SCAFFOLD and Grav++ under DP. FedAvg, SCAFFOLD and Grav++ are compared across five
+data partitions, FedProx is screened at one seed, and FedAvg is evaluated from 3 to 15 clients to separate the effect of
+client number from that of label skew.
 \item An accuracy-matched evaluation of Grad-CAM under DP against expert tumour masks and across training seeds.
 \end{itemize}
 
@@ -522,15 +521,6 @@ and excluded. With $c$ of $r=100$ pooled guesses correct, the 95\% lower bound i
 The bound cannot exceed 3.49 with 100 guesses, so it can show leakage and consistency with an accounted
 $\varepsilon$, not tightness.
 
-\subsection{Grad-CAM assessment}\label{sec:gradcam}
-Module G takes DP models and non-private controls and returns the localisation and the cross-seed consistency of their Grad-CAM maps.
-Grad-CAM\cite{selvaraju2017} maps of the last residual block were scored by the intersection over union (IoU) of their
-top 15\% of pixels with the expert mask, and by consistency across seeds, the IoU of each model's top 10\% of pixels with
-those of the mean map over seeds.\cite{gupta2026} Because a less accurate model may give worse Grad-CAM maps for that reason alone,
-each DP configuration was compared with non-private controls of the same validation balanced accuracy,
-as listed in Algorithm~\ref{alg:xai}. A control was the round of an early-stopped run or a model trained on a fraction of the
-training persons, and the comparison used the 504 Figshare test tumour images with masks in the primary set. Matches more than 0.01 away in validation balanced accuracy were flagged.
-
 \begin{algorithm}[!t]
 \caption{Grad-CAM comparison against accuracy-matched controls}\label{alg:xai}
 \small
@@ -547,6 +537,15 @@ test images with masks
 \EndFor
 \end{algorithmic}
 \end{algorithm}
+
+\subsection{Grad-CAM assessment}\label{sec:gradcam}
+Module G takes DP models and non-private controls and returns the localisation and the cross-seed consistency of their Grad-CAM maps,
+as listed in Algorithm~\ref{alg:xai}.
+Grad-CAM\cite{selvaraju2017} maps of the last residual block were scored by the intersection over union (IoU) of their
+top 15\% of pixels with the expert mask, and by consistency across seeds, the IoU of each model's top 10\% of pixels with
+those of the mean map over seeds.\cite{gupta2026} Because a less accurate model may give worse Grad-CAM maps for that reason alone,
+each DP configuration was compared with non-private controls of the same validation balanced accuracy. A control was the round of an early-stopped run or a model trained on a fraction of the
+training persons, and the comparison used the 504 Figshare test tumour images with masks in the primary set. Matches more than 0.01 away in validation balanced accuracy were flagged.
 
 \subsection{Experimental setup}\label{sec:setup}
 The classifier is an ImageNet-pretrained ResNet-18\cite{he2016} with
@@ -626,6 +625,12 @@ $813-211=602$, with only 4 Br35H images. Rescoring the stored models on this set
 $-0.028$ to $+0.001$ against the clean set, without changing their order.
 
 \subsection{Accuracy cost of record-level and patient-level DP}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Figure2.pdf}
+\caption{Balanced accuracy against the stated (a) and the per-patient (b) $\varepsilon$.}\label{fig:utility}
+\end{figure}
+
 Table~\ref{tab:utility} and Fig.~\ref{fig:utility} show the cost of each guarantee after learning-rate selection,
 with dashes for settings that were not run and 95\% CIs in Supplementary Table S2.
 Record-level DP at $\varepsilon=8$ reduced central balanced accuracy by 0.124, from 0.881 to 0.757, and that of
@@ -655,12 +660,6 @@ Against record-level $\varepsilon=8$, patient-level DP at $\varepsilon$ of 16, 3
 0.040. The 95\% CI of the difference at $\varepsilon=32$ was $-0.010$ to $+0.079$. The cost remained high at small budgets because the noise is divided among 634
 units instead of 2610 images, a factor of $2610/634=4.117$. Federated patient-level DP at $\varepsilon=8$, which kept its
 base-grid rate, reached 0.387.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\linewidth]{Figure2.pdf}
-\caption{Balanced accuracy against the stated (a) and the per-patient (b) $\varepsilon$.}\label{fig:utility}
-\end{figure}
 
 As Table~\ref{tab:class} shows, the cost fell on two classes, with meningioma sensitivity falling from 0.860 to 0.544
 and no-tumour sensitivity from 0.911 to 0.679 at record-level $\varepsilon=8$. The missed-tumour rate, the share of
