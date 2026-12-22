@@ -714,4 +714,5 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.13 External critical review applied without new runs, 76 verified references, data licences, cover letter rewritten (D154 to D156)
 - [ ] Step 9.14 Author inputs before submission: Zenodo DOI and tag, CRediT and funding, competing-interest form (reviewers added, D158)
 - [x] Step 9.16 Section 2 restructured along the modules of Fig. 1, Section 2.1 made general (D161)
+- [x] Step 9.17 Bracketed references, Grad-CAM wording, Table 2 and ln K (D162)
 - [~] Step 9.15 Supplement cut to 5 pages, Tables 6 and 7 extended, conference paper material separated (D160); notebook 46 (CPU) to write manifest v2.9 is pending
