@@ -777,7 +777,7 @@ def s_lira_all() -> str:
     d = pd.read_csv(os.path.join(T, "week23_mia_primary.csv")).set_index(["regime", "variant", "metric"])
     u = pd.read_csv(os.path.join(T, "week17_mia_units.csv"))
     u = u[(u.units == "stem_fig") & (u.attack == "online") & (u.metric == "auc")].set_index("regime")
-    names = {"pooled": "image, all", "matched": "image, matched", "figshare": "image, Figshare"}
+    names = {"pooled": "image, unmatched", "matched": "image, matched", "figshare": "image, Figshare"}
 
     def cell(r):
         return f"{r['mean']:.3f} ({r['lo']:.3f}, {r['hi']:.3f})"
@@ -794,7 +794,7 @@ def s_lira_all() -> str:
         k = int(r["n_seeds"]) - 1
         se = (r["hi"] - r["lo"]) / 2 / stats.t.ppf(0.975, k)
         rows.append(row(lab, "patient", None, r, 2 * stats.t.sf(abs(r["mean"] - 0.5) / se, k)))
-    keep = [("image_", "image, all"), ("image_matched_", "image, matched"), ("image_figshare_", "image, Figshare")]
+    keep = [("image_", "image, unmatched"), ("image_matched_", "image, matched"), ("image_figshare_", "image, Figshare")]
     for tag, lab in (("patient16", "Central, patient $\\varepsilon=16$"), ("m2", "Central, slice cap $m=2$")):
         x = pd.read_csv(os.path.join(T, f"week24_lira_{tag}_matched.csv")).set_index("metric")
         for pre, n in keep:
@@ -811,9 +811,27 @@ def s_lira_all() -> str:
                  f"{a16:.3f} at patient-level $\\varepsilon=16$, with persons as units, and {m2:.3f} with the slice cap.")
 
 
+def s_aggregation() -> str:
+    """Paired tests behind Table 6 (D165): week23_primary_scaffold and week27_gravpp_primary."""
+    g = pd.read_csv(os.path.join(T, "week27_gravpp_primary.csv")).set_index(["partition", "regime"])
+    c = pd.read_csv(os.path.join(T, "week23_primary_scaffold.csv")).set_index("config")
+    names = [("iid_k10", "IID"), ("dir5.0_k10", "Dirichlet 5.0"), ("dir0.5_k10", "Dirichlet 0.5"),
+             ("dir0.1_k10", "Dirichlet 0.1"), ("natural3", "Natural")]
+    rows = []
+    for a, n in names:
+        for b, lab in (("no DP", "No DP"), ("eps 8", "$\\varepsilon=8$"), ("eps 3", "$\\varepsilon=3$")):
+            x, y = c.loc[f"{a} | {b}"], g.loc[(a, b)]
+            rows.append([n, lab, f"{x['primary_diff']:+.3f}", pv(x["primary_p_holm"]),
+                         f"{y['primary_diff']:+.3f}", pv(y["primary_p_holm"])])
+    return table("tab:s_aggregation", "Difference in balanced accuracy from FedAvg.",
+                 ["Partition", "Setting", "SCAFFOLD", "$p$ Holm", "Grav++", "$p$ Holm"], rows, align="llrrrr", long=True,
+                 note="Table~\\ref{tab:s_aggregation} uses paired $t$-tests over five seeds with Holm correction over the 15 "
+                 "configurations of each rule.")
+
+
 # The short supplement of the article (D160). The full set below stays in paper/supplement_full.
-ARTICLE = [("screen", s_screen), ("utility_ci", s_utility_ci), ("holm", s_holm), ("lira_all", s_lira_all),
-           ("xai_matched", s_xai_matched)]
+ARTICLE = [("screen", s_screen), ("utility_ci", s_utility_ci), ("holm", s_holm), ("aggregation", s_aggregation),
+           ("lira_all", s_lira_all), ("xai_matched", s_xai_matched)]
 
 
 SECTIONS_V2 = [("screen", s_screen), ("primary_all", s_primary_all), ("class_primary", s_class_primary),
@@ -848,6 +866,8 @@ def main():
         tex = fn()
         if not a.full:
             tex = re.sub(r"slice cap m (\d)", r"slice cap $m=\1$", tex)
+            tex = tex.replace("Grad-CAM quality of DP configurations minus accuracy-matched controls.",
+                              "Difference in Grad-CAM quality between DP configurations and accuracy-matched controls.")
         open(os.path.join(a.out, f"{name}.tex"), "w").write(tex)
         print(f"{name}: {tex.count(chr(10))} lines")
 
