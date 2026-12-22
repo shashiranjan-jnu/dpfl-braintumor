@@ -276,6 +276,7 @@ def section_text(tex: str, name: str) -> str:
 
 def _plain(t: str) -> str:
     """LaTeX cell or caption text to plain Word text."""
+    t = re.sub(r"\\boldsymbol\{([^{}]*)\}", r"\1", t)
     t = re.sub(r"\$\\varepsilon\s*=\s*([^$]*)\$", r"ε = \1", t)
     t = t.replace("$\\varepsilon$", "ε").replace("$\\sigma$", "σ")
     t = re.sub(r"\\textsuperscript\{([^}]*)\}", "\x01\\1\x02", t)

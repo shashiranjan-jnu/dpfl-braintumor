@@ -8,6 +8,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage[table]{xcolor}
 \usepackage{graphicx}
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
@@ -55,17 +56,17 @@ cost and protection of differential privacy (DP) per image and per patient.
 \noindent\textbf{Methods.} Figshare, SARTAJ and Br35H were deduplicated into 3845 images, and screening for copies and
 shared patients left 602 test images. A ResNet-18 was trained
 centrally and with federated averaging under DP stochastic gradient descent per image, per patient or with
-per-patient slice caps, with tuned learning rates. Likelihood-ratio and
+per-patient slice caps. Likelihood-ratio and
 canary attacks audited leakage, and gradient-weighted class activation mapping (Grad-CAM) was compared with
 accuracy-matched non-private models.
 
 \noindent\textbf{Results.} Central balanced accuracy fell from 0.881 without DP to 0.757 at record-level
-$\varepsilon=8$, with a median per-patient $\varepsilon$ of 250.70. Patient-level DP at $\varepsilon=32$ reached 0.792 balanced accuracy, whereas slice caps and record-level DP at that per-patient $\varepsilon$ lost 0.125 to 0.210. Without DP,
-composition-matched attacks found 9.1\% of training images at a 1\% false-positive rate and bounded
-$\varepsilon$ below by 2.32, whereas under DP they found at most 1.8\%. At matched accuracy, DP lowered
+$\varepsilon=8$, with a median per-patient $\varepsilon$ of 250.70. Patient-level DP at $\varepsilon=32$ reached 0.792, whereas slice caps and record-level DP at that per-patient $\varepsilon$ lost 0.125 to 0.210. Without DP,
+composition-matched attacks found 9.1\% of training images at a 1\% false-positive rate, against at most 1.8\% under DP, and
+canaries bounded $\varepsilon$ below by 2.32. At matched accuracy, DP lowered
 Grad-CAM consistency across seeds by 0.058 to 0.282.
 
-\noindent\textbf{Conclusions.} For slice-based MRI, sampling whole patients gives a per-patient guarantee without a
+\noindent\textbf{Conclusions.} For slice-based MRI, PLAX-FL with patient sampling gives a per-patient guarantee without a
 significant loss of balanced accuracy against record-level DP. Budgets remain large, learning-rate tuning multiplies them by 2.41 to 3.29, and patient identity
 was inferred from public file identifiers.
 \end{abstract}
@@ -79,7 +80,7 @@ was inferred from public file identifiers.
 \item PLAX-FL cut the median patient's $\varepsilon$ from 250.70 to 29.57 at similar accuracy
 \item Slice caps lost 0.125 to 0.210 balanced accuracy against patient sampling
 \item Matched attacks found 9.1\% of training images without DP and at most 1.8\% with DP
-\item At matched accuracy, DP lowered the consistency of Grad-CAM explanations
+\item At matched accuracy, DP lowered the consistency of Grad-CAM maps across seeds
 \end{highlights}
 
 \begin{keyword}
@@ -195,7 +196,7 @@ images rather than patients, and they rarely screen merged collections for dupli
 questions therefore remain open. The first is the accuracy cost of patient-level DP against image-level DP at equal
 per-patient guarantees on screened data. The second is how the cost of DP depends on the number of federated clients and
 the aggregation rule. The third is whether membership attacks agree with the stated guarantee, and the fourth is how DP
-changes Grad-CAM maps at matched accuracy.
+changes Grad-CAM maps at matched accuracy. PLAX-FL is designed to answer these four questions.
 
 \subsection{Contributions}
 The main contributions of this work are as follows.
@@ -263,7 +264,7 @@ in training. The code enforces clipping, noise, sampling and accounting, whereas
 the validation split and the grouping of images without patient identifiers rest on assumptions, which Supplementary Section S1 describes.
 
 \subsection{Data sources and leakage screening}\label{sec:screen}
-Module A takes three public collections and returns one deduplicated four-class set, and module B splits that set by
+Module A of PLAX-FL takes three public collections and returns one deduplicated four-class set, and module B splits that set by
 patient and removes every test image found to share a copy or a patient with another split.
 Figshare,\cite{cheng2015,chengdata} whose T1-weighted contrast-enhanced slices carry expert tumour masks,
 SARTAJ\cite{sartajdata} and Br35H\cite{br35hdata} hold 10,189 raw files, of which 7828 were used with the labels glioma,
@@ -329,7 +330,7 @@ Total & 10,189 & 7828 & 3845 & 2610 & 422 & 813 & 747 & 602\\
 \end{table}
 
 \subsection{Privacy level and slice cap}\label{sec:level}
-Module C sets the privacy level, which is the unit of data that the guarantee protects, and returns the noisy gradient of each
+Module C of PLAX-FL sets the privacy level, which is the unit of data that the guarantee protects, and returns the noisy gradient of each
 local step. It compares record-level DP as the baseline with patient-level DP and a slice cap. In every step, client $j$
 draws a Poisson batch $B$ that includes each image independently with rate $q$. Record-level DP-SGD\cite{abadi2016} clips each per-example
 gradient $g_i$ to norm $C$, adds Gaussian noise with multiplier $\sigma$ and divides by the expected batch size,
@@ -417,7 +418,7 @@ served as drift corrections, and the mechanism of the closest prior work\cite{gu
 unclipped noise $\mathcal{N}(0,s^2)$ to client weights, with the published $s=0.5$ and a utility-matched $s=0.003$.
 Supplementary Section S1 gives the rule that chose the second value.
 
-Grav++\cite{ranjan2025} served as a robust aggregation rule. It is a direction-aware gravitational rule that weights each
+Grav++\cite{ranjan2025} served as the robust aggregation rule of PLAX-FL. It is a direction-aware gravitational rule that weights each
 client by its data size, the length of its update and a reputation built from agreement with a median reference. Client $j$ returns in each round the update
 $\Delta_j=\theta_j-\theta$ of length $r_j=\lVert\Delta_j\rVert_2$. The coordinate-wise median of the updates is the
 reference direction, each client keeps a reputation $\rho_j\gets\lambda\rho_j+(1-\lambda)\max\{0,\cos(\Delta_j,\mathrm{ref})\}$
@@ -610,13 +611,13 @@ one-sided tests (TOST)\cite{schuirmann1987} margin was 0.05. Membership rates we
 over five targets.
 
 \section{Results}\label{sec:results}
-The reported values are means of five training runs with seeds 1 to 5, evaluated on the primary test set of 602 images.
+The results of PLAX-FL are means of five training runs with seeds 1 to 5, evaluated on the primary test set of 602 images.
 Where a result uses another test set or other seeds, the text states it.
 
 \subsection{Benchmark and leakage screening}\label{sec:bench}
 Table~\ref{tab:data} shows that deduplication removed more than half of the labelled images, and the NCC check found 66
 contaminated test images, 60 of them Br35H no-tumour images. At a per-image false-match rate of 0.1\%, the five-level
-screen recalled 1.000 of synthetic copies at L0 to L2 but only 0.311 at L3 and 0.115 at L4. It matched 72 test
+screen of PLAX-FL recalled 1.000 of synthetic copies at L0 to L2 but only 0.311 at L3 and 0.115 at L4. It matched 72 test
 images to another split, 65 of them among the 66 of the NCC check. Supplementary Table S1 gives the thresholds and the recall. The remaining NCC image
 scored 0.9525 at L2, below the threshold of 0.9572, and stays in the primary set. Visual inspection of the 48
 validation and test images matched only by the new screen found 47 copies and one neighbouring slice of a similar
@@ -626,19 +627,23 @@ images in a stem shared with training. Same-stem pairs matched at 0.61\% at L1 a
 $813-211=602$, with only 4 Br35H images. Rescoring the stored models on this set changed their balanced accuracy by
 $-0.028$ to $+0.001$ against the clean set, without changing their order.
 
-\subsection{Accuracy cost of record-level and patient-level DP}
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\linewidth]{Figure2.pdf}
-\caption{Balanced accuracy against (a) the stated and (b) the per-patient $\varepsilon$.}\label{fig:utility}
-\end{figure}
+Source also confounds the labels. On the 813-image test set, the central model without DP reached a balanced accuracy of 0.663
+on SARTAJ, the only source with all four classes, against 0.919 overall. The features of an untrained random network
+separated Figshare from SARTAJ tumour images with a balanced accuracy of 0.846.
 
+\subsection{Accuracy cost of record-level and patient-level DP}
 Table~\ref{tab:utility} and Fig.~\ref{fig:utility} show the cost of each guarantee after learning-rate selection,
 where the federated values are for FedAvg on the natural partition and dashes mark settings that were not run. Supplementary
 Table S2 gives the 95\% CIs.
 Record-level DP at $\varepsilon=8$ reduced central balanced accuracy by 0.124, from 0.881 to 0.757, and that of
 FedAvg on the natural partition by 0.071, from 0.813 to 0.742. Against the fixed rate of 0.02 of the base
-grid, selecting the rate per configuration changed the balanced accuracy of the noisiest settings most, for example by $+0.310$, from 0.338 to 0.648, at patient-level $\varepsilon=8$. It also chose a worse rate for record-level clip-only training, which reached a balanced accuracy of 0.783 against 0.817 at the fixed rate.
+grid, shown by the dashed lines, selecting the rate per configuration changed the balanced accuracy of the noisiest settings most, for example by $+0.310$, from 0.338 to 0.648, at patient-level $\varepsilon=8$. It also chose a worse rate for record-level clip-only training, which reached a balanced accuracy of 0.783 against 0.817 at the fixed rate.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Figure2.pdf}
+\caption{Balanced accuracy against (a) the stated and (b) the per-patient $\varepsilon$.}\label{fig:utility}
+\end{figure}
 
 \begin{table}[!htb]
 \caption{Balanced accuracy on the primary test set.}\label{tab:utility}
@@ -704,6 +709,15 @@ multipliers than patient sampling, 6.260 to 20.813 against 0.922 in Table~\ref{t
 \end{figure}
 
 \subsection{Per-patient guarantees and the cost of tuning}\label{sec:patienteps}
+Table~\ref{tab:patienteps} states each guarantee of PLAX-FL per Figshare patient, computed as in Section~\ref{sec:account}. Patient sampling and the
+caps meet their target for the 110 patients that form one unit, whereas the 5 that span several units receive a weaker
+composed guarantee. The single-unit and multi-unit columns give the largest value in each group. Record-level $\varepsilon=8$ corresponds to a per-patient $\varepsilon$ of 250.70 for the median
+patient, against 29.57 under patient sampling at $\varepsilon=32$. Group privacy\cite{dwork2014} gives the median patient of $k=13$ slices a $\delta$ term of
+$13e^{96}\times10^{-5}\approx6\times10^{37}$. The last column composes the four learning-rate candidates with the released run, per image for record-level DP and
+per patient otherwise. This composition multiplied every guarantee by $2.41$ to $3.29$, for example $21.20/7.96=2.66$ for record-level $\varepsilon=8$ and
+$89.90/29.57=3.04$ per patient for patient sampling at $\varepsilon=32$, without reversing the comparison between
+mechanisms. Over the two federated candidates, federated $\varepsilon=8$ became 11.98.
+
 \begin{table}[!htb]
 \caption{Per-patient guarantees of central training.}\label{tab:patienteps}
 \footnotesize\setlength{\tabcolsep}{2pt}
@@ -722,16 +736,6 @@ Slice cap $m=2$, per-patient $\varepsilon=32$ & 32.00 & 15.71 & 32.00 & 276.60 &
 \bottomrule
 \end{tabular*}
 \end{table}
-
-Table~\ref{tab:patienteps} states each guarantee per Figshare patient, computed as in Section~\ref{sec:account}. Patient sampling and the
-caps meet their target for the 110 patients that form one unit, whereas the 5 that span several units receive a weaker
-composed guarantee. The single-unit and multi-unit columns give the largest value in each group. Record-level $\varepsilon=8$ corresponds to a per-patient $\varepsilon$ of 250.70 for the median
-patient, against 29.57 under patient sampling at $\varepsilon=32$. Group privacy\cite{dwork2014} gives the median patient of $k=13$ slices a $\delta$ term of
-$13e^{96}\times10^{-5}\approx6\times10^{37}$. The last column composes the four learning-rate candidates with the released run, per image for record-level DP and
-per patient otherwise. This composition multiplied every guarantee by $2.41$ to $3.29$, for example $21.20/7.96=2.66$ for record-level $\varepsilon=8$ and
-$89.90/29.57=3.04$ per patient for patient sampling at $\varepsilon=32$, without reversing the comparison between
-mechanisms. Over the two federated candidates, federated $\varepsilon=8$ became 11.98.
-
 
 \subsection{Client count, drift correction and robust aggregation}
 Fig.~\ref{fig:clients} shows that, with the same 2610 images split across more Dirichlet clients at $\alpha=0.5$, accuracy fell under
@@ -779,20 +783,22 @@ asterisk marks a significant paired difference from FedAvg after Holm correction
 their $p$-values. Neither drift correction recovered the utility lost to DP, and FedProx changed the seed-0 validation loss of FedAvg by
 at most 0.0098 for $\mu$ of 0.01 and 0.1. Size-weighted SCAFFOLD differed from FedAvg only on the natural partition
 without DP, with a balanced accuracy of 0.849 against 0.813 and Holm $p=0.007$, and every adjusted $p$ under DP was at
-least 0.148.
+least 0.148. The size weights matter, since the uniform average of the original algorithm lowered balanced accuracy on the
+natural partition at $\varepsilon=8$ from 0.825 to 0.590 on the 813-image test set.
 
 Grav++ changed accuracy only where client sizes differed. The last column of Table~\ref{tab:gravpp} gives the largest gap
 between its round-1 client weights and the $n_j^3$ shares of Eq.~(\ref{eq:cube}). Under DP the gap was at most 0.010 in every
 partition, whereas without DP it reached 0.150 to 0.487 on unequal partitions. The reputations were equal across clients, at 0.454 in round 1 on the IID
 partition, so the rule reduced to weighting by the cube of client size. With equal clients it matched the balanced accuracy of FedAvg within 0.001, and on the mildly skewed Dirichlet 5.0 partition it gained 0.041 at $\varepsilon=8$ with Holm $p=0.046$. Where the largest client held 0.880 or more of the $n_j^3$ weight,
 balanced accuracy fell by 0.332 to 0.420, from 0.742 to 0.322 on the natural partition at $\varepsilon=8$, each with Holm $p<0.004$,
-and none of these 20 runs predicted the no-tumour class. Without DP, Grav++ stayed within 0.026 of FedAvg in balanced accuracy except on Dirichlet 0.1, where it lost
+and none of these 20 runs predicted the no-tumour class. The largest client held no image of that class among its
+2029 training images on the natural partition, and one among 1146 on Dirichlet 0.1. Without DP, Grav++ stayed within 0.026 of FedAvg in balanced accuracy except on Dirichlet 0.1, where it lost
 0.142. The variance of the DP noise in the Grav++ aggregate was 0.40 to 1.00 times that under size weights, so the loss did not come
 from added noise.
 
 \subsection{Membership inference}\label{sec:mia}
 Table~\ref{tab:lira} and Fig.~\ref{fig:lira} show that, without DP, LiRA against FedAvg found 11.4\% of training images at 1\% FPR,
-or 9.1\% with composition-matched non-members, and separated 107 training from 34 test persons with an AUC of 0.824, 95\% CI 0.773 to 0.875. Table values and ROC curves average five targets, and the shading marks FPRs below the resolution of the non-member set. The unmatched TPR uses all 602 primary test images as non-members, the matched TPR reweights them to the source and class mix of the members, and the Figshare TPR uses Figshare images only. Under record-level DP the unmatched TPR was 0.013 to 0.024, with 0.021 at $\varepsilon=8$ slightly above the nominal 0.010 at $p=0.049$. The non-members, however, differ from the members, with Br35H at 0.7\% against 8.8\% and no-tumour
+or 9.1\% with composition-matched non-members, and separated 107 training from 34 test persons with an AUC of 0.824, 95\% CI 0.773 to 0.875. Table values and ROC curves average five targets, and the shading marks FPRs below the resolution of the non-member set, which is $1/602$ for images and $1/34$ for patients. The unmatched TPR uses all 602 primary test images as non-members, the matched TPR reweights them to the source and class mix of the members, and the Figshare TPR uses Figshare images only. Under record-level DP the unmatched TPR was 0.013 to 0.024 and exceeded the nominal 0.010 at $\varepsilon=8$, with 0.021 and $p=0.049$, and at $\varepsilon=3$, with 0.024 and $p=0.025$. The non-members, however, differ from the members, with Br35H at 0.7\% against 8.8\% and no-tumour
 images at 9.3\% against 16.6\%. With matched non-members, the TPR was 0.006 to 0.013, none significantly above 0.010,
 with $p\ge0.184$. At $\varepsilon=3$ the image and patient AUC of 0.558 and 0.559 lay above 0.5, so a weak average-case
 signal cannot be excluded. Diverged models at chance reached an unmatched TPR of 0.035, so rates of a few percent can arise without a usable
@@ -828,11 +834,10 @@ Central, slice cap $m=2$ & 0.659 & 0.446 & 0.011 & 0.012 & 0.007 & 0.427\\
 The unclipped weight-noise comparator diverged in all 21 runs at the published $s=0.5$. At $s=0.003$ it reached 0.780,
 above FedAvg at $\varepsilon=8$, yet the attack found 4.7\% of training images and separated training persons with AUC
 0.761. Against central patient-level DP at $\varepsilon=16$, the patient AUC was 0.492 with $p=0.62$, and the image-level
-TPR was 0.018 both unmatched and matched, with $p=0.014$. The Figshare-only TPR was 0.011, with $p=0.75$ in the matched
-comparison, so the excess came from SARTAJ and Br35H images. Against the slice cap $m=2$, the matched TPR was 0.012 with $p=0.62$. Its image and patient AUC of 0.446 and 0.427 lay
+TPR was 0.018 both unmatched and matched, with $p=0.014$. The Figshare-only TPR was 0.011, with $p=0.795$, so the excess came from SARTAJ and Br35H images. Against the slice cap $m=2$, the matched TPR was 0.012 with $p=0.62$. Its image and patient AUC of 0.446 and 0.427 lay
 below 0.5, which indicates an attack that is miscalibrated for heavily noised models and not protection beyond chance.
 
-In the canary audit of Fig.~\ref{fig:canary}, 96 of 100 guesses were correct without DP, a lower bound of
+In the canary audit of PLAX-FL, shown in Fig.~\ref{fig:canary}, 96 of 100 guesses were correct without DP, a lower bound of
 $\varepsilon\ge2.32$. Record-level $\varepsilon=8$ gave 65 correct guesses and a bound of 0.26, patient-level
 $\varepsilon=16$ gave 58 and a bound of 0, and the weight-noise mechanism 75 and 0.70.
 
@@ -871,124 +876,109 @@ cyan and wrong predictions labelled in red.
 \section{Discussion}\label{sec:discussion}
 \subsection{Comparison with previous work}\label{sec:comparison}
 \begin{table}[!htbp]
-\caption{Comparison with previous work.}\label{tab:prior}
+\caption{Comparison of PLAX-FL with previous work.}\label{tab:prior}
 \scriptsize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.45cm}@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{2.15cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{1.42cm}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{1.50cm}>{\raggedright\arraybackslash}p{1.50cm}>{\raggedright\arraybackslash}p{1.72cm}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{1.80cm}@{}}
 \toprule
-Study & Data, task & FL & DP and privacy unit & Leakage control; attack audit & Explanation & Reported result\\
+\textbf{Study} & \textbf{Data} & \textbf{FL} & \textbf{DP} & \textbf{Leakage screening} & \textbf{Privacy audit} & \textbf{Explanation} & \textbf{Main result}\\
 \midrule
-Albalawi et al.\cite{albalawi2024} & Brain MRI, 4 classes & Yes & None & Not reported; none & None & Accuracy 98\%\\
-Muntaqim et al.\cite{muntaqim2025} & Brain MRI, 4 classes & 4 clients, non-IID & None & Not reported; none & -- & FedProx accuracy 98.24\%\\
-Mastoi et al.\cite{mastoi2025} & Kaggle, 7023 images, 4 classes & 10 clients, FedAvg & None & Not reported; none & Grad-CAM and saliency, qualitative & Accuracy 94\%\\
-Lakshmi Vasanthi et al.\cite{lakshmi2026} & Kaggle, 5712 images, 4 classes & 5 clients & Noise $\sigma=0.5$ with secure aggregation, $\varepsilon$ not reported & Not reported; leakage score & None & Accuracy 0.9300 with noise and secure aggregation\\
-Li et al.\cite{li2019} & BraTS 2018, segmentation & 13 clients & Sparse vector technique on shared updates & --; none & None & Privacy--utility trade-off in Dice\\
-Kaissis et al.\cite{kaissis2021} & Paediatric chest radiographs, 3 classes & 3 hospitals & DP-SGD per node, total $\varepsilon=6.0$, $\delta=1.9\times10^{-4}$ & --; model inversion & None & On par with local training\\
-Tayebi Arasteh et al.\cite{tayebi2024} & Chest radiographs, $N=193{,}311$, and CT & No & DP-SGD, $\varepsilon$ 0.29 to 7.89 & --; none & None & AUROC 87.36\% at $\varepsilon=7.89$, 89.71\% without DP\\
-Knolle et al.\cite{knolle2026} & Seven medical datasets & No & -- & --; membership inference per patient & None & Individual risk far above the aggregate\\
-Saifullah et al.\cite{saifullah2024} & Natural, medical and synthetic images & FedAvg & DP-SGD, DP-FedAvg & --; none & Nine attribution methods & Explanations changed under privacy\\
-De Bosch et al.\cite{debosch2026} & BraTS and hospital MRI, 3D segmentation & Cross-silo, 4 clients & DP & --; none & Standard saliency methods and a DP-aware method, fidelity & Standard saliency less faithful under DP\\
-Vangala et al.\cite{vangala2026} & Public brain MRI compilations & No & None & Near-copy and patient audit; none & None & 28.8\% of 1600 official test images with a near-copy, preprint\\
-Duong et al.\cite{duong2026} & Kaggle, 7200 images, 4 classes & No & None & Rotation- and mirror-invariant audit, patient grouping; none & None & 79\% of 1600 official test images with a training copy\\
+Albalawi et al.\cite{albalawi2024} & Brain MRI & Yes & None & Not reported & None & None & Accuracy 98\%\\
+\addlinespace[2pt]
+Muntaqim et al.\cite{muntaqim2025} & Brain MRI & 4 clients & None & Not reported & None & -- & Accuracy 98.24\%\\
+\addlinespace[2pt]
+Mastoi et al.\cite{mastoi2025} & Brain MRI & 10 clients & None & Not reported & None & Grad-CAM, saliency & Accuracy 94\%\\
+\addlinespace[2pt]
+Lakshmi Vasanthi et al.\cite{lakshmi2026} & Brain MRI & 5 clients & Noise without stated $\varepsilon$ & Not reported & Leakage score & None & Accuracy 0.9300\\
+\addlinespace[2pt]
+Li et al.\cite{li2019} & Brain MRI segmentation & 13 clients & On shared updates & -- & None & None & Dice traded against privacy\\
+\addlinespace[2pt]
+De Bosch et al.\cite{debosch2026} & Brain MRI segmentation & 4 clients & Yes & -- & None & Saliency methods & Saliency less faithful under DP\\
+\addlinespace[2pt]
+Kaissis et al.\cite{kaissis2021} & Chest radiographs & 3 hospitals & $\varepsilon=6.0$ & -- & Model inversion & None & On par with local training\\
+\addlinespace[2pt]
+Tayebi Arasteh et al.\cite{tayebi2024} & Chest radiographs, CT & No & $\varepsilon$ of 0.29 to 7.89 & -- & None & None & AUROC 87.36\% at $\varepsilon=7.89$, 89.71\% without DP\\
+\addlinespace[2pt]
+Knolle et al.\cite{knolle2026} & Seven medical datasets & No & -- & -- & Membership inference & None & Individual risk above the aggregate\\
+\addlinespace[2pt]
+Saifullah et al.\cite{saifullah2024} & Natural and medical images & Yes & DP-SGD, DP-FedAvg & -- & None & Nine methods & Explanations changed under DP\\
+\addlinespace[2pt]
+Vangala et al.\cite{vangala2026} & Brain MRI & No & None & Near-copies, patients & None & None & 28.8\% of test images have a near-copy\\
+\addlinespace[2pt]
+Duong et al.\cite{duong2026} & Brain MRI & No & None & Rotated and mirrored copies, patients & None & None & 79\% of test images have a training copy\\
 \midrule
-PLAX-FL & Figshare, SARTAJ, Br35H, 3845 images, 4 classes & 3 to 15 clients, 4 aggregation rules & DP-SGD per image, per patient and with slice caps; per-patient $\varepsilon$ reported & Five-level screen and patient grouping, 211 of 813 test images removed; LiRA and canaries & Grad-CAM against expert masks, accuracy-matched & Balanced accuracy 0.881 without DP, 0.792 at patient-level $\varepsilon=32$\\
+\rowcolor{black!10}
+\textbf{PLAX-FL} & \textbf{Brain MRI} & \textbf{3 to 15 clients} & \textbf{Per image, per patient and slice cap} & \textbf{Five-level screen, patients} & \textbf{LiRA, canaries} & \textbf{Grad-CAM with expert masks} & \textbf{Central balanced accuracy 0.881 without DP, 0.792 at patient-level $\boldsymbol{\varepsilon=32}$}\\
 \bottomrule
-\end{tabular*}
+\end{tabular}
 \end{table}
 
-Table~\ref{tab:prior} compares this study with previous work on federated, private or explainable brain tumour MRI
-analysis and on privacy in medical imaging. It gives results as reported by each study, with dashes where an item does
-not apply or was not stated. Federated studies on the same public compilation reported accuracies of
-94\% to 98.24\% on unscreened splits,\cite{albalawi2024,muntaqim2025,mastoi2025} whereas independent audits found
-copies in training for 24.2\% to 79\% of the test images of these collections.\cite{vangala2026,meva2026,duong2026} Their
-accuracies are therefore not comparable with balanced accuracy on the screened primary set. On the unscreened
-813-image test set, the non-private model of this study reached a plain accuracy of 0.912, 95\% CI 0.897 to 0.928.
-The remaining gap may reflect choices made for private training, namely $128\times128$ inputs, frozen
-batch-normalisation statistics, horizontal flips as the only augmentation and means over five seeds. None of the brain tumour classification studies in the table states a privacy unit, reports per-patient
-$\varepsilon$, audits its models with membership attacks or scores explanations against expert masks. The closest
-privacy studies concern chest radiographs or CT,\cite{kaissis2021,tayebi2024} or audit patient-level membership risk
-across other medical datasets,\cite{knolle2026} and none reports per-patient $\varepsilon$ on brain MRI. Where the
-findings overlap with previous work, they agree. The screen removed 211 of 813 test images, or 26.0\%, of the same
-order as the 24.2\% and 28.8\% reported for the official Kaggle test split, and Vangala et al.\ also reported that removing such images changed balanced accuracy
-little.\cite{vangala2026} DP changed or degraded explanations in previous studies,\cite{saifullah2024,debosch2026} and
-the accuracy-matched comparison here shows that the loss of consistency is not explained by lower accuracy alone.
+Table~\ref{tab:prior} compares PLAX-FL with previous work on brain tumour MRI and on privacy in medical imaging. Results are
+given as reported by each study, and dashes mark items that do not apply or were not stated. Federated classifiers trained on
+the same public compilation reported accuracies of 94\% to 98.24\% on unscreened
+splits,\cite{albalawi2024,muntaqim2025,mastoi2025} whereas independent audits found copies in training for 24.2\% to 79\% of
+the test images of these collections.\cite{vangala2026,meva2026,duong2026} On the unscreened 813-image test set, the central
+model of PLAX-FL without DP reached a plain accuracy of 0.912, 95\% CI 0.897 to 0.928. The remaining gap may reflect choices made for private
+training, such as $128\times128$ inputs and frozen batch-normalisation statistics.
 
-\subsection{Protection per patient}
-For slice-based MRI, the privacy unit decides more than the size of $\varepsilon$. Table~\ref{tab:patienteps} shows that record-level DP at $\varepsilon=8$ left the median
-Figshare patient a per-patient $\varepsilon$ of 250.70, against 29.57 under patient sampling at $\varepsilon=32$,
-without a significant difference in balanced accuracy. A guarantee stated per image therefore overstates the protection of patients who
-contribute many slices, as group privacy predicts.\cite{ponomareva2023} Previous medical DP work treated per-image clipping as patient-level protection,\cite{kaissis2021}
-which holds only with one image per patient. Patient sampling itself is not new, whereas the slice-cap guarantee of
-Proposition~\ref{prop:cap} and the comparison at matched per-patient guarantees are.
+None of the brain tumour classification studies in the table states a privacy unit, reports per-patient $\varepsilon$,
+audits its models with membership attacks or scores explanations against expert masks. The closest privacy studies concern
+chest radiographs or CT\cite{kaissis2021,tayebi2024} or other medical datasets,\cite{knolle2026} and none reports
+per-patient $\varepsilon$ on brain MRI. Where the findings overlap with previous work, they agree. PLAX-FL removed 211 of 813
+test images, or 26.0\%, of the same order as the 24.2\% and 28.8\% reported for the official Kaggle test
+split,\cite{meva2026,vangala2026} and the loss of Grad-CAM quality under DP matches reports on other attribution
+methods.\cite{saifullah2024,manna2024,debosch2026}
 
-At the fixed rate of the base grid, patient-level DP needed a much larger budget than record-level DP for similar
-accuracy, as the dashed lines in Fig.~\ref{fig:utility} show, and per-configuration learning-rate selection removed most of that gap.
-The budgets that reach useful accuracy remain large, however, and per-patient values of 16 to 32 bound the
-information an adversary can learn about one patient only weakly. The value of the comparison therefore lies in the ranking of privacy
-units at equal guarantees, not in the absolute protection. Section~\ref{sec:patienteps} shows that tuning multiplies these budgets further, so a
-deployment would need public data for tuning\cite{kaissis2021} or a cheaper selection procedure.\cite{papernot2022} At
-small budgets the noise shared among the patient units still dominates, consistent with the dependence of DP utility on dataset
-size,\cite{ziller2024} so more patients is the most direct route to small per-patient budgets. Slice caps are no
-substitute, because a capped patient can still contribute several clipped gradients per step. At the same sampling
-rate, a cap of $m$ per step is also never more private per patient than a cap of $m$ images over the whole
-dataset,\cite{charles2024} since $\min(J,m)$ stochastically dominates $\mathrm{Binomial}(m,q)$. A cap of two
-nevertheless recovered part of the balanced accuracy lost by uncapped record-level DP ($+0.082$). Patient-level DP also missed more tumours, and
-difficult classes have been reported to suffer most under DP,\cite{tayebi2024} so a private model would need
-class-wise review before clinical use.
+\subsection{Patient-level protection}
+For slice-based MRI, the privacy unit matters more than the stated $\varepsilon$. Without a significant difference in balanced
+accuracy, patient sampling in PLAX-FL at $\varepsilon=32$ gave the median patient a per-patient $\varepsilon$ that was
+$250.70/29.57=8.48$ times smaller than record-level DP at $\varepsilon=8$. A guarantee stated per image therefore overstates the
+protection of patients who contribute many slices.\cite{ponomareva2023} Slice caps are no substitute for patient sampling,
+because a capped patient can still contribute several clipped gradients per step. At the same sampling rate, a cap of $m$ per
+step is also never more private per patient than a cap of $m$ images over the whole dataset,\cite{charles2024} since
+$\min(J,m)$ stochastically dominates $\mathrm{Binomial}(m,q)$.
+
+The budgets that reach useful accuracy remain large, and tuning multiplies them further. Per-patient values of 16 to 32 bound
+only weakly what an adversary can learn about one patient, so the value of the comparison lies in the ranking of privacy levels
+and not in the absolute protection. Larger patient cohorts are the most direct route to smaller budgets, because DP utility
+depends on dataset size,\cite{ziller2024} and public data for tuning\cite{kaissis2021} or a cheaper selection
+procedure\cite{papernot2022} would reduce the cost of tuning. Patient-level DP also missed more tumours, in line with reports
+that difficult diagnoses suffer most under DP,\cite{tayebi2024} so a private model would need class-wise review before clinical use.
 
 \subsection{Federated training under privacy}
-Under DP, federated accuracy fell as the same data were spread over more clients, and label skew mattered less. The
-trend follows Eq.~(\ref{eq:aggnoise}), because each client adds independent noise
-without adding data, an arithmetic that is standard for DP-SGD and not claimed as new. It implies that consortia of few
-large sites lose least, and that a learning rate tuned for one client count can hide the effect at another, as the rate
-of 0.003 did. Drift correction did not recover utility under DP, and SCAFFOLD helped only without DP on the most skewed
-partition, consistent with noise rather than client drift dominating the error of private training. SCAFFOLD's control
-variates must be averaged with the size weights of the model, since the uniform average of the original algorithm lowered
-balanced accuracy on the natural partition at $\varepsilon=8$ from 0.825 to 0.590 on the 813-image test set.
+Under DP, federated accuracy fell as the same images were spread over more clients, because each client adds independent noise
+without adding data, as Eq.~(\ref{eq:aggnoise}) shows. Consortia of few large sites therefore lose least. Drift correction did not
+recover the lost accuracy, which suggests that noise and not client drift dominates the error of private training.
 
-Robust aggregation interacts with client-side DP, because Grav++ discounts long updates and under DP the length of an
-update mainly measures its noise, which turns its weights into the cubic shares of Eq.~(\ref{eq:cube}). The median-based reputation could not
-separate clients whose updates were mostly noise. The resulting weights concentrated training on the largest
-client, whose 2029 training images on the natural partition included no no-tumour image, against 1 of 1146 on Dirichlet 0.1. Other rules that score
-updates by length or by agreement with other clients may face the same confound under DP, which was not tested here.
-Scoring the signal part of an update, for example a length corrected for the known noise level, is one direction for
+The Grav++ results of PLAX-FL show how robust aggregation can conflict with client-side DP. The rule discounts long updates, and
+under DP the length of an update mainly measures its noise, so its weights become the cubic shares of Eq.~(\ref{eq:cube}) and
+concentrate training on the largest client. Other rules that score updates by length or by agreement with other clients may
+face the same problem, which was not tested here. Correcting the length for the known noise level is one direction for
 robust aggregation under DP.
 
-\subsection{Audits}
-The audits agree with the accounting without testing its tightness, as Section~\ref{sec:mia} shows. The unmatched rate at $\varepsilon=8$ shows that a composition gap can mimic leakage,
-so audits on merged collections should match members and non-members. Against patient-level DP at $\varepsilon=16$, a small
-image-level signal remained after matching and came from SARTAJ and Br35H, whose patients are only groups of similar
-images. Its cause was not established, and it lies well within the bound of $\varepsilon=16$. The unclipped weight-noise
-mechanism kept accuracy but left training persons identifiable, so no stated $\varepsilon$ can rest on it. A failed attack does not prove that no stronger attack exists.\cite{steinke2023}
+\subsection{Audits and Grad-CAM under privacy}
+The audits of PLAX-FL agree with its accounting but do not test the tightness of the bounds. The unmatched TPR at
+$\varepsilon$ of 8 and 3 shows that a composition gap can mimic leakage, so audits on merged collections should match members and
+non-members. Under patient-level DP at $\varepsilon=16$, a small image-level signal remained after matching. It came from SARTAJ and
+Br35H, whose units are only groups of similar images, and it lies well within the bound. The unclipped weight-noise mechanism kept
+accuracy but left training persons identifiable, so no stated $\varepsilon$ can rest on it. A failed attack does not prove
+that no stronger attack exists.\cite{steinke2023}
 
-\subsection{Grad-CAM under privacy}
-DP degraded Grad-CAM localisation and consistency, in line with reports on attribution methods in
-general.\cite{saifullah2024,manna2024} At matched validation accuracy DP models were still less consistent across seeds, so noise changes which features a
-model relies on beyond its accuracy cost. For a clinician, two private models trained on the same data may then
-highlight different regions for the same scan, which argues for reporting Grad-CAM consistency next to accuracy.
-
-\subsection{Benchmark leakage}
-Section~\ref{sec:bench} shows that leakage in the public compilation went beyond pixel-identical duplicates. Recall was low for geometric and photometric copies, so the primary set may still contain
-altered copies. Source also confounds the labels. On the 813-image test set the central model without DP reached a balanced
-accuracy of 0.663 on SARTAJ, the only source with all four classes, against 0.919 overall, and the features of an
-untrained random network separated Figshare from SARTAJ tumour images with a balanced accuracy of 0.846. Headline accuracy on merged collections therefore partly measures the source,\cite{vangala2026} and accuracies
-reported on these collections\cite{albalawi2024,mastoi2025,muntaqim2025,paul2026} should not be read as clinical
-performance.
+At matched validation accuracy, DP models were less consistent across seeds, so the loss of Grad-CAM quality is not explained
+by lower accuracy alone. Two private models trained on the same data may therefore highlight different regions of the same
+scan, which argues for reporting Grad-CAM consistency next to accuracy.
 
 \subsection{Limitations}
 Patient identity is inferred, since SARTAJ and Br35H carry no identifiers and the archive cannot confirm that a
-Figshare stem is one patient. The screen misses most altered copies, the splits were kept so linked validation images
-still chose the released round, and the primary set holds only 4 Br35H images. The useful per-patient budgets of 16 to
-32 are large, so the results compare privacy units and do not recommend a budget. Tuning multiplies these budgets, and
-5 patients spanning several units receive a weaker guarantee. The slice-cap comparison used trimmed data without the
-whole-dataset cap of Charles et al.\ as a baseline, and the federated runs, tuned among two rates only, may overstate
-their cost. Grav++ was evaluated without poisoning clients, so its intended robustness
-under DP was not tested. The audits test only the released model, shadow
-models were trained on about 1700 against 2610 images, patient and image TPR cannot be resolved below FPR of $1/34$ and
-$1/602$, and the canaries are synthetic. The Grad-CAM comparison rests on three seeds per configuration, with 7 of 16
-matches outside tolerance, and Grad-CAM on the last block has a resolution of only $4\times4$ at $128\times128$ input, so
-localisation is coarse. All models are two-dimensional ResNet-18 classifiers on public data, and the federated
-partitions were simulated. The private models are research baselines for comparing privacy units, and balanced accuracy
-of 0.757 to 0.792 under DP is far below clinical requirements.
+Figshare stem is one patient. The screen has low recall for geometric and photometric copies, so the primary set may still
+contain altered copies, and validation images linked to training still chose the released round. Because source confounds the labels,
+accuracy on merged collections partly measures the source\cite{vangala2026} and should not be read as clinical performance.
+
+The slice-cap comparison lacks the whole-dataset cap of Charles et al.\ as a baseline. Federated learning rates were chosen
+between two values only, which may overstate the cost of DP, and Grav++ was evaluated without poisoning clients. The audits test only
+the released model, the shadow models were trained on about 1700 images against 2610 for the targets, and the canaries are
+synthetic. The Grad-CAM comparison rests on three seeds per configuration, and maps of $4\times4$ resolution localise
+coarsely. All models are two-dimensional ResNet-18 classifiers on public data, and the federated partitions were simulated. At
+balanced accuracies of 0.757 to 0.792 under DP, the private models are research baselines far below clinical requirements.
 
 \section{Conclusions}\label{sec:conclusions}
 On a public brain MRI compilation screened for copies and shared patients, PLAX-FL showed that the choice of privacy
@@ -996,15 +986,15 @@ unit mattered more than the stated budget. Record-level DP at $\varepsilon=8$ le
 above 250. Sampling whole patients at $\varepsilon=32$ protected every single-unit patient, as defined here, at that level with no
 significant loss of balanced accuracy, once each configuration used its own learning rate. Capping slices per patient was a poor substitute for sampling
 whole patients. In federated training, the cost of privacy grew with the number of clients holding the same data at
-$\varepsilon=3$ and at the higher learning rate, and drift correction did not offset it. Under DP, the robust aggregation rule Grav++ reduced to weighting clients by
+$\varepsilon=3$ and at the higher learning rate, and drift correction did not offset it. Under DP, the robust aggregation rule Grav++ in PLAX-FL reduced to weighting clients by
 the cube of their size, which left accuracy unchanged for equal clients and removed whole classes if one client
 dominated.
 
-The audits agreed with the accounting, finding at most 1.8\% of training images at 1\% FPR in composition-matched
+The audits of PLAX-FL agreed with its accounting, finding at most 1.8\% of training images at 1\% FPR in composition-matched
 attacks under DP, whereas unclipped weight noise leaked without a guarantee. Under DP, Grad-CAM maps became less consistent across training runs even at the accuracy of
 non-private controls, so Grad-CAM consistency should be reported next to accuracy.
 
-Future work should repeat the comparison on multi-site data with recorded patient identifiers and on three-dimensional
+Future work should apply PLAX-FL to multi-site data with recorded patient identifiers and on three-dimensional
 models. It should also tune learning rates on public data or with procedures of smaller privacy cost, audit the update
 channel of federated training, and enlarge patient cohorts until per-patient budgets of 8 or less become usable. Studies on public
 brain tumour collections should screen for altered copies and shared patients, state $\varepsilon$, $\delta$, the
@@ -1030,7 +1020,7 @@ sectors.
 \section*{Data availability}
 The Figshare collection\cite{chengdata} is available under the CC BY 4.0 licence, the SARTAJ collection\cite{sartajdata}
 is released on Kaggle under CC0 1.0, and the Br35H collection\cite{br35hdata} is publicly available on Kaggle. Split, duplicate and hash manifests, all run results, frozen tables with their SHA-256 hashes,
-figure data, code and the manuscript source are archived on Zenodo [CHECK: insert the release name and its
+figure data, the PLAX-FL code and the manuscript source are archived on Zenodo [CHECK: insert the release name and its
 DOI]\cite{zenodocode} and maintained at \url{https://github.com/shashiranjan-jnu/dpfl-braintumor}, where tag
 [CHECK: release tag] marks the reported results.
 

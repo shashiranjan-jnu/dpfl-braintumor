@@ -718,4 +718,5 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.18 Introduction and related work shortened, research gap in running text (D163)
 - [x] Step 9.19 Contributions 2 to 4 revised (D164)
 - [x] Step 9.20 Results opening, Tables 3, 6 and 7, captions of Figs. 2, 5 and 7, Supplementary Table S4 (D165)
+- [x] Step 9.21 Section 4 shortened, Table 8 rewritten, PLAX-FL named throughout, paper and supplement checked (D166)
 - [~] Step 9.15 Supplement cut to 5 pages, Tables 6 and 7 extended, conference paper material separated (D160); notebook 46 (CPU) to write manifest v2.9 is pending
