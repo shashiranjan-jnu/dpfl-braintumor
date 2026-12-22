@@ -85,7 +85,8 @@ slices and would appear in almost every batch. It applies to every arm of the sl
 sampling. The noise multiplier was calibrated by bisection with the R\'enyi accountant\scite{mironov2017} of
 Opacus\scite{yousefpour2021} for record-level and patient-sampling runs, and with the privacy loss distribution of
 $\min(J,m)$ from \texttt{dp\_accounting}\scite{doroshenko2022} for slice caps, with numerical R\'enyi accounting as a
-check. A clip-only ablation with $\sigma=0$ separates the cost of clipping from that of noise. A federated patient-level run
+check. For two of the 115 Figshare persons at record-level $\varepsilon=8$ the loss-distribution library overflowed, and
+their per-patient value is the R\'enyi bound, which enters neither the median nor a maximum of Table~5. A clip-only ablation with $\sigma=0$ separates the cost of clipping from that of noise. A federated patient-level run
 used a Dirichlet partition over whole units with $\alpha=0.5$ and $K=10$.
 
 \subsection*{Aggregation rules and the weight-noise comparator}
