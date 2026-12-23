@@ -1,16 +1,16 @@
 % Cover letter, one page. Compiled by paper/build.py to cover_letter.pdf and cover_letter.docx.
 % Every number is taken from main.tex (primary test set, 602 images; D156). Journal papers cited here were checked
 % against their published versions. Reviewer details are from the reviewers' official university profile pages
-% (D158); funding, competing interests, the date and the Zenodo DOI await the authors (marked [CHECK]).
+% (D158); the date and the funding and competing-interest statement await the authors (marked [CHECK]).
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
-\usepackage[margin=2cm]{geometry}
+\usepackage[margin=1.8cm]{geometry}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{array}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{4pt}
 \pagestyle{empty}
 \begin{document}
 
@@ -25,36 +25,43 @@ The Editors\\
 
 Dear Editors,
 
-The authors submit the manuscript ``PLAX-FL: Patient-level, audited and explainable federated learning for brain tumour
-MRI classification'' for consideration as a full-length research article.
+Please consider the manuscript ``PLAX-FL: Patient-level, audited and explainable federated learning for brain tumour MRI
+classification'' for publication as a full-length research article in \textit{Intelligent Oncology}.
 
-Federated brain tumour classifiers trained on public MRI collections report accuracies of up to 99.3\%, yet these
-collections leak near-copies of test images into training, and privacy claims rarely state the budget or the protected
-unit. The manuscript proposes the PLAX-FL framework, which combines leakage screening, patient-level differential privacy with
-per-patient accounting, membership audits and an accuracy-matched Grad-CAM assessment. Screening removed 211 of 813 test
-images. Record-level differential privacy at $\varepsilon=8$ reduced central balanced accuracy from 0.881 to 0.757 and
-left the median patient a per-patient $\varepsilon$ of 250.696. Sampling whole patients at $\varepsilon=32$ lowered that
-value to 29.574 at a balanced accuracy of 0.792, without a significant difference from record level, whereas slice caps
-lost 0.125 to 0.210. Composition-matched attacks identified 9.1\% of training images without privacy and at most 1.8\%
-with it, and privacy lowered the consistency of Grad-CAM maps across seeds by 0.058 to 0.282 at matched accuracy.
+Hospitals can train a brain tumour classifier together without sharing scans, but the finished model can still reveal whose
+scans were used. Published federated classifiers report accuracies of up to 99.3\%, yet the public collections behind them
+place near-copies of test images in training, and their privacy claims rarely state the budget or the protected unit.
+The proposed PLAX-FL framework addresses both problems by combining leakage screening, patient-level differential privacy,
+membership audits and an accuracy-matched Grad-CAM assessment. The main findings are as follows.
+\vspace{-4pt}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{0pt}
+\item Of 813 test images, 211 had a copy or the same patient in another data split and were removed.
+\item Privacy stated per image ($\varepsilon=8$) left the median patient with $\varepsilon=250.696$. Sampling whole patients
+($\varepsilon=32$) lowered this value to 29.574, with balanced accuracies of 0.757 and 0.792 that did not differ significantly.
+\item Privacy noise reduces the robust aggregation rule Grav++ to weighting clients by the cube of their size.
+\item Matched attacks identified 9.1\% of training images without privacy and at most 1.8\% with it.
+\item At matched accuracy, privacy made Grad-CAM maps less consistent across training runs.
+\end{itemize}
+\vspace{-4pt}
 
-The work fits the journal's stated scope in patient privacy and data security, public data sharing, innovative
-algorithms with medical interpretability, and cancer imaging processing. It answers the call for privacy-preserving
-multi-site learning in the review of AI in neuro-oncology imaging by Ahmed et al.\ (Intell Oncol 2026;2:100071) and
-the emphasis on privacy preservation in medical AI by Cai (Intell Oncol 2025;1:172--175). It also complements the
-review of cryptographic privacy-preserving medical image processing by Li et al.\ (Intell Oncol 2026;2:100083) with
-an audited, accounted alternative for collaborative neuro-oncology models.
+The work fits the journal's scope in patient privacy and data security, public data sharing, interpretable algorithms and
+cancer image processing. It responds to the need for privacy-preserving multi-site learning named in the review of AI in
+neuro-oncology imaging by Ahmed et al.\ (Intell Oncol 2026;2:100071), complements the review of cryptographic protection of
+medical images by Li et al.\ (Intell Oncol 2026;2:100083) and follows the emphasis on privacy in medical AI by Cai
+(Intell Oncol 2025). All three are cited in the manuscript.
 
-The manuscript is original, has not been published, and is not under consideration elsewhere. All authors approved the
-submission. [CHECK: competing interests and funding statement, to be confirmed by the authors.] The study used only
-public, de-identified images. Code, frozen results and figure data are available at
-\url{https://github.com/shashiranjan-jnu/dpfl-braintumor} and will be archived on Zenodo [CHECK: DOI].
+The manuscript is original, is not under consideration elsewhere and has been approved by both authors. Grav++ was introduced
+in the authors' conference paper (ICMLDE 2025, in press in \textit{Procedia Computer Science}), which tested it against poisoning
+attacks on handwritten characters. The present manuscript cites that paper, analyses the rule under differential privacy on brain
+MRI and reuses none of its results. The study used only public, de-identified images. The authors declare no competing
+interests and received no specific funding [CHECK: authors to confirm]. The code and frozen results are available at
+\url{https://github.com/shashiranjan-jnu/dpfl-braintumor} and in the Zenodo archive cited in the manuscript.
 
 Suggested reviewers, with no collaboration with the authors in recent years and not from the authors' institution:
 
 {\small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}p{0.25cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{3.3cm}@{}}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{0.25cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{2.8cm}@{}}
  & \textbf{Name} & \textbf{Affiliation} & \textbf{Institutional e-mail} & \textbf{Expertise}\\\hline
 1 & Dr.\ Amit Kumar Tyagi & Assistant Professor, School of Cyber Security and Digital Forensics, National Forensic
 Sciences University, Gandhinagar, Gujarat, India & \url{amitkumar.tyagi@nfsu.ac.in} & Privacy, secure computing,
@@ -67,10 +74,8 @@ deep learning\\\hline
 
 Yours sincerely,
 
-Poonguzhali N (corresponding author)\\
+Poonguzhali N, corresponding author, on behalf of both authors\\
 School of Computer and Systems Sciences, Jawaharlal Nehru University, New Delhi 110067, India\\
 poonguzhali@jnu.ac.in
-
-On behalf of Shashi Ranjan and Poonguzhali N
 
 \end{document}

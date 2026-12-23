@@ -18,6 +18,7 @@ import shutil
 import zipfile
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -217,6 +218,58 @@ def format_docx(path: str) -> None:
         ln.set(qn("w:restart"), "continuous")
         sec._sectPr.append(ln)
     d.save(path)
+
+
+def letter_docx(src: str, dst: str) -> None:
+    """Cover letter as a one-page Word file with the layout of the PDF, epsilon as plain text."""
+    import docx
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt
+    tex = open(src, encoding="utf-8").read()
+    tex = re.sub(r"\$\\varepsilon\s*=\s*([\d.]+)\$", "ε = \\1", tex)
+    assert "$" not in tex, "unconverted mathematics in the cover letter"
+    tmp = os.path.join(tempfile.mkdtemp(), "letter.tex")
+    open(tmp, "w", encoding="utf-8").write(tex)
+    run(["pandoc", tmp, "-f", "latex", "-t", "docx", "-o", dst], os.path.dirname(dst))
+    d = docx.Document(dst)
+    for sec in d.sections:
+        sec.page_width, sec.page_height = Cm(21), Cm(29.7)
+        sec.left_margin = sec.right_margin = Cm(1.8)
+        sec.top_margin = sec.bottom_margin = Cm(1.5)
+
+    def fmt(p, size, after):
+        p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(0), Pt(after)
+        p.paragraph_format.line_spacing = 1.0
+        for r in p._p.iter(qn("w:r")):
+            pr = r.find(qn("w:rPr"))
+            if pr is None:
+                pr = OxmlElement("w:rPr")
+                r.insert(0, pr)
+            for tag in ("w:rFonts", "w:sz", "w:szCs"):
+                for e in pr.findall(qn(tag)):
+                    pr.remove(e)
+            f = OxmlElement("w:rFonts")
+            for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+                f.set(qn(a), "Times New Roman")
+            z = OxmlElement("w:sz")
+            z.set(qn("w:val"), str(int(2 * size)))
+            pr.append(f), pr.append(z)
+    for i, p in enumerate(d.paragraphs):
+        fmt(p, 10.5, 1 if p._p.pPr is not None and p._p.pPr.numPr is not None else 5)
+        p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if i == 0 else WD_ALIGN_PARAGRAPH.LEFT
+    for t in d.tables:
+        t.autofit = False
+        w = (0.7, 3.0, 5.4, 5.2, 3.1)
+        for g, x in zip(t._tbl.tblGrid.findall(qn("w:gridCol")), w):
+            g.set(qn("w:w"), str(int(x * 567)))
+        for row in t.rows:
+            for c, x in zip(row.cells, w):
+                c.width = Cm(x)
+                for p in c.paragraphs:
+                    fmt(p, 9.5, 1)
+    d.save(dst)
 
 
 def write_zip(sup: str) -> None:
@@ -453,7 +506,7 @@ def main():
 
     run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory", OUT,
          os.path.join(HERE, "cover_letter.tex")], HERE)
-    run(["pandoc", os.path.join(HERE, "cover_letter.tex"), "-f", "latex", "-t", "docx", "-o", "cover_letter.docx"], OUT)
+    letter_docx(os.path.join(HERE, "cover_letter.tex"), os.path.join(OUT, "cover_letter.docx"))
     run(["pandoc", "highlights.txt", "-f", "markdown", "-t", "docx", "-o", "highlights.docx"], OUT)
     for f in os.listdir(OUT):
         if f.startswith("cover_letter.") and f.split(".")[-1] in ("aux", "log", "out"):

@@ -722,4 +722,5 @@ Every deviation from this roadmap is logged here and mirrored in `CHANGELOG.md`,
 - [x] Step 9.22 General opening of Section 2, results table (Table 9), three-decimal format, proposed PLAX-FL, highlights (D167)
 - [x] Step 9.23 Table 9 with 10-client rows and named test sets, Word tables fixed (D168)
 - [x] Step 9.24 Grav++ highlight added, PLAX-FL named once per block in Table 9 (D169)
+- [x] Step 9.25 Cover letter rewritten from the current paper (D170)
 - [~] Step 9.15 Supplement cut to 5 pages, Tables 6 and 7 extended, conference paper material separated (D160); notebook 46 (CPU) to write manifest v2.9 is pending
