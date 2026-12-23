@@ -398,6 +398,14 @@ def s_class() -> str:
 # ---------------------------------------------------------------- Phase 7 and primary-set tables (D99)
 RES = os.path.join(ROOT, "results")
 METHODS_SEC = "S1"  # "S13" in the archived full supplement
+D3 = True  # three decimals everywhere in the article supplement (D167), False for the archived full supplement
+
+
+def three_decimals(tex: str) -> str:
+    """Pad exact values with one or two decimals (rates, thresholds, tolerances, partitions) to three, and round the
+    four-decimal noise multipliers of the configuration names. Measured values are already written with three."""
+    tex = re.sub(r"(?<=sigma=)(\d+\.\d{4})(?!\d)", lambda m: f"{float(m.group(1)):.3f}", tex)
+    return re.sub(r"(?<![\d.])(\d+)\.(\d{1,2})(?!\d|\.\d|\\%)", lambda m: f"{m.group(1)}.{m.group(2):0<3}", tex)
 
 
 def pv(p) -> str:
@@ -413,19 +421,20 @@ def arm(a: str) -> str:
 
 def s_screen() -> str:
     j = json.load(open(os.path.join(RES, "screen", "recal_img", "summary.json")))
+    nd, np_ = (3, 3) if D3 else (4, 2)
     rows = []
     for r in j["recall"]:
         lv = r["true_level"]
-        rows.append([lv, f"{j['thresholds_recal'][lv]:.4f}" if lv in j["thresholds_recal"] else "pixel-identical",
-                     f"{j['thresholds_pairwise'][lv]:.4f}" if lv in j["thresholds_pairwise"] else "--",
-                     f"{j['pairwise_thresholds_per_image_rate'][lv]:.4f}" if lv in j["pairwise_thresholds_per_image_rate"] else "--",
+        rows.append([lv, f"{j['thresholds_recal'][lv]:.{nd}f}" if lv in j["thresholds_recal"] else "pixel-identical",
+                     f"{j['thresholds_pairwise'][lv]:.{nd}f}" if lv in j["thresholds_pairwise"] else "--",
+                     f"{j['pairwise_thresholds_per_image_rate'][lv]:.{nd}f}" if lv in j["pairwise_thresholds_per_image_rate"] else "--",
                      f"{r['shortlist_recall']:.3f}", f"{r['found_recal']:.3f}"])
     ms, md = j["match_rate_at_recal"]["same_stem"], j["match_rate_at_recal"]["different_stem"]
     note = (f"The per-image thresholds of Section {METHODS_SEC} were set against the {j['n_null_images']} Figshare images of "
             "other identifier stems. Per-pair thresholds were set on "
             f"{j['n_hard_negatives']} hard different-patient pairs, and the table gives their per-image rate for comparison. "
             "Recall counts copies found at any level after the shortlist. At the per-image "
-            "thresholds, same-stem pairs matched at " + ", ".join(f"{k} {100 * ms[k]:.2f}\\%" for k in ms) +
+            "thresholds, same-stem pairs matched at " + ", ".join(f"{k} {100 * ms[k]:.{np_}f}\\%" for k in ms) +
             ", and different-stem pairs at " + ", ".join(f"{k} {100 * md[k]:.3f}\\%" for k in md) + ".")
     return table("tab:s_screen", "Five-level copy screen, thresholds and recall.",
                  ["Level", "Per-image threshold", "Per-pair threshold", "Per-image rate of per-pair threshold",
@@ -853,14 +862,14 @@ SECTIONS = [("ncc", s_ncc), ("full_clean", s_full_clean), ("local", s_local), ("
 
 
 def main():
-    global T, RES, METHODS_SEC
+    global T, RES, METHODS_SEC, D3
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "paper", "supplement", "tables"))
     ap.add_argument("--full", action="store_true", help="every table of the archived full supplement")
     ap.add_argument("--results", default=RES, help="results folder (tables, runs, screen)")
     a = ap.parse_args()
     RES, T = a.results, os.path.join(a.results, "tables")
-    METHODS_SEC = "S13" if a.full else "S1"
+    METHODS_SEC, D3 = ("S13", False) if a.full else ("S1", True)
     os.makedirs(a.out, exist_ok=True)
     for name, fn in (SECTIONS + SECTIONS_V2 if a.full else ARTICLE):
         tex = fn()
@@ -868,6 +877,7 @@ def main():
             tex = re.sub(r"slice cap m (\d)", r"slice cap $m=\1$", tex)
             tex = tex.replace("Grad-CAM quality of DP configurations minus accuracy-matched controls.",
                               "Difference in Grad-CAM quality between DP configurations and accuracy-matched controls.")
+            tex = three_decimals(tex)
         open(os.path.join(a.out, f"{name}.tex"), "w").write(tex)
         print(f"{name}: {tex.count(chr(10))} lines")
 

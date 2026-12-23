@@ -108,7 +108,7 @@ def privacy_utility(tables: str, out: Out):
                     continue
                 x, y = g[xcol].values, g.bal_acc_primary.values
                 lab = (f"{'Record-level' if unit == 'record level' else 'Patient-level'} DP"
-                       + (", selected lr" if which == "selected" else ", lr 0.02"))
+                       + (", selected lr" if which == "selected" else ", lr 0.020"))
                 ax.plot(x, y, color=col, ls=ls, lw=1.8 if which == "selected" else 1.2, alpha=alpha, label=lab,
                         zorder=3)
                 if which == "selected":
@@ -242,7 +242,7 @@ def explanations(tables: str, out: Out):
                Line2D([], [], color=MUTED, marker="o", ls="none", ms=5, label="accuracy matched within tolerance"),
                Line2D([], [], color=MUTED, marker="o", mfc="white", ls="none", ms=5,
                       label="outside tolerance"),
-               Line2D([], [], color=INK, marker="$*$", ls="none", ms=6, label="Holm p < 0.05")]
+               Line2D([], [], color=INK, marker="$*$", ls="none", ms=6, label="Holm p < 0.050")]
     fig.legend(handles=handles, loc="outside lower center", ncol=5, fontsize=7, frameon=False)
     keep = ["arm", "control", "metric", "match", "val_gap", "within_tolerance", "dp_mean", "control_mean", "diff",
             "lo95", "hi95", "p", "p_holm"]
@@ -279,7 +279,7 @@ def client_count(tables: str, out: Out):
                          "bal_acc_primary": mu, "lo": lo, "hi": hi, "n_seeds": len(gg)})
         pts.sort()
         xx, mu, lo, hi, ks = map(np.array, zip(*pts))
-        ax.plot(xx, mu, color=col, lw=1.8, ls=ls, label=rf"$\varepsilon$ = {reg.split()[1]}, lr {lr:g}")
+        ax.plot(xx, mu, color=col, lw=1.8, ls=ls, label=rf"$\varepsilon$ = {reg.split()[1]}, lr {lr:.3f}")
         ax.errorbar(xx, mu, yerr=[mu - lo, hi - mu], color=col, ls="none", marker="o", ms=5, mec="white", mew=1.2,
                     elinewidth=1.1)
         if lr == 0.01 or reg == "eps 3":

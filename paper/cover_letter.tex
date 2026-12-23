@@ -28,13 +28,13 @@ Dear Editors,
 The authors submit the manuscript ``PLAX-FL: Patient-level, audited and explainable federated learning for brain tumour
 MRI classification'' for consideration as a full-length research article.
 
-Federated brain tumour classifiers trained on public MRI collections report accuracies of 94\% and above, yet these
+Federated brain tumour classifiers trained on public MRI collections report accuracies of up to 99.3\%, yet these
 collections leak near-copies of test images into training, and privacy claims rarely state the budget or the protected
-unit. The manuscript proposes PLAX-FL, which combines leakage screening, patient-level differential privacy with
+unit. The manuscript proposes the PLAX-FL framework, which combines leakage screening, patient-level differential privacy with
 per-patient accounting, membership audits and an accuracy-matched Grad-CAM assessment. Screening removed 211 of 813 test
 images. Record-level differential privacy at $\varepsilon=8$ reduced central balanced accuracy from 0.881 to 0.757 and
-left the median patient a per-patient $\varepsilon$ of 250.70. Sampling whole patients at $\varepsilon=32$ lowered that
-value to 29.57 at a balanced accuracy of 0.792, without a significant difference from record level, whereas slice caps
+left the median patient a per-patient $\varepsilon$ of 250.696. Sampling whole patients at $\varepsilon=32$ lowered that
+value to 29.574 at a balanced accuracy of 0.792, without a significant difference from record level, whereas slice caps
 lost 0.125 to 0.210. Composition-matched attacks identified 9.1\% of training images without privacy and at most 1.8\%
 with it, and privacy lowered the consistency of Grad-CAM maps across seeds by 0.058 to 0.282 at matched accuracy.
 

@@ -97,11 +97,33 @@ def rows_for(results: str, table: str, data: str) -> list[dict]:
     return out
 
 
+def federated(results: str, out: str):
+    """Federated FedAvg on the natural partition (D167): two candidate rates at seed 0 and the released run, composed as
+    three runs, in the same way as the five runs of the central configurations."""
+    d = pd.read_csv(os.path.join(results, "tables", "week23_primary_per_run.csv"))
+    d = d[(d["cfg.fl.mode"] == "federated") & (d["cfg.fl.algorithm"] == "fedavg") & (d["cfg.data.scenario"] == "natural3")
+          & d["cfg.dp.enabled"].astype(bool) & (d["cfg.dp.unit"] != "unit") & d["cfg.fl.weight_noise"].isna()]
+    rows = []
+    for eps, g in d.groupby("cfg.dp.target_epsilon"):
+        r = g.iloc[0]
+        e = {n: dpm.epsilon_opacus(float(r.sigma), float(r["cfg.dp.sample_rate"]), int(r.steps) * n,
+                                   float(r["cfg.dp.delta"]), r["cfg.dp.accountant"]) for n in (1, 2, 3)}
+        assert abs(e[1] - float(r.epsilon)) < 1e-6 * max(1.0, float(r.epsilon)), (eps, e[1], r.epsilon)
+        rows.append({"target_epsilon": eps, "sigma": r.sigma, "n_candidates": 2, "eps_1": e[1], "eps_2": e[2],
+                     "eps_3": e[3], "factor": e[3] / e[1]})
+    f = pd.DataFrame(rows)
+    f.to_csv(out + ".csv", index=False)
+    print(f.to_string(index=False))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--federated", action="store_true", help="only the federated selection cost, week29_selection_eps_fed")
     ap.add_argument("--results", default=os.path.join(ROOT, "results"))
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "tables", "week22_selection_eps"))
     a = ap.parse_args(argv)
+    if a.federated:
+        return federated(a.results, os.path.join(a.results, "tables", "week29_selection_eps_fed"))
     rows = []
     for table, data in SELECTIONS.items():
         if os.path.exists(os.path.join(a.results, "tables", f"{table}.csv")):
