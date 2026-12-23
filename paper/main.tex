@@ -76,9 +76,9 @@ was inferred from public file identifiers.
 \end{graphicalabstract}
 
 \begin{highlights}
-\item Proposed PLAX-FL trains brain tumour MRI models with a tested per-patient guarantee
-\item Leakage screening removed 211 of 813 test images from a public MRI benchmark
+\item Proposed PLAX-FL removed 211 leaked test images and gives per-patient guarantees
 \item Patient sampling cut median per-patient $\varepsilon$ from 250.696 to 29.574 and beat slice caps
+\item DP noise turns robust Grav++ aggregation into weighting by the cube of client size
 \item Matched attacks found 9.1\% of training images without DP and at most 1.8\% with DP
 \item At matched accuracy, DP lowered the consistency of Grad-CAM maps across seeds
 \end{highlights}
@@ -967,30 +967,30 @@ Qazi et al.\cite{qazi2026} & 3 clients & Noise, no $\varepsilon$ & -- & 0.971 & 
 \rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{None} & \textbf{813} & \textbf{0.912} & \textbf{0.910} & \textbf{0.919} & \textbf{0.913}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{None} & \textbf{813} & \textbf{0.884} & \textbf{0.888} & \textbf{0.875} & \textbf{0.880}\\
+ & \textbf{3 clients} & \textbf{None} & \textbf{813} & \textbf{0.884} & \textbf{0.888} & \textbf{0.875} & \textbf{0.880}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{None} & \textbf{813} & \textbf{0.883} & \textbf{0.895} & \textbf{0.878} & \textbf{0.878}\\
+ & \textbf{10 clients} & \textbf{None} & \textbf{813} & \textbf{0.883} & \textbf{0.895} & \textbf{0.878} & \textbf{0.878}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{813} & \textbf{0.829} & \textbf{0.833} & \textbf{0.808} & \textbf{0.812}\\
+ & \textbf{3 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{813} & \textbf{0.829} & \textbf{0.833} & \textbf{0.808} & \textbf{0.812}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{813} & \textbf{0.747} & \textbf{0.765} & \textbf{0.718} & \textbf{0.689}\\
+ & \textbf{10 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{813} & \textbf{0.747} & \textbf{0.765} & \textbf{0.718} & \textbf{0.689}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{Patient, $\boldsymbol{\varepsilon=32}$} & \textbf{813} & \textbf{0.817} & \textbf{0.807} & \textbf{0.828} & \textbf{0.815}\\
+ & \textbf{Central} & \textbf{Patient, $\boldsymbol{\varepsilon=32}$} & \textbf{813} & \textbf{0.817} & \textbf{0.807} & \textbf{0.828} & \textbf{0.815}\\
 \midrule
 \rowcolor{black!10}
 \multicolumn{8}{l}{\textit{Screened test images (602)}}\\
 \rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{None} & \textbf{602} & \textbf{0.884} & \textbf{0.877} & \textbf{0.881} & \textbf{0.876}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{None} & \textbf{602} & \textbf{0.850} & \textbf{0.845} & \textbf{0.813} & \textbf{0.825}\\
+ & \textbf{3 clients} & \textbf{None} & \textbf{602} & \textbf{0.850} & \textbf{0.845} & \textbf{0.813} & \textbf{0.825}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{None} & \textbf{602} & \textbf{0.842} & \textbf{0.841} & \textbf{0.856} & \textbf{0.837}\\
+ & \textbf{10 clients} & \textbf{None} & \textbf{602} & \textbf{0.842} & \textbf{0.841} & \textbf{0.856} & \textbf{0.837}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{602} & \textbf{0.782} & \textbf{0.760} & \textbf{0.742} & \textbf{0.741}\\
+ & \textbf{3 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{602} & \textbf{0.782} & \textbf{0.760} & \textbf{0.742} & \textbf{0.741}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{602} & \textbf{0.666} & \textbf{0.671} & \textbf{0.647} & \textbf{0.601}\\
+ & \textbf{10 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{602} & \textbf{0.666} & \textbf{0.671} & \textbf{0.647} & \textbf{0.601}\\
 \rowcolor{black!10}
-\textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{Patient, $\boldsymbol{\varepsilon=32}$} & \textbf{602} & \textbf{0.777} & \textbf{0.749} & \textbf{0.792} & \textbf{0.763}\\
+ & \textbf{Central} & \textbf{Patient, $\boldsymbol{\varepsilon=32}$} & \textbf{602} & \textbf{0.777} & \textbf{0.749} & \textbf{0.792} & \textbf{0.763}\\
 \bottomrule
 \end{tabular}
 \end{table}
