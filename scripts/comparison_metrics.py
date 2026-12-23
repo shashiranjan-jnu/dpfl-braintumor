@@ -9,7 +9,8 @@ Precision, recall and F1 are macro averages over the four classes, so macro reca
 checked against the frozen value of each run. A class that is never predicted has precision 0.
 
 Runs come from the frozen tables week23_primary_per_run.csv (central and FedAvg without DP, FedAvg with record-level DP)
-and week18_tuned_per_run.csv (central DP at the selected learning rate), so they are the runs behind Tables 3 and 4.
+and week18_tuned_per_run.csv (central DP at the selected learning rate), so they are the runs behind Tables 3 and 4. The 10-client arms are the
+Dirichlet 0.5 partition of Table 6 at its selected learning rates (D168).
 Seed means with t-based 95% intervals. Outputs: <out>_per_run.csv, <out>.csv, <out>.md
 """
 from __future__ import annotations
@@ -42,15 +43,19 @@ def macro_metrics(pred: pd.DataFrame) -> dict:
 
 def jobs(results: str) -> list:
     d = pd.read_csv(os.path.join(results, "tables", "week23_primary_per_run.csv"))
-    d = d[(d["cfg.data.scenario"] == "natural3") & (d["cfg.train.seed"] >= 1)]
+    d = d[d["cfg.data.scenario"].isin(["natural3", "dir0.5_k10"]) & (d["cfg.train.seed"] >= 1)]
+    nat = d["cfg.data.scenario"] == "natural3"   # 3 clients, one source each; the other partition has 10 clients
     noise = d["cfg.fl.weight_noise"].fillna(0) > 0
     dp, lr = d["cfg.dp.enabled"].astype(bool), d["cfg.optim.lr"]
     fed = (d["cfg.fl.mode"] == "federated") & (d["cfg.fl.algorithm"] == "fedavg") & ~noise & d["cfg.fl.local_client"].isna()
     out = []
-    for name, m in (("Central, no DP", (d["cfg.fl.mode"] == "central") & ~dp & np.isclose(lr, 0.02)),
-                    ("FedAvg, no DP", fed & ~dp & np.isclose(lr, 0.01)),
-                    ("FedAvg, record-level DP, epsilon 8", fed & dp & (d["cfg.dp.target_epsilon"] == 8)
-                     & (d["cfg.dp.unit"] != "unit") & np.isclose(lr, 0.01))):
+    for name, m in (("Central, no DP", nat & (d["cfg.fl.mode"] == "central") & ~dp & np.isclose(lr, 0.02)),
+                    ("FedAvg, no DP", nat & fed & ~dp & np.isclose(lr, 0.01)),
+                    ("FedAvg, record-level DP, epsilon 8", nat & fed & dp & (d["cfg.dp.target_epsilon"] == 8)
+                     & (d["cfg.dp.unit"] != "unit") & np.isclose(lr, 0.01)),
+                    ("FedAvg, 10 clients, no DP", ~nat & fed & ~dp & np.isclose(lr, 0.01)),
+                    ("FedAvg, 10 clients, record-level DP, epsilon 8", ~nat & fed & dp
+                     & (d["cfg.dp.target_epsilon"] == 8) & (d["cfg.dp.unit"] != "unit") & np.isclose(lr, 0.003))):
         out += [(name, r.run_id, r["cfg.optim.lr"], int(r["cfg.train.seed"]), r["primary.bal_acc"])
                 for _, r in d[m].iterrows()]
     t = pd.read_csv(os.path.join(results, "tables", "week18_tuned_per_run.csv"))

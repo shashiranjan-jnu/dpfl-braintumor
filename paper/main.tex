@@ -930,19 +930,25 @@ attribution methods.\cite{saifullah2024,manna2024,debosch2026}
 
 Table~\ref{tab:results} compares the classification results alone. Values from other studies are those of their federated models on
 their own test sets, written with three decimals even where the source gives two, and the averages for Albalawi et al.\ are taken over
-their four classes. Precision, recall and F1 of the proposed PLAX-FL are macro averages, so its recall equals balanced accuracy. On the
-unscreened 813 images, which are closest to the test sets of the other studies, the proposed PLAX-FL without DP reached an accuracy of
-0.912 in central training, 95\% CI 0.897 to 0.928, and 0.884 with FedAvg, against 0.900 to 0.993 in federated studies without DP. With DP
-it reached 0.829 at record-level $\varepsilon=8$ and 0.817 at patient-level $\varepsilon=32$, against 0.880 to 0.971 in studies that
+their four classes. Precision, recall and F1 of the proposed PLAX-FL are macro averages, so its recall equals balanced accuracy. Its models were
+tested twice, on all 813 test images, which are closest to the unscreened test sets of the other studies, and on the 602 images left
+after screening. With three clients each client holds one source, as separate hospitals would, whereas the ten clients come
+from the Dirichlet 0.500 partition of Table~\ref{tab:gravpp} and are closer to the client numbers of the other studies. Fig.~\ref{fig:clients}
+shows the effect of 3 to 15 clients under DP.
+
+On all 813 images, the proposed PLAX-FL without DP reached an accuracy of 0.912 in central training, 95\% CI 0.897 to 0.928, 0.884 with
+three clients and 0.883 with ten, against 0.900 to 0.993 in federated studies without DP. Record-level DP at $\varepsilon=8$ gave 0.829 with
+three clients and 0.747 with ten, and central patient-level DP at $\varepsilon=32$ gave 0.817, against 0.880 to 0.971 in studies that
 add noise without a stated or derivable $\varepsilon$.
 
 \begin{table}[!htbp]
 \caption{Classification results of the proposed PLAX-FL and previous federated studies.}\label{tab:results}
-\scriptsize\setlength{\tabcolsep}{2.5pt}
+\scriptsize\setlength{\tabcolsep}{2.1pt}
 \begin{tabular}{@{}llllcccc@{}}
 \toprule
 \textbf{Study} & \textbf{Training} & \textbf{DP} & \textbf{Images} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
 \midrule
+\multicolumn{8}{l}{\textit{Previous studies without DP}}\\
 Albalawi et al.\cite{albalawi2024} & 10 clients & None & 1311 & 0.980 & 0.975 & 0.973 & 0.973\\
 Muntaqim et al.\cite{muntaqim2025} & 4 clients & None & -- & 0.972 & 0.950 & 0.980 & 0.960\\
 Mastoi et al.\cite{mastoi2025} & 10 clients & None & -- & 0.942 & 0.937 & 0.939 & 0.938\\
@@ -951,25 +957,38 @@ Paul et al.\cite{paul2026} & 5 clients & None & 703 & 0.993 & -- & -- & 0.993\\
 Gupta et al.\cite{gupta2026} & 5 clients & None & 1305 & 0.900 & 0.890 & 0.900 & 0.900\\
 Lakshmi Vasanthi et al.\cite{lakshmi2026} & 5 clients & None & 1143 & 0.959 & 0.959 & 0.959 & 0.959\\
 \midrule
+\multicolumn{8}{l}{\textit{Previous studies with added noise}}\\
 Gupta et al.\cite{gupta2026} & 5 clients & Unclipped noise & 1305 & 0.880 & 0.880 & 0.880 & 0.880\\
 Lakshmi Vasanthi et al.\cite{lakshmi2026} & 5 clients & Noise, no $\varepsilon$ & 1143 & 0.930 & 0.936 & 0.930 & 0.930\\
 Qazi et al.\cite{qazi2026} & 3 clients & Noise, no $\varepsilon$ & -- & 0.971 & -- & -- & 0.971\\
 \midrule
 \rowcolor{black!10}
+\multicolumn{8}{l}{\textit{All test images (813)}}\\
+\rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{None} & \textbf{813} & \textbf{0.912} & \textbf{0.910} & \textbf{0.919} & \textbf{0.913}\\
 \rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{None} & \textbf{813} & \textbf{0.884} & \textbf{0.888} & \textbf{0.875} & \textbf{0.880}\\
 \rowcolor{black!10}
+\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{None} & \textbf{813} & \textbf{0.883} & \textbf{0.895} & \textbf{0.878} & \textbf{0.878}\\
+\rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{813} & \textbf{0.829} & \textbf{0.833} & \textbf{0.808} & \textbf{0.812}\\
+\rowcolor{black!10}
+\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{813} & \textbf{0.747} & \textbf{0.765} & \textbf{0.718} & \textbf{0.689}\\
 \rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{Patient, $\boldsymbol{\varepsilon=32}$} & \textbf{813} & \textbf{0.817} & \textbf{0.807} & \textbf{0.828} & \textbf{0.815}\\
 \midrule
+\rowcolor{black!10}
+\multicolumn{8}{l}{\textit{Screened test images (602)}}\\
 \rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{None} & \textbf{602} & \textbf{0.884} & \textbf{0.877} & \textbf{0.881} & \textbf{0.876}\\
 \rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{None} & \textbf{602} & \textbf{0.850} & \textbf{0.845} & \textbf{0.813} & \textbf{0.825}\\
 \rowcolor{black!10}
+\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{None} & \textbf{602} & \textbf{0.842} & \textbf{0.841} & \textbf{0.856} & \textbf{0.837}\\
+\rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{3 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{602} & \textbf{0.782} & \textbf{0.760} & \textbf{0.742} & \textbf{0.741}\\
+\rowcolor{black!10}
+\textbf{Proposed PLAX-FL} & \textbf{10 clients} & \textbf{Record, $\boldsymbol{\varepsilon=8}$} & \textbf{602} & \textbf{0.666} & \textbf{0.671} & \textbf{0.647} & \textbf{0.601}\\
 \rowcolor{black!10}
 \textbf{Proposed PLAX-FL} & \textbf{Central} & \textbf{Patient, $\boldsymbol{\varepsilon=32}$} & \textbf{602} & \textbf{0.777} & \textbf{0.749} & \textbf{0.792} & \textbf{0.763}\\
 \bottomrule
@@ -977,8 +996,8 @@ Qazi et al.\cite{qazi2026} & 3 clients & Noise, no $\varepsilon$ & -- & 0.971 & 
 \end{table}
 
 The higher accuracies of other studies cannot be read as better generalisation, because independent audits found copies in
-training for 24.2\% to 79\% of the test images of these collections.\cite{vangala2026,meva2026,duong2026} On the 602 screened images
-of the last four rows, the accuracy of the same PLAX-FL models fell by 0.029 to 0.046. The remaining gap may reflect choices made for private
+training for 24.2\% to 79\% of the test images of these collections.\cite{vangala2026,meva2026,duong2026} On the 602 screened images,
+the accuracy of the same PLAX-FL models was lower by 0.029 to 0.080. The remaining gap may reflect choices made for private
 training, such as $128\times128$ inputs and frozen batch-normalisation statistics.
 
 \subsection{Patient-level protection}

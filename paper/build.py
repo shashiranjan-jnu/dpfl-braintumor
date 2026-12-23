@@ -140,7 +140,9 @@ def docx_tex(tex: str, order: list[str]) -> str:
     sections = [m.start() for m in re.finditer(r"\\section\{", body)]
     for name in re.findall(r"\\label\{(sec:[^}]*)\}", body):
         pos = body.index(f"\\label{{{name}}}")
-        labels[name] = str(sum(1 for p in sections if p < pos))
+        k = sum(1 for p in sections if p < pos)
+        sub = len(re.findall(r"\\subsection\{", body[sections[k - 1]:pos])) if k else 0
+        labels[name] = f"{k}.{sub}" if sub else str(k)
     body = re.sub(r"\\ref\{([^}]*)\}", lambda m: labels[m.group(1)], body)
     body = re.sub(r"\\begin\{algorithm\}.*?\\end\{algorithm\}", algorithm_text, body, flags=re.S)
     body = re.sub(r"\\theme\{([^}]*)\}", r"\\textit{\1:}", body)  # run-in Related work headings
@@ -169,6 +171,8 @@ def docx_tex(tex: str, order: list[str]) -> str:
     body = re.sub(r"\\begin\{tabular\*\}\{\\linewidth\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}",
                   plain_cols, body)
     body = body.replace("\\end{tabular*}", "\\end{tabular}")
+    body = re.sub(r"\\begin\{tabular\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}", plain_cols, body)
+    body = re.sub(r"\\(?:rowcolor\{[^}]*\}|addlinespace\[[^]]*\]|cmidrule(?:\([lr{}]+\))?\{[^}]*\})\n?", "", body)  # layout only, drops cells in pandoc
     body = re.sub(r"Figure(\d)\.pdf", r"Figure\1.png", body)
     refs = "\\section*{References}\n\\begin{enumerate}\n" + "\n".join(f"\\item {link_doi(REFS[k])}" for k in order) + \
            "\n\\end{enumerate}\n"
@@ -276,6 +280,8 @@ def section_text(tex: str, name: str) -> str:
 
 def _plain(t: str) -> str:
     """LaTeX cell or caption text to plain Word text."""
+    t = re.sub(r"\\multicolumn\{\d+\}\{[^{}]*\}", "", t)
+    t = re.sub(r"\\(?:rowcolor\{[^}]*\}|addlinespace\[[^]]*\]|cmidrule(?:\([lr]+\))?\{[^}]*\})", "", t)
     t = re.sub(r"\\boldsymbol\{([^{}]*)\}", r"\1", t)
     t = re.sub(r"\$\\varepsilon\s*=\s*([^$]*)\$", r"ε = \1", t)
     t = t.replace("$\\varepsilon$", "ε").replace("$\\sigma$", "σ")
@@ -321,7 +327,10 @@ def tables_docx(tex: str, dst: str):
             line = line.replace("\\midrule", "").strip()
             if not line:
                 continue
-            cells = [_plain(c) for c in line.split("&")]
+            cells = []
+            for c in line.split("&"):
+                span = re.search(r"\\multicolumn\{(\d+)\}", c)
+                cells += [_plain(c)] + [""] * (int(span.group(1)) - 1 if span else 0)
             if rows and cells[0] == "" and all(c == "" or c.startswith("(") for c in cells[1:]) and any(cells[1:]):
                 rows[-1] = [r + (" " + c if c else "") for r, c in zip(rows[-1], cells)]
             else:
